@@ -16,6 +16,7 @@
   <img alt="Claude Code" src="https://img.shields.io/badge/Claude%20Code-agents-3fae6e?style=flat-square&logo=anthropic&logoColor=white">
   <img alt="Languages" src="https://img.shields.io/badge/UI-EN%20·%20FR%20·%20DE%20·%20PT-3fae6e?style=flat-square">
   <img alt="No admin rights" src="https://img.shields.io/badge/install-no%20admin%20password-3fae6e?style=flat-square">
+  <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-3fae6e?style=flat-square"></a>
 </p>
 
 <p align="center">
@@ -144,6 +145,10 @@ Not yet as a service: it's built for macOS. On Linux, the Docker image runs the 
 - Let people customize the agents' prompts from their personal layer.
 - Ready-made templates for cloud routines (morning brief, light update).
 - Later, a separate project: letting colleagues' Briefs talk to each other (review requests, access, opinions).
+
+## 📄 License
+
+[Apache 2.0](LICENSE): free to use, modify and share, including commercially. Keep the notice and say what you changed.
 
 ---
 
