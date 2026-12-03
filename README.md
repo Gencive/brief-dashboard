@@ -8,8 +8,9 @@ when something changed, or when the person clicks.
 ## Install
 
 Give the link of this repository to Claude Code and write "install the Brief for me". It follows `CLAUDE.md`, then the
-skill `.claude/skills/brief-onboarding`: prerequisites, a short interview about your job, config, first views,
-connectors, phone access (Tailscale) if you want it, backup.
+skill `.claude/skills/brief-onboarding`: prerequisites, a look at your connected tools (Slack, calendar, GitHub…) to
+draft your profile, a short interview to confirm it, your writing tone learned from your sent messages, config, first
+views, connectors, phone access (Tailscale) if you want it, backup.
 
 To try it first without installing anything on your machine: `docker compose up -d --build`, then
 http://localhost:8791 (see `docs/docker.md`).

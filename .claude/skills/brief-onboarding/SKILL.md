@@ -1,6 +1,6 @@
 ---
 name: brief-onboarding
-description: Installs the Brief on a person's machine and adapts it to their job - prerequisites, short interview, language, config, views, connectors, Tailscale, backup. Triggers - "install the Brief for me", "install the Brief", "Brief onboarding", "set up my Brief", "adapt the Brief to my job", "set up Brief", "installe-moi le Brief".
+description: Installs the Brief on a person's machine and adapts it to their job - prerequisites, discovery from their connected tools, short interview, language, tone learned from their sent messages, config, views, connectors, Tailscale, backup. Triggers - "install the Brief for me", "install the Brief", "Brief onboarding", "set up my Brief", "adapt the Brief to my job", "set up Brief", "installe-moi le Brief".
 ---
 
 # Install and adapt the Brief for a person
@@ -11,7 +11,7 @@ jargon. Check each step before the next one. Read `CLAUDE.md` at the root before
 **Language of the interview.** Conduct the whole onboarding in the language the person writes in. Switch if they do.
 
 **In Docker or on Linux** (`uname` does not answer `Darwin`): this is a trial. The server is already running (the
-container starts it), so skip `brew`, step 7 (service) and step 8 (phone). After writing `config.json`, tell the person
+container starts it), so skip `brew`, step 9 (service) and step 10 (phone). After writing `config.json`, tell the person
 to restart the container (`docker compose restart brief`). See `docs/docker.md`.
 
 ## 1. Explain in three sentences, before any command
@@ -25,12 +25,36 @@ a Claude agent on a task with one click. Nothing goes out in your name (Slack, m
 - `gh auth status`: used for the private backup repository (and for pull requests for devs). Otherwise `brew install gh`, then `gh auth login`.
 - The repository in `~/Documents/brief-dashboard`. If it already exists: `git pull`, do not clone it again.
 - Do they already have a Brief on another machine? `git clone <their data repository> ~/.brief`, `node runner/update.js restore`,
-  then go straight to step 7.
+  then go straight to step 9.
 
-## 3. Language
+## 3. Look before you ask (read-only, a few minutes, no questions yet)
 
-Ask early, before the interview: which language do they want for their Brief? Default is English. Shipped: English,
-French, German, Portuguese. Anything else is possible.
+You run with the person's Claude account: you probably already have their connectors and some memory of them. Use
+them so the interview confirms a draft instead of starting from a blank page. Every call here is a READ: never send,
+react, accept, create or modify anything. Tell the person in one line what you are doing ("I'm looking at your
+connected tools to prepare a first draft, nothing is sent or changed") and keep it short: a handful of calls per
+source, recent data only (two to three weeks).
+
+1. **What Claude already knows.** Your own context (account email, memory, `~/.claude/CLAUDE.md` if present). Note
+   facts, not guesses.
+2. **Which connectors exist.** The MCP tools available in this session (`claude mcp list` in a terminal). Map them:
+   Slack, Gmail, Google Calendar, Granola, Atlassian (Jira/Confluence), Notion, Drive, Figma, analytics tools… Plus
+   `gh auth status` and `git config user.name`.
+3. **Who they are.** Slack: their own profile (name, title, time zone). Gmail or Calendar: their address and name. GitHub
+   (`gh api user`): their login, which goes into `github.logins`.
+4. **What they work on.** Calendar, last two weeks: recurring meetings and who is in them (team, role, rituals).
+   Slack: the channels they post in most (topics, team). Jira: projects with issues assigned to them. GitHub: repositories
+   they pushed to recently (`gh search commits --author=@me --sort=committer-date -L 50 --json repository`), which become
+   `github.repos`; none means they probably do not code. Granola: titles of recent meetings.
+5. **Which language(s) they write in**, from their sent messages (step 6 reads them anyway) and the system locale.
+
+From this, draft: first name, role, team, company, language, the tools they live in, 2 to 4 scopes (their big topics),
+what they seem to monitor by hand, whether they code. Keep only what the data supports.
+
+## 4. Language
+
+Propose the language you found ("You mostly write in French: shall I set up your Brief in French?") and let them
+change it. Default is English. Shipped: English, French, German, Portuguese. Anything else is possible.
 
 Write it as `lang` (ISO code like "en", "fr", "de", "pt", "es") in `~/.brief/config.json`.
 
@@ -44,39 +68,64 @@ Everything you write for the person from now on must be in that language: scope 
 `memory/profile.md`, `memory/tone.md`, `memory/triage.md`, the labels of their views, cards and tiles, and the outputs of
 the job prompts. In particular, `tone.md` describes how the person writes in THEIR language(s).
 
-## 4. Interview: understand their role and their need (the core of the onboarding)
+## 5. Interview: confirm the draft, then ask only what is missing (the core of the onboarding)
 
-Ask these questions one by one, rephrase, and note the answers:
-1. Your first name, your role, your team.
-2. A typical day: which tools do you open first? (Slack, mail, Jira, Zendesk, Figma, spreadsheet…)
-3. What do you monitor that you would like to stop checking yourself? (ticket queue, reviews, invoices, builds…)
-4. What would you like to delegate to an agent? What must it never do alone?
-5. Your tasks fall into which big topics? (they become their scopes)
-6. Do you want the Brief on your phone?
+Show the draft from step 3 in a few short lines ("Here is what I understood: …") and ask them to correct it in one go.
+Then ask, one at a time, only what the data could not answer:
+1. First name, role, team: only if not found.
+2. Tools they open first: only those you did not see.
+3. What they monitor that they would like to stop checking themselves (propose what you spotted: review requests, a
+   ticket queue, a channel…).
+4. **Always ask:** what would they like to delegate to an agent, and what must it never do alone? Never infer this.
+5. Their big topics (scopes): propose the ones from step 3, let them rename, merge or add.
+6. Do they want the Brief on their phone? (skip in Docker)
 
-Do not invent: if an answer is missing, ask again. Do not copy a dev's config for someone in support.
+Do not invent: if an answer is missing, ask. Do not copy a dev's config for someone in support. If no connector is
+available, fall back to asking every question.
 
-## 5. Write their personal layer (`~/.brief`)
+## 6. Tone: learn it from their sent messages, automatically
+
+`memory/tone.md` is how agents write on their behalf (Slack replies, mail drafts). Do not ask them to describe their
+style: read it.
+
+- **If Slack and/or Gmail are connected**: read 30 to 60 of their own recent messages, read-only. Slack: search messages
+  from them (`from:me`), in DMs and channels, over the last weeks. Gmail: `in:sent`, newer_than:30d. Prefer messages
+  they typed (not forwards, not automated mails). Then write `tone.md`, in their language(s), under the size ceiling
+  of `runner/memory.js`:
+  - 5 to 10 short rules: length, greeting and sign-off (or none), formal or informal address (tu/vous, du/Sie…),
+    emoji, punctuation, language per context (e.g. French with the team, English with external people), how they
+    say no, how they ask for something;
+  - 3 to 5 short real examples that show the style, with names, figures and anything confidential replaced by
+    neutral placeholders. Pick ordinary messages, never sensitive ones.
+  Show them the rules (not the raw messages) and ask "Does that sound like you?". Adjust from their answer.
+- **If neither is connected**: say why it matters ("so that the drafts sound like you, I read your sent messages; I
+  can't, because Slack/Gmail is not connected"), and offer to connect them now: claude.ai → Settings → Connectors
+  (they click, you cannot do it for them). Once connected, restart Claude Code if the tools do not show up, then do the
+  step above. If they decline: ask for two or three messages they really wrote and learn from those; if they give none,
+  leave `tone.md` as is (the Brief will learn it from their corrections).
+
+Never copy message contents anywhere else than `tone.md`, and never paste them into the chat.
+
+## 7. Write their personal layer (`~/.brief`)
 
 `~/.brief` is created from the template as soon as the runner is loaded (`node runner/update.js smoke` is enough). Then:
-- `config.json`: `user`, `lang` (step 3), `scopes` (their topics, the first one is the default), `slackWorkspace`, `jobs` (the `inbox`
+- `config.json`: `user`, `lang` (step 4), `scopes` (their topics, the first one is the default), `slackWorkspace`, `jobs` (the `inbox`
   collector suits everyone; add a job-specific collector only if they ask), `agentRules` (what an agent must never do
-  alone, question 4), `github.repos` empty if they do not code.
+  alone, step 5 question 4), `github.repos` and `github.logins` from step 3 (empty if they do not code).
 - **Their home**: this is the screen they will see every morning, it must speak about THEIR job, not a dev's.
   Compose it with `ui.stats` (their 2 to 4 key numbers: their own `Brief.stat`, plus `board` and `agents` if useful to them)
   and `ui.today` (their `Brief.card` cards first, then the useful core blocks: `inbox`, `focus`, `agenda`).
   Remove everything they did not mention. Complete model: `examples/views/disk.js`.
 - `ui.menu`: only the entries useful to their job. Someone who does not code needs neither `code` nor `android`:
   for example `["today", "board", "<their view>", "agents", "journal"]`. `ui.home`: the view they want to see on arrival.
-- `memory/profile.md` and `memory/tone.md`: what the interview taught you, in a few lines. For the tone, ask for two or
-  three messages they really wrote; if they give none, leave `tone.md` as is (the Brief will learn it from their
-  corrections).
+- `memory/profile.md`: what discovery and the interview taught you, in a few lines (role, team, tools, what matters,
+  what they expect from a deliverable). `memory/tone.md` is written in step 6.
 - Core ids: menu `today`, `board` (Tasks), `agents`, `code` (projects and pull requests), `android` (app metrics),
   `journal` (week and meetings); tiles `board`, `agents`, `prs`, `android`; blocks `inbox` (messages to reply to,
   needs the `inbox` collector in `jobs`), `focus` (what is waiting for you), `digest`, `agenda`. Their view must be in
   `ui.menu` to appear. `ui.stats` and `ui.today` replace the default lists: name everything they keep.
 - A card goes in the wide column by default; `side: true` for a small reminder card in the right column.
-- For what they monitor most (question 3): the reflex that collects the data in `reflexes/`, then in `views/` the tile,
+- For what they monitor most (step 5 question 3): the reflex that collects the data in `reflexes/`, then in `views/` the tile,
   the home card and the detail screen that show it, and in `actions/` the button if one is needed (models:
   `examples/`). As long as access to their tool is not connected, the reflex returns empty data and the card says so
   ("to connect: …"): never invent numbers. A reflex never launches a model: it reads, compares, and alerts only when
@@ -84,32 +133,33 @@ Do not invent: if an answer is missing, ask again. Do not copy a dev's config fo
 
 If their need does not fit in `~/.brief`, you may change the core on their machine: rules in `CLAUDE.md` (layer 3).
 
-## 6. Connectors (MCP)
+## 8. Connectors (MCP)
 
-`claude mcp list` shows what is connected. The Brief relies on the claude.ai connectors: Slack, Gmail, Google
-Calendar, and depending on the job Granola, Atlassian, Notion, Drive. Missing ones are authorized in claude.ai →
-Settings → Connectors (they click, you cannot do it for them). Connect only what is useful for their job, and check
-each one with a simple read.
+You already know from step 3 what is connected. The Brief relies on the claude.ai connectors: Slack, Gmail, Google
+Calendar, and depending on the job Granola, Atlassian, Notion, Drive. Propose only the missing ones that their job
+needs, saying what each one would bring ("with Jira connected, your assigned tickets show up as tasks"). They are
+authorized in claude.ai → Settings → Connectors (they click, you cannot do it for them). Check each new one with a
+simple read.
 
-## 7. Install the service
+## 9. Install the service
 
 `cd runner && ./install.sh`: service started at login. If the script says a service with the same name exists,
 run again with `BRIEF_LABEL=local.brief-dashboard ./install.sh`. Open the page, check that it responds, take a screenshot
 and show it to them: do the menu and the home match what they described? Fix until they do.
 
-## 8. Phone (only if they said yes)
+## 10. Phone (only if they said yes)
 
 Tailscale on the Mac and on the phone, same account (`brew install --cask tailscale`, they sign in themselves).
 Run `./install.sh` again: it prints the HTTPS address to open on the phone, then "Add to Home Screen".
 In the page: "Enable notifications".
 
-## 9. Backup
+## 11. Backup
 
 `node runner/backup.js setup --github` creates their private `brief-data` repository and pushes to it. Check with
 `node runner/backup.js status`. Tell them: your tasks, your memory and your adaptations go there every night, and that is
 what lets you rebuild everything on another Mac.
 
-## 10. Show them, in two minutes
+## 12. Show them, in two minutes
 
 Add a task, launch an agent on it, read the answer, approve a draft. Where to change something: "ask Claude Code in this
 folder". The "Update" banner appears when the Brief evolves: one click, their adaptations are kept.
