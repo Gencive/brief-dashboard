@@ -1,0 +1,19 @@
+{
+  "user": { "name": "", "email": "", "role": "", "company": "" },
+  "port": 8790,
+  "scopes": [
+    { "id": "travail", "label": "Travail", "hint": "travail : appli, équipe, release" },
+    { "id": "perso", "label": "Perso", "hint": "perso : maison, famille, achats, santé, ce tableau Brief lui-même" }
+  ],
+  "slackWorkspace": "",
+  "calendarLabel": "Google",
+  "chrome": [],
+  "agentRules": [],
+  "jobs": { "inbox": { "hours": [9, 11, 14, 16, 18] } },
+  "github": { "repos": [], "logins": [] },
+  "projects": { "defaultRepos": [], "worktrees": "~/Documents/chantiers", "newRepos": "~/Documents" },
+  "integrations": { "maison": null },
+  "backup": { "enabled": true, "hour": 3 },
+  "update": { "enabled": true, "branch": "main", "checkMinutes": 60 },
+  "ui": { "menu": null, "home": "today", "stats": null, "today": null }
+}

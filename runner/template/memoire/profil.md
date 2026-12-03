@@ -1,0 +1,1 @@
+Qui je suis, ce qui compte pour moi, ce que j'attends d'un livrable. À remplir au premier lancement (ou par le skill d'installation), puis le Brief le complète à partir de tes corrections, avec ton accord.

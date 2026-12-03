@@ -1,0 +1,1501 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Brief</title>
+<meta name="theme-color" content="#F9FAF9">
+<script>
+/* Thème avant le premier rendu (pas de flash). Choix gardé sur l'appareil : auto (suit le système), light ou dark. */
+(() => {
+  const mq = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    let pref = 'auto'; try { pref = localStorage.briefTheme || 'auto'; } catch {}
+    const t = pref === 'auto' ? (mq.matches ? 'dark' : 'light') : pref;
+    document.documentElement.dataset.theme = t;
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'dark' ? '#0B0E0C' : '#F9FAF9';
+    document.querySelectorAll('.themefoot [data-theme-set]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeSet === pref)));
+  };
+  window.setTheme = (p) => { try { p === 'auto' ? localStorage.removeItem('briefTheme') : (localStorage.briefTheme = p); } catch {} apply(); };
+  mq.addEventListener('change', apply); addEventListener('DOMContentLoaded', apply); apply();
+})();
+</script>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/icons/brief-192.png">
+<link rel="apple-touch-icon" href="/icons/brief-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Brief">
+<meta name="application-name" content="Brief">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF0EE; --panel:#F7F8F7; --card:#FFFFFF; --ink:#141814; --soft:#6E746F; --mute:#A3A8A4; --line:#E6E9E6;
+  --g900:#0E3B26; --g800:#14532F; --g700:#1C6B3E; --g600:#22804A; --g400:#5DBB86; --g100:#E3F2E8;
+  --amber:#C98A12; --amber-bg:#FFF4DC; --red:#D64545; --red-bg:#FDECEC; --blue:#3B6FD8; --violet:#7A5AD8;
+  --r-xl:28px; --r-lg:22px; --r-md:14px;
+  --shadow:0 1px 2px rgba(16,24,16,.04);
+  font-family:"Plus Jakarta Sans",-apple-system,"Segoe UI",sans-serif;
+}
+/* Rien de lisible ni d'interactif au-dessus de var(--safe-top) (même règle que le dashboard maison). */
+:root{--safe-top:env(safe-area-inset-top,0px)}
+@media (display-mode:standalone){:root{--safe-top:calc(env(safe-area-inset-top,0px)*1.3)}}
+/* ---------- thème sombre : data-theme posé sur <html> par le script de tête (choix Auto/Clair/Sombre en pied de page) ---------- */
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#0B0E0C; --panel:#151916; --card:#1B201C; --ink:#E8ECE9; --soft:#A2AAA4; --mute:#737B75; --line:#2A312C;
+  --g700:#2E8F57; --g600:#38A566; --g100:#173524; --amber:#E0A732; --amber-bg:#3A2E12; --red:#EF6B6B; --red-bg:#3D1B1B; --blue:#6E95EC;
+  --shadow:0 1px 2px rgba(0,0,0,.3)}
+:root[data-theme="dark"] .shell{background:#111412}
+:root[data-theme="dark"] :is(.search,.iconbtn,.stat.hero .arrow,.chip,.ghost,.prompt textarea,.ag,.capture input,.inb textarea,.evbtn,.subtabs button.on,.dfile,.modelsel,.follow textarea,.bar em,.seg button.on,.col4,.due,.drawer,.fields select,.fields input,.plan){background:var(--card)}
+:root[data-theme="dark"] .stat.hero .arrow,:root[data-theme="dark"] .notes li::before{background:#2A312C}
+:root[data-theme="dark"] :is(.runh,.sendbox,.digest,.didlist,.dcode,.follow){background:#121613}
+:root[data-theme="dark"] .tsum:hover{background:#202722}
+:root[data-theme="dark"] :is(.kcard:hover,.sendbox textarea){border-color:#3A433D}
+:root[data-theme="dark"] :is(.addcard,.dropzone){border-color:#3A433D}
+:root[data-theme="dark"] :is(.st.urgent,.due.late,.chip.verdict.bad){border-color:#6B2C2C}
+:root[data-theme="dark"] :is(.st.today,.agsec.needs .ag,.due.today,.chip.verdict.warn){border-color:#6B5520}
+:root[data-theme="dark"] .inb.urgent{box-shadow:0 0 0 1.5px #6B2C2C}
+:root[data-theme="dark"] .sec.fresh{box-shadow:0 0 0 1.5px #6B5520}
+:root[data-theme="dark"] .st.run{background:#18233B;border-color:#2C3F66}
+:root[data-theme="dark"] :is(.dcode .a,.diff .add,.prc.ok){background:#163222}
+:root[data-theme="dark"] :is(.dcode .d,.diff .del,.prc.bad){background:#3A1A1A}
+:root[data-theme="dark"] .dcode .hk{background:#1A2236}
+:root[data-theme="dark"] .prc.wait{background:#362B12} :root[data-theme="dark"] .prc.mute{background:#252925}
+:root[data-theme="dark"] .pchip{background:#1A2236;border-color:#2C3F66}
+:root[data-theme="dark"] :is(.pill.outline,.chip.on,.ghost:hover,.ghost.on,.evbtn,.chip.verdict.ok,.ask span,.ev.next .t,.sec .links a:hover,.addcard:hover,.dropzone:hover){color:#8FDCAE}
+:root[data-theme="dark"] :is(.pill.outline,.chip.on,.ghost:hover,.ghost.on,.evbtn:hover,.sec .links a:hover,.addcard:hover){border-color:#3F9A66}
+:root[data-theme="dark"] :is(.st.done,.chip.verdict.ok){border-color:#2C5B3E}
+:root[data-theme="dark"] .kcard .play[disabled]{background:#2F4A3A}
+:root[data-theme="dark"] .bar i.stripe{background:repeating-linear-gradient(135deg,#5b645e 0 3px,#1B201C 3px 9px);border-color:#3A433D}
+.themefoot{display:flex;justify-content:center;align-items:center;gap:10px;padding:8px 0 4px;color:var(--mute);font-size:12.5px}
+.themefoot .tseg{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.themefoot .tseg button{padding:5px 13px;border-radius:999px;color:var(--soft);font-weight:500}
+.themefoot .tseg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+*{box-sizing:border-box} html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;padding:20px max(20px,env(safe-area-inset-right)) 20px max(20px,env(safe-area-inset-left))}
+a{color:inherit}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.shell{display:grid;grid-template-columns:248px 1fr;gap:16px;max-width:1480px;margin:0 auto;background:#F9FAF9;border-radius:36px;padding:16px;min-height:calc(100vh - 40px)}
+/* ---------- sidebar ---------- */
+.side{background:var(--panel);border-radius:var(--r-xl);padding:28px 0;display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:10px;padding:0 28px;font-weight:600;font-size:22px;letter-spacing:-.02em}
+.logo svg{width:36px;height:36px}
+.navh{font-size:12px;letter-spacing:.06em;color:var(--mute);padding:0 28px;margin:36px 0 10px}
+.nav a{display:flex;align-items:center;gap:14px;padding:11px 28px;color:var(--mute);text-decoration:none;font-weight:500;font-size:15px;position:relative}
+.nav a svg{width:20px;height:20px;flex:none}
+.nav a.on{color:var(--ink);font-weight:600}
+.nav a.on::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:5px;border-radius:0 6px 6px 0;background:var(--g700)}
+.nav a.on svg{color:var(--g700)}
+.nav .badge{margin-left:auto;background:var(--g900);color:#fff;font-size:11px;font-weight:600;border-radius:7px;padding:1px 7px}
+.promo{margin:auto 18px 0;border-radius:var(--r-lg);padding:20px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,#2a7a4a 0%,#0f3d27 45%,#0a2418 100%);position:relative;overflow:hidden}
+.promo::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-radial-gradient(circle at 110% -10%,transparent 0 18px,rgba(255,255,255,.05) 18px 19px)}
+.promo b{display:block;font-size:17px;font-weight:600;line-height:1.25;position:relative}
+.promo p{margin:6px 0 14px;font-size:12px;opacity:.75;position:relative}
+.promo .btnp{position:relative;display:block;text-align:center;background:var(--g700);border-radius:999px;padding:10px;font-weight:600;font-size:13px;color:#fff;text-decoration:none}
+/* ---------- main ---------- */
+.main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.top{background:var(--panel);border-radius:var(--r-xl);padding:14px 18px;display:flex;align-items:center;gap:14px}
+.search{flex:1;max-width:440px;display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:11px 16px;color:var(--mute)}
+.search input{border:0;outline:0;font:inherit;flex:1;color:var(--ink);background:transparent;min-width:0}
+.kbd{font-size:12px;background:var(--panel);border-radius:8px;padding:2px 8px;color:var(--soft)}
+.iconbtn{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.iconbtn svg{width:20px;height:20px}
+.me{display:flex;align-items:center;gap:12px;margin-left:auto}
+.avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#f3c6a5,#e59a83);display:grid;place-items:center;font-weight:700;color:#5a2a1a}
+.me b{display:block;font-weight:600} .me span{color:var(--soft);font-size:13px}
+.content{background:var(--panel);border-radius:var(--r-xl);padding:28px;display:flex;flex-direction:column;gap:16px}
+.head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.head h1{margin:0;font-size:40px;letter-spacing:-.03em;font-weight:600;line-height:1.1}
+.head p{margin:8px 0 0;color:var(--soft);font-size:16px;max-width:640px}
+.head .actions{margin-left:auto;display:flex;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:12px 22px;font-weight:600;font-size:15px;white-space:nowrap;text-decoration:none}
+.pill.primary{background:linear-gradient(180deg,var(--g700),var(--g800));color:#fff}
+.pill.primary:hover{background:var(--g900)}
+.pill.outline{border:1.5px solid var(--g800);color:var(--g900);background:transparent}
+.pill.sm{padding:8px 16px;font-size:13px}
+.pill[disabled]{opacity:.5;cursor:default}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stat{background:var(--card);border-radius:var(--r-lg);padding:20px 22px;position:relative;box-shadow:var(--shadow)}
+.stat h3{margin:0;font-size:17px;font-weight:600}
+.stat .n{font-size:52px;font-weight:600;letter-spacing:-.04em;line-height:1;margin:22px 0 14px}
+.stat .sub{font-size:13px;color:var(--g700);display:flex;align-items:center;gap:8px}
+.stat .arrow{position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center}
+.stat .arrow svg{width:16px;height:16px}
+.stat.hero{background:radial-gradient(130% 120% at 0% 0%,#2f8a56 0%,#1c6b3e 40%,#11492b 100%);color:#fff}
+.stat.hero .arrow{background:#fff;color:var(--ink);border:0}
+.stat.hero .sub{color:#c9f2d8}
+.tag{display:inline-flex;align-items:center;border:1.5px solid currentColor;border-radius:6px;font-size:10px;font-weight:700;padding:0 5px;line-height:15px}
+/* grid */
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:16px;align-items:start}
+.card{background:var(--card);border-radius:var(--r-lg);padding:22px;box-shadow:var(--shadow)}
+#updateBar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--card);border-radius:var(--r-lg);padding:12px 18px;margin-bottom:16px;box-shadow:var(--shadow);font-size:14px}
+#updateBar[hidden]{display:none}
+.off{display:none!important}
+.stat .n.txt{font-size:30px}
+#updateBar .txt{flex:1;min-width:220px}
+#updateBar .txt span{display:block;opacity:.65;font-size:13px;margin-top:2px}
+.card h2{margin:0;font-size:19px;font-weight:600;letter-spacing:-.01em}
+.cardh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.cardh .right{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;color:var(--soft);background:#fff}
+.chip.on{border-color:var(--g800);color:var(--g900);background:var(--g100)}
+/* tasks */
+.task{border-top:1px solid var(--line);padding:16px 0}
+.task:first-of-type{border-top:0}
+.trow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;align-items:start}
+.ticon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff}
+.ttitle{font-weight:600;font-size:15.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ttitle a{text-decoration:none} .ttitle a:hover{text-decoration:underline}
+.tctx{color:var(--soft);margin-top:3px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.st{font-size:11px;font-weight:600;border-radius:6px;padding:2px 8px;border:1px solid}
+.st.urgent{color:#b33a3a;background:var(--red-bg);border-color:#f3c4c4}
+.st.today{color:#9a6a08;background:var(--amber-bg);border-color:#f2d9a0}
+.st.done{color:var(--g700);background:var(--g100);border-color:#bfe3cc}
+.st.run{color:#2b4fa8;background:#eaf0fd;border-color:#c7d6f7}
+.src{font-size:12px;color:var(--soft)} .src a{color:var(--soft)}
+.tact{display:flex;gap:8px;align-items:center}
+.ghost{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;color:var(--soft);background:#fff}
+.ghost:hover{border-color:var(--g800);color:var(--g900)}
+.ghost.on{background:var(--g100);border-color:var(--g800);color:var(--g900)}
+.ghost svg{width:17px;height:17px}
+.task.done .ttitle span.t{text-decoration:line-through;color:var(--mute)}
+.task.done .ticon{filter:grayscale(1);opacity:.5}
+.prompt{margin:12px 0 0 54px;background:var(--panel);border-radius:var(--r-md);padding:14px}
+.prompt label{font-size:12px;font-weight:600;color:var(--soft);display:flex;gap:8px;align-items:center}
+.prompt textarea{width:100%;min-height:150px;margin-top:8px;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical;background:#fff;color:var(--ink)}
+.prompt textarea:focus{outline:0;border-color:var(--g600)}
+.prompt .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+.linkbtn{font-size:13px;font-weight:600;color:var(--soft);padding:8px 10px}
+.linkbtn:hover{color:var(--ink)}
+/* agent run */
+.run{margin:12px 0 0 54px;border:1.5px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+.runh{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fbfcfb;font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}
+.dot.running{background:var(--blue);animation:pulse 1.2s infinite} .dot.done{background:var(--g600)} .dot.error,.dot.stopped{background:var(--red)}
+@keyframes pulse{50%{opacity:.35}}
+.runh b{font-weight:600} .runh .time{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--soft)}
+.steps{list-style:none;margin:0;padding:6px 14px 10px;max-height:190px;overflow:auto;font-size:12.5px;color:var(--soft)}
+.steps li{display:flex;gap:8px;padding:3px 0}
+.steps li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--g400);margin-top:7px;flex:none}
+.steps li.think::before{background:var(--mute)}
+.result{padding:14px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.6;max-height:420px;overflow:auto}
+.sendbox{border-top:1px solid var(--line);padding:14px;background:#f6fbf8}
+.sendbox textarea{width:100%;min-height:90px;border:1.5px solid #cfe6d8;border-radius:12px;padding:10px;font:13.5px/1.5 inherit;font-family:inherit;margin-top:8px}
+.sendbox .row{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+/* vue Agents : une carte par conversation, rangée par état */
+.agsec{margin-bottom:16px}
+.agsec .count{background:var(--panel);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;color:var(--soft)}
+.agsec.needs .count{background:var(--amber-bg);color:#9a6a08}
+.ag{border:1.5px solid var(--line);border-radius:var(--r-md);padding:14px;margin-top:10px;background:#fff}
+.agsec.needs .ag{border-color:#f2d9a0}
+.agh{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap}
+.agh .tasklink{font-weight:600;font-size:15px;text-align:left}
+.agh .when{margin-left:auto;font-size:12px;color:var(--soft);white-space:nowrap}
+.agq{margin:10px 0 0;font-weight:600;font-size:14.5px}
+.agsum{margin:8px 0 0;font-size:13.5px;line-height:1.55}
+.agnext{margin:6px 0 0;font-size:12.5px;color:var(--soft)}
+.agact{display:flex;gap:4px 8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.ag .run{margin:10px 0 0}
+.ag>.follow{border:0;padding:10px 0 0;background:none}
+.digest{padding:10px 14px;border-top:1px solid var(--line);font-size:13px;line-height:1.5;background:#f6fbf8}
+.digest b{font-weight:600}
+.mtabs{overflow-x:auto;max-width:100%;scrollbar-width:none}
+[data-go]{cursor:pointer}
+/* tuiles de l'accueil : une bande compacte, les tâches arrivent plus haut */
+.stats{gap:12px} .stat{padding:14px 18px} .stat h3{font-size:13px;font-weight:600;color:var(--soft)} .stat.hero h3{color:#d3efdc}
+.stat .n{font-size:30px;margin:4px 0 2px} .stat .arrow{display:none} .stat .sub{font-size:12px}
+#sAndroid{font-size:19px!important;margin:9px 0 7px!important}
+@media (max-width:860px){.stat{padding:12px 14px}.stat .n{font-size:26px}#sAndroid{font-size:17px!important}}
+/* ligne de résumé du dernier agent, sous une tâche */
+.tsum{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;margin:10px 0 0 54px;width:calc(100% - 54px);padding:9px 12px;border-radius:12px;background:var(--panel);font-size:13px}
+.tsum:hover{background:#eef3ef} .tsum .st{flex:none} .tsum .txt{flex:1;min-width:0;color:var(--soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .tsum .src{flex:none;white-space:nowrap}
+@media (max-width:860px){.tsum{margin-left:0;width:100%;flex-wrap:wrap}}
+/* capture rapide */
+.capture{display:flex;gap:8px;margin:0 0 6px} .capture input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:999px;padding:10px 16px;font:inherit;font-size:14px;background:#fff;color:var(--ink)} .capture input:focus{outline:0;border-color:var(--g600)}
+@media (max-width:860px){.capture input{font-size:16px}}
+/* recherche globale */
+#results{margin-bottom:16px} .rgroup{margin-top:6px} .ritem{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:10px} .ritem:hover{background:var(--panel)} .ritem b{font-weight:600} .ritem p{margin:2px 0 0;color:var(--soft);font-size:13px}
+/* journal des actions d'un agent */
+.didlist{padding:10px 14px;border-top:1px solid var(--line);font-size:12.5px;background:#fbfcfb} .didlist b{font-weight:600} .didlist ul{margin:6px 0 0;padding-left:18px;color:var(--soft)} .didlist li{margin:2px 0;overflow-wrap:anywhere} .didlist li.more{list-style:none;margin-left:-18px}
+.ag>.didlist{border:0;padding:8px 0 0;background:none}
+.funnel{margin:0;padding:0;list-style:none} .funnel li{padding:8px 0;border-top:1px solid var(--line)} .funnel li:first-child{border-top:0} .funnel b{font-weight:600} .funnel span{display:block;color:var(--soft);font-size:12.5px}
+/* à répondre */
+.inblist{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:16px;align-items:start} .inb.urgent{box-shadow:0 0 0 1.5px #f3c4c4}
+.inb textarea{width:100%;margin-top:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:13.5px;line-height:1.5;resize:vertical;background:#fff;color:var(--ink)} .inb textarea:focus{outline:0;border-color:var(--g600)}
+.inb .digest{border:0;border-radius:12px;margin-top:10px}
+@media (max-width:860px){.inblist{grid-template-columns:1fr}.inb textarea{font-size:16px}}
+/* agenda actionnable */
+.evact{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:5px} .evbtn{font-size:11.5px;font-weight:600;border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--g900);background:#fff}
+.evbtn:hover{border-color:var(--g800)} .evbtn.ghosty{color:var(--soft)} .evbtn.busy::after{border-color:var(--g800);border-top-color:transparent;width:10px;height:10px} .evact .ok{color:var(--g700)}
+/* métriques en direct, semaine */
+.livesec{margin-top:16px} .livesec h3{margin:0 0 8px;font-size:14px;font-weight:600}
+.count{background:var(--panel);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;color:var(--soft)}
+.wgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start} @media (max-width:1180px){.wgrid{grid-template-columns:1fr}}
+.wrow{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)} .wrow:first-of-type{border-top:0} .wrow .tasklink{font-size:14px;flex:1;min-width:0} .wrow .src{white-space:nowrap}
+.wrow .mini{width:24px;height:24px;border-radius:7px;flex:none;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:700}
+/* Brief du jour sur l'accueil : carte en haut de la colonne de droite tant qu'il n'est pas lu, une ligne ensuite */
+#navDigest{padding:0;width:9px;height:9px;border-radius:50%;background:var(--amber);font-size:0;flex:none}
+.digestcard h2{display:flex;align-items:center;gap:8px}
+.digestcard .dot{width:8px;height:8px;border-radius:50%;background:var(--amber);flex:none}
+.digestcard .item{padding:9px 0;border-top:1px solid var(--line);cursor:pointer} .digestcard .item:first-of-type{border-top:0}
+.digestcard .item b{font-weight:600;font-size:13.5px;display:block}
+.digestcard .item p{margin:2px 0 0;color:var(--soft);font-size:12.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.digestcard .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+.digestcard.read{padding:12px 18px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft);cursor:pointer}
+.digestcard.read b{color:var(--ink);font-weight:600}
+.digestpill{display:none;width:100%;text-align:left;margin:0 0 14px;padding:11px 16px;border-radius:14px;background:var(--amber-bg);color:#7a5406;font-weight:600;font-size:13.5px}
+@media (max-width:1180px){.digestpill:not([hidden]){display:block}}
+.digestcard .item.full p{-webkit-line-clamp:unset;display:block} .digestcard .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+/* ---------- refonte du 25 nov. 2026 : sous-onglets, accueil, vue Agents façon T3 Code ---------- */
+.subtabs:not([hidden]){display:flex;width:max-content;max-width:100%;margin:0 0 18px;background:var(--panel);border-radius:999px;padding:4px;gap:2px}
+.subtabs button{border-radius:999px;padding:7px 16px;font-weight:600;font-size:13px;color:var(--soft);display:inline-flex;gap:6px;align-items:center}
+.subtabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.subtabs .badge{background:var(--g800);color:#fff;border-radius:999px;font-size:11px;padding:0 7px}
+.inboxcard .cardh .right{display:flex;gap:10px;align-items:center} .inboxcard .inblist{grid-template-columns:1fr;gap:10px}
+.inboxcard .inb{border:1.5px solid var(--line);box-shadow:none;padding:16px} .inboxcard .inblist>.empty{padding:4px 0;background:none;color:var(--soft)}
+.agwrap{display:grid;grid-template-columns:minmax(290px,350px) minmax(0,1fr);gap:16px;align-items:start}
+.aglist{padding:10px 10px 14px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+.agg{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--soft);font-weight:600;margin:12px 8px 6px}
+.aggrp.g-needs .count{background:var(--amber-bg);color:#9a6a08}
+.agempty{font-size:12.5px;color:var(--mute);padding:2px 8px 6px}
+.agitem{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:start;width:100%;text-align:left;padding:10px 8px;border-radius:12px}
+.agitem:hover{background:var(--panel)} .agitem.on{background:var(--g100)}
+.agitem .ticon,.agdt .ticon{width:30px;height:30px;border-radius:9px;font-size:11px;flex:none}
+.agit{min-width:0} .agit b{font-weight:600;font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.agline{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;line-height:1.4;color:var(--soft);margin-top:2px}
+.agside{display:flex;flex-direction:column;align-items:flex-end;gap:5px} .agside .when{font-size:11.5px;color:var(--mute);white-space:nowrap} .agside .st{font-size:11px;padding:1px 8px}
+.agdetail{padding:22px 24px;min-height:320px} .agdetail .run,.agdetail .runs-more{margin-left:0}
+.agtitle{display:block;font-weight:600;font-size:16px;line-height:1.35;text-align:left;letter-spacing:-.01em}
+.agmeta{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:6px} .agmeta .when{font-size:12px;color:var(--soft)} .agmeta .st{font-size:11px;padding:1px 8px}
+.agdh .back{padding-left:0;margin-bottom:8px}
+.prbar{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.prline{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px} .prk{font-size:11px;font-weight:600;color:var(--mute);letter-spacing:.04em}
+.prline .prt{font-weight:600;text-decoration:none} .prline .prt:hover{text-decoration:underline} .prline .prc{font-size:11.5px}
+.prline .linkbtn{font-size:12.5px;padding:0 4px} .prline .watch{color:var(--g700);font-weight:600}
+.pralert{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;font-size:12.5px;color:#8a5a06;padding-left:28px} .pralert .src{font-size:12px} .pralert .linkbtn{font-size:12.5px;padding:0;color:var(--g700);font-weight:600}
+.agtabs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:14px 0 6px}
+.diffbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 6px}
+.drh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:16px 0 4px}
+.dfile{border:1.5px solid var(--line);border-radius:12px;margin-top:8px;overflow:hidden;background:#fff}
+.dfile summary{display:flex;gap:10px;align-items:center;padding:9px 12px;cursor:pointer;font:500 12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;list-style:none} .dfile summary::-webkit-details-marker{display:none}
+.dfile summary .p{flex:1;min-width:0;word-break:break-all} .dfile[open] summary{border-bottom:1px solid var(--line)}
+.dadd{color:var(--g700);font-weight:600} .ddel{color:var(--red);font-weight:600}
+.dcode{overflow-x:auto;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;background:#fcfdfc;padding:4px 0}
+.dcode div{padding:0 12px;white-space:pre;min-width:max-content} .dcode .a{background:#e6f5ec} .dcode .d{background:#fdecec} .dcode .hk{color:var(--blue);background:#f1f4fc;margin-top:4px}
+@media (max-width:1100px){.agwrap{grid-template-columns:minmax(240px,290px) minmax(0,1fr)}}
+@media (max-width:860px){.agwrap{grid-template-columns:1fr}.aglist{position:static;max-height:none}.agwrap.sel .aglist{display:none}.agwrap:not(.sel) .agdetail{display:none}.agdetail{padding:16px}.pralert{padding-left:0}.subtabs:not([hidden]){width:100%}.subtabs button{flex:1;justify-content:center}}
+.sec.fresh{box-shadow:0 0 0 1.5px #f2d9a0}
+/* page Métriques (id « android ») */
+.chip.verdict{font-size:14px;padding:9px 18px} .chip.verdict.bad{background:var(--red-bg);border-color:#f3c4c4;color:#b33a3a} .chip.verdict.warn{background:var(--amber-bg);border-color:#f2d9a0;color:#9a6a08} .chip.verdict.ok{background:var(--g100);border-color:#bfe3cc;color:var(--g800)}
+.metrics.big{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:0} .metrics.big .metric{background:var(--card);box-shadow:var(--shadow);padding:16px 18px;border-radius:var(--r-lg)} .metrics.big .metric b{font-size:26px;margin:6px 0 2px}
+.bars.tall{height:240px;gap:6px} .bars.tall .bar em{font-size:10px;padding:0 3px;border:0;background:none}
+.bars.dense .bar span{font-size:10px} .bars.dense .bar em{display:none} .bars.dense{gap:3px}
+#ahist td.bad{color:var(--red);font-weight:600} #ahist td{white-space:nowrap}
+.adetail{padding:12px 0;border-top:1px solid var(--line)} .adetail:first-child{border-top:0;padding-top:0} .adetail b{font-weight:600} .adetail p{margin:4px 0 0;color:var(--soft)}
+.donebar{display:flex;justify-content:flex-end;padding-top:4px}
+.donebar .pill svg{width:16px;height:16px}
+@media (max-width:860px){.donebar .pill{flex:1;justify-content:center}}
+/* ---------- défilement ----------
+   1. Panneau ouvert : la page derrière ne défile plus.
+   2. Pas de défilement latéral de la page ; un tableau ou un bloc de code large défile dans son cadre, sans entraîner le reste.
+   3. Au doigt : plus de zone qui défile à l'intérieur d'une autre (réponse, fil), c'est la page qui défile. */
+html:has(#drawer.on){overflow:hidden}
+body{overflow-x:clip}
+.dbody{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.steps,.result,.past{overflow-x:hidden;overflow-y:auto}
+.steps{overscroll-behavior:contain}
+.md pre,.md .tw,.board,.mtabs{overscroll-behavior-x:contain}
+.ag .digest{display:none} /* le résumé est déjà sur la carte */
+.stepsmore{display:block;padding:8px 14px;font-size:12.5px;font-weight:600;color:var(--soft)}
+@media (pointer:coarse),(max-width:860px){.result,.past{max-height:none;overflow:visible}}
+/* bouton en cours d'envoi : grisé, avec un indicateur qui tourne */
+.busy{position:relative;pointer-events:none;opacity:.75}
+.busy>*{visibility:hidden} .pill.busy{color:transparent!important}
+.busy::after{content:"";position:absolute;inset:0;margin:auto;width:14px;height:14px;border-radius:50%;border:2px solid #fff;border-top-color:transparent;animation:spin .7s linear infinite}
+.pill.outline.busy::after{border-color:var(--g800);border-top-color:transparent}
+@keyframes spin{to{transform:rotate(360deg)}}
+button[disabled]{cursor:default}
+/* réponses des agents : markdown mis en forme */
+.md{white-space:normal;overflow-wrap:anywhere}
+.md>:first-child{margin-top:0} .md>:last-child{margin-bottom:0}
+.md p{margin:0 0 9px} .md h3{font-size:15.5px;font-weight:600;margin:14px 0 6px} .md h4{font-size:14px;font-weight:600;margin:12px 0 5px}
+.md ul,.md ol{margin:0 0 9px;padding-left:20px} .md li{margin:2px 0} .md li>ul,.md li>ol{margin:2px 0 0}
+.md a{color:var(--g700);text-decoration:underline} .md b{font-weight:600}
+.md code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel);border-radius:5px;padding:1px 5px}
+.md pre{background:var(--panel);border-radius:10px;padding:10px 12px;overflow-x:auto;margin:0 0 9px} .md pre code{background:none;padding:0;white-space:pre}
+.md blockquote{margin:0 0 9px;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--soft)}
+.md hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.md .tw{overflow-x:auto;margin:0 0 9px} .md table{border-collapse:collapse;font-size:12.5px} .md th,.md td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top} .md th{background:var(--panel);font-weight:600}
+.modelsel{font:inherit;font-size:13px;font-weight:600;color:var(--soft);border:1.5px solid var(--line);border-radius:999px;padding:7px 10px;background:#fff;max-width:100%}
+/* suite donnée à un agent : fil des échanges précédents + zone de réponse */
+.past{padding:12px 14px;border-top:1px solid var(--line);font-size:13px;line-height:1.55;max-height:170px;overflow:auto;color:var(--soft)}
+.ask{border-top:1px solid var(--line);padding:10px 14px;display:flex;justify-content:flex-end}
+.ask span{background:var(--g100);color:var(--g900);border-radius:14px 14px 4px 14px;padding:8px 13px;white-space:pre-wrap;font-size:13.5px;max-width:88%;overflow-wrap:anywhere}
+.follow{border-top:1px solid var(--line);padding:12px 14px;display:flex;gap:8px;align-items:flex-end;background:#fbfcfb}
+.follow textarea{flex:1;width:0;min-width:0;min-height:44px;height:44px;max-height:220px;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;font-size:13.5px;line-height:1.45;resize:vertical;background:#fff;color:var(--ink)}
+.follow textarea:focus{outline:0;border-color:var(--g600)}
+@media (max-width:860px){.follow textarea{font-size:16px}}
+.runs-more{margin:8px 0 0 54px;font-size:12px;color:var(--soft)}
+.runs-more button{text-decoration:underline;color:var(--soft);font-size:12px}
+/* right column */
+.col{display:flex;flex-direction:column;gap:16px}
+.ev{display:grid;grid-template-columns:58px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.ev:first-of-type{border-top:0}
+.ev time{font-weight:600;font-size:13px}
+.ev .t{font-weight:600} .ev .c{font-size:12px;color:var(--soft)}
+.ev.tent .t{color:var(--soft)}
+.ev.next .t{color:var(--g800);font-size:17px}
+.day{color:var(--soft);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin:14px 0 2px}
+.tracker{border-radius:var(--r-lg);padding:22px;color:#fff;background:radial-gradient(130% 120% at 100% 100%,#2c7d4c 0%,#124a2d 45%,#0b2b1b 100%);position:relative;overflow:hidden}
+.tracker::after{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 120% 120%,transparent 0 14px,rgba(255,255,255,.05) 14px 15px);pointer-events:none}
+.tracker h2{color:#fff}
+.tracker .big{font-size:46px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:18px 0 6px;position:relative}
+.tracker p{margin:0;opacity:.8;font-size:13px;position:relative}
+.resolved li{padding:10px 0;border-top:1px solid var(--line);list-style:none}
+.resolved li:first-child{border-top:0}
+.resolved ul{margin:0;padding:0}
+.resolved b{font-weight:600} .resolved p{margin:2px 0 0;color:var(--soft);font-size:13px}
+/* analytics */
+.bars{display:flex;align-items:flex-end;gap:12px;height:190px;margin-top:34px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end;position:relative}
+.bar i{display:block;width:100%;max-width:62px;border-radius:999px;background:var(--g600)}
+.bar i.stripe{background:repeating-linear-gradient(135deg,#8a948d 0 3px,#fff 3px 9px);border:1px solid #d7dcd8}
+.bar i.hi{background:var(--g900)}
+.bar i.lo{background:var(--g400)}
+.bar span{font-size:12px;color:var(--soft)}
+.bar em{position:absolute;font-style:normal;font-size:10.5px;border:1px solid var(--line);border-radius:6px;padding:0 5px;background:#fff;color:var(--soft)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:14px}
+.metric{background:var(--panel);border-radius:var(--r-md);padding:12px 14px}
+.metric b{display:block;font-size:20px;letter-spacing:-.02em}
+.metric span{font-size:12px;color:var(--soft)}
+.metric .d{font-size:12px;font-weight:600;color:var(--g700)} .metric .d.bad{color:var(--red)}
+.sections{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.sec p{margin:8px 0 0;color:var(--soft)}
+.sec .links{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.sec .links a{font-size:12px;font-weight:600;text-decoration:none;border:1.5px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--soft)}
+.sec .links a:hover{border-color:var(--g800);color:var(--g900)}
+.foot{font-size:12px;color:var(--mute);margin-top:8px}
+.empty{color:var(--soft);padding:20px 0}
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--g900);color:#fff;border-radius:999px;padding:10px 18px;font-weight:600;font-size:13px;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+@media (max-width:1180px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:860px){body{padding:0}.shell{grid-template-columns:1fr;border-radius:0;padding:10px;padding-top:max(10px,var(--safe-top));padding-bottom:max(10px,env(safe-area-inset-bottom));min-height:100vh;min-height:100dvh}.side{display:none}.content{padding:18px}.head h1{font-size:30px}.me div{display:none}.stat .n{font-size:40px}.prompt,.run,.runs-more{margin-left:0}.cardh{flex-wrap:wrap}.cardh .right{margin-left:0}#sAndroid{font-size:24px!important}.trow{grid-template-columns:40px minmax(0,1fr)}.tact{grid-column:1/-1;justify-content:flex-end}}
+
+/* ---------- vues ---------- */
+.view[hidden]{display:none!important}
+.nav a{cursor:pointer}
+.seg{display:inline-flex;background:var(--panel);border-radius:999px;padding:4px;gap:2px}
+.seg button{border-radius:999px;padding:7px 14px;font-weight:600;font-size:13px;color:var(--soft)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.tasklink{background:none;border:0;padding:0;font:inherit;font-weight:600;font-size:15.5px;color:var(--ink);text-align:left;cursor:pointer}
+.tasklink:hover{text-decoration:underline}
+/* ---------- tableau ---------- */
+.boardbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.boardbar .spacer{flex:1}
+.board{display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:16px;align-items:start;overflow-x:auto;padding-bottom:6px}
+.col4{background:#fff;border-radius:var(--r-lg);padding:14px;min-height:240px;transition:background .15s}
+.col4.drop{background:var(--g100)}
+.col4 h3{margin:4px 6px 12px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+.col4 h3 .cnt{font-size:12px;color:var(--soft);background:var(--panel);border-radius:999px;padding:1px 9px}
+.col4 h3 .bullet{width:10px;height:10px;border-radius:50%}
+.b-todo{background:#B9BFBA}.b-doing{background:var(--g600)}.b-waiting{background:var(--amber)}.b-done{background:var(--g900)}
+.kcard{background:var(--panel);border-radius:16px;padding:14px;margin-bottom:10px;cursor:grab;border:1.5px solid transparent;transition:border-color .15s,transform .15s}
+.kcard:hover{border-color:#cfd6d0}
+.kcard.dragging{opacity:.45;transform:rotate(1deg)}
+.kcard .k1{display:flex;gap:10px;align-items:flex-start}
+.kcard .mini{width:26px;height:26px;border-radius:8px;flex:none;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:700}
+.kcard b{font-weight:600;font-size:14px;line-height:1.35}
+.kcard .k2{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.due{font-size:11px;font-weight:600;border-radius:6px;padding:2px 7px;background:#fff;color:var(--soft);border:1px solid var(--line)}
+.due.late{color:#b33a3a;background:var(--red-bg);border-color:#f3c4c4}
+.due.today{color:#9a6a08;background:var(--amber-bg);border-color:#f2d9a0}
+.kcard .play{margin-left:auto;width:30px;height:30px;border-radius:50%;background:var(--g800);color:#fff;display:grid;place-items:center}
+.kcard .play:hover{background:var(--g900)}
+.kcard .play[disabled]{background:#9fb6a8}
+.kcard .agent{font-size:11px;color:var(--blue);font-weight:600;display:flex;align-items:center;gap:5px}
+.kcard.done b{color:var(--soft)}
+.addcard{width:100%;border:1.5px dashed #cfd6d0;border-radius:14px;padding:10px;color:var(--soft);font-weight:600;font-size:13px}
+.addcard:hover{border-color:var(--g800);color:var(--g900)}
+/* ---------- panneau de détail ---------- */
+.scrim{position:fixed;inset:0;background:rgba(14,30,20,.28);opacity:0;pointer-events:none;transition:.2s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:max(12px,var(--safe-top));right:12px;bottom:max(12px,env(safe-area-inset-bottom));width:min(620px,calc(100vw - 24px));background:#fff;border-radius:28px;box-shadow:0 20px 60px rgba(10,30,20,.18);transform:translateX(110%);transition:transform .25s cubic-bezier(.2,.8,.2,1);z-index:21;display:flex;flex-direction:column;overflow:hidden}
+.drawer.on{transform:none}
+.dhead{padding:24px 26px 14px;display:flex;gap:14px;align-items:flex-start;border-bottom:1px solid var(--line)}
+.dhead h2{margin:0;font-size:22px;letter-spacing:-.02em;line-height:1.25;flex:1}
+.dhead input.title{flex:1;font:600 22px/1.25 inherit;font-family:inherit;border:0;outline:0;letter-spacing:-.02em}
+.dbody{padding:18px 26px 30px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:18px}
+.dlabel{font-size:12px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fields select,.fields input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:9px 10px;font:inherit;background:#fff}
+.notes{list-style:none;margin:0;padding:0;border-left:2px solid var(--line);margin-left:6px}
+.notes li{position:relative;padding:0 0 12px 16px;color:var(--soft);font-size:13px}
+.notes li::before{content:"";position:absolute;left:-6px;top:5px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--g400)}
+.notes time{display:block;font-size:11px;color:var(--mute);font-weight:600}
+.noteadd{display:flex;gap:8px}
+.noteadd input{flex:1;border:1.5px solid var(--line);border-radius:999px;padding:9px 14px;font:inherit}
+.drawer .prompt,.drawer .run,.drawer .runs-more{margin-left:0}
+.drawer .prompt textarea{min-height:220px}
+/* ---------- meetings ---------- */
+.mlist{display:grid;gap:14px}
+.mcard{display:grid;grid-template-columns:86px 1fr;gap:18px}
+.mdate{background:var(--panel);border-radius:16px;text-align:center;padding:12px 6px;height:max-content}
+.mdate b{display:block;font-size:26px;letter-spacing:-.03em;line-height:1}
+.mdate span{font-size:12px;color:var(--soft);text-transform:uppercase;font-weight:600}
+.mcard h3{margin:0 0 6px;font-size:16px}
+.mcard p{margin:4px 0 0;color:var(--soft)}
+.mcard p em{font-style:normal;font-weight:600;color:var(--ink)}
+.ftable{width:100%;border-collapse:collapse;font-size:13px}
+.ftable th{text-align:left;font-size:12px;color:var(--soft);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
+.ftable td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+@media (max-width:860px){.board{grid-template-columns:repeat(4,82vw);scroll-snap-type:x mandatory}.col4{scroll-snap-align:start}.fields{grid-template-columns:1fr}.mcard{grid-template-columns:1fr}.mdate{display:flex;gap:8px;align-items:baseline;width:max-content;padding:6px 12px}.mdate b{font-size:18px}
+.mtabs{display:flex}}
+.mtabs{display:none;gap:6px;margin-bottom:4px}
+@media (max-width:860px){.mtabs{display:flex}.mtabs button{padding:7px 10px;flex:1;white-space:nowrap}} /* les onglets du téléphone étaient masqués par une règle placée après */
+/* Téléphone : rien ne dépasse la largeur de l'écran (19/11). Mots longs coupés, colonnes qui ne s'élargissent plus
+   avec leur contenu, bouton d'agent sur deux lignes si besoin, champs en 16px (sinon iOS zoome à la saisie). */
+@media (max-width:860px){
+  .content,.drawer{overflow-wrap:anywhere}
+  .grid>*,.col>*,.stats>*,.sections>*{min-width:0}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sections{grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
+  .fields{grid-template-columns:minmax(0,1fr)} .fields input,.fields select{min-width:0;max-width:100%}
+  .tact .pill{white-space:normal;text-align:left;line-height:1.25;border-radius:18px} .tact .pill svg,.tact .ghost{flex:none}
+  .ftable{overflow-wrap:normal;min-width:560px}
+  .search input,.prompt textarea,.sendbox textarea,.noteadd input,.fields input,.fields select,.modelsel{font-size:16px}
+  .drawer textarea{font-size:16px!important}
+  .kbd{display:none}
+}
+/* ---------- revue des espacements (toutes les vues, ordinateur et téléphone) ---------- */
+.stat .n{margin:7px 0 9px!important;line-height:1.05} .stat .sub{line-height:1.35}            /* le chiffre ne colle plus à sa légende */
+.drawer .fields select,.drawer .fields input{height:44px}                                        /* champs du panneau à la même hauteur */
+.bars.tall{margin-top:52px}                                                                      /* les valeurs ne touchent plus les boutons 8 j / 30 j */
+.cardh+.item{border-top:0!important}
+#pushBox{margin-top:10px;max-width:340px;text-align:right;font-size:12.5px;line-height:1.45}
+.agsec .cardh{margin-bottom:4px} .ag{padding:16px} .ag .agsum{margin-top:10px} .ag .agact{margin-top:12px}
+.didlist ul{margin-top:7px} .didlist li{margin:3px 0}
+.board .col4 h3{white-space:nowrap}
+.morebtn{display:block;width:100%;margin-top:8px;padding:9px;border-radius:12px;font-size:12.5px;font-weight:600;color:var(--soft);border:1.5px dashed var(--line)}
+.head{row-gap:12px} .head .actions{align-items:center}
+#weekBody .metrics.big .metric span.d{display:block;margin-top:2px}
+@media (max-width:860px){
+  .ag .agh{display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px 10px;align-items:center}                 /* l'icône reste à côté du titre */
+  .ag .agh .st{grid-column:2;justify-self:start} .ag .agh .when{grid-column:2;margin-left:0;white-space:normal}
+  .tsum .txt{flex-basis:100%;order:3}                                                           /* résumé sur toute la largeur, sous l'étiquette */
+  .head .actions{margin-left:0;width:100%} .head .actions .pill{flex:1;justify-content:center} #pushBox{text-align:left;max-width:none;margin-top:0}
+  .chip.verdict{align-self:flex-start} .metrics.big{grid-template-columns:1fr 1fr;gap:10px} .metrics.big .metric{padding:14px}
+  .capture{margin-bottom:10px} .trow{row-gap:10px} .task{padding:18px 0}
+  #liveBox .cardh{flex-wrap:wrap;row-gap:8px} .wrow{flex-wrap:wrap} .wrow .src{margin-left:34px}
+}
+.card.empty{padding:22px}                                                                        /* message « rien pour l'instant » : même marge qu'une carte */
+.inblist>.empty:not(.card){padding:22px;background:var(--card);border-radius:var(--r-lg)}
+/* quota de l'abonnement, en bas du menu */
+.plan{cursor:pointer;margin:28px 18px 0;padding:14px 16px;border-radius:var(--r-lg);background:#fff;font-size:12px;color:var(--soft)}
+#weekBody .metrics.big{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.plan .qt{display:block;color:var(--ink);font-weight:600;font-size:13px;margin-bottom:8px} .quota{margin-bottom:9px}
+.quota .ql{display:flex;justify-content:space-between} .quota .ql b{color:var(--ink);font-weight:600}
+.quota .qb{height:6px;border-radius:99px;background:var(--panel);overflow:hidden;margin:4px 0 3px} .quota .qb i{display:block;height:100%;border-radius:99px;background:var(--g600)}
+.quota.warn .qb i{background:var(--amber)} .quota.bad .qb i{background:var(--red)} .plan .qr{font-size:11px;color:var(--mute)}
+/* fichiers joints */
+.filesbox{margin-top:14px} .frow{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)} .frow:first-of-type{border-top:0}
+.frow img,.frow .fico{width:38px;height:38px;border-radius:9px;object-fit:cover;flex:none;background:var(--panel);display:grid;place-items:center;font-size:10px;font-weight:700;color:var(--soft)}
+.frow a{flex:1;min-width:0;font-weight:600;font-size:13.5px;overflow-wrap:anywhere;text-decoration:none} .frow a:hover{text-decoration:underline} .frow .src{white-space:nowrap}
+.dropzone{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-top:8px;padding:12px 14px;border:1.5px dashed #cfd6d1;border-radius:14px;color:var(--soft);font-weight:600;font-size:13.5px}
+.dropzone:hover{border-color:var(--g700);color:var(--g900)} .dropzone small{display:block;font-weight:400;font-size:12px;margin-top:2px;color:var(--soft)} .dropzone svg{flex:none}
+.drawer.dropping{outline:3px dashed var(--g600);outline-offset:-8px}
+.upbar{margin-top:8px;font-size:12.5px;color:var(--soft)} .upbar .qb{height:6px;border-radius:99px;background:var(--panel);overflow:hidden;margin-top:5px} .upbar .qb i{display:block;height:100%;border-radius:99px;background:var(--g600)}
+.follow .clip{flex:none;width:40px;height:40px} .freshfiles{padding:8px 14px 0;font-size:12px;color:var(--soft);overflow-wrap:anywhere} .ag>div>.freshfiles{padding-left:0}
+@media (max-width:860px){.frow{flex-wrap:wrap} .frow a{flex-basis:calc(100% - 50px)}}
+
+/* ---- vue PR ---- */
+.pr{padding:14px 0;border-top:1px solid var(--line)} .pr:first-child{border-top:0;padding-top:4px} .pr:last-child{padding-bottom:0}
+.pr .prt{font-weight:600;font-size:14.5px;color:var(--ink);text-decoration:none} .pr .prt:hover{text-decoration:underline}
+.pr .prm{margin:4px 0 0;font-size:12.5px;color:var(--soft)}
+.pr .prs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.prc{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--g50,#eef3ef);color:var(--ink);white-space:nowrap}
+.prc.ok{background:#e3f4e8;color:#1d6b39} .prc.bad{background:#fbe4e4;color:#a32020} .prc.wait{background:#fdf1d8;color:#8a5a00} .prc.mute{background:#f0f0ee;color:var(--soft)}
+.pr .prs .linkbtn{margin-left:auto}
+
+/* annotation au stylet (more.js, annotate) */
+.annot{position:fixed;inset:0;z-index:300;background:#111412;color:#fff;display:flex;flex-direction:column;padding:max(10px,var(--safe-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+body.annot-open{overflow:hidden}
+.annot-bar{display:flex;align-items:center;gap:12px;padding-bottom:10px} .annot-bar .ghost{color:#fff;background:#2a2f2b;border:1px solid #4a504b;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
+.annot-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap} .annot-tools .pill.outline{color:#fff;border-color:#4a504b;background:transparent}
+.annot .sw{width:30px;height:30px;border-radius:50%;border:3px solid transparent;box-shadow:0 0 0 1px #4a504b} .annot .sw.on{border-color:#fff}
+.annot-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.annot-sheet{display:grid} .annot-sheet canvas{grid-area:1/1;border-radius:6px} .annot-ink{touch-action:none;cursor:crosshair}
+.annot-pick{display:flex;flex-direction:column;align-items:center;gap:10px;max-height:100%} .annot-pick .src{color:#b8beb9}
+.annot-video{max-width:100%;max-height:calc(100dvh - 260px);border-radius:6px;background:#000}
+.annot-foot{display:flex;gap:10px;align-items:flex-end;padding-top:10px} .annot-foot textarea{flex:1;border-radius:12px;border:1.5px solid #4a504b;background:#1c201d;color:#fff;padding:9px 12px;font:inherit;resize:none}
+.annot-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end} .annot-btns .pill.outline{color:#fff;border-color:#4a504b;background:transparent}
+@media (max-width:640px){.annot-foot{flex-direction:column;align-items:stretch}}
+
+/* projets (more.js, renderProjects) */
+.projlist{display:grid;gap:14px} .proj .cardh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.proj .kw{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px} .proj .kw span{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--soft)}
+.wt{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:13px} .wt code{font-size:12px;color:var(--soft);overflow-wrap:anywhere}
+.wt b{font-weight:600} .wt .warn{color:#9a6a08}
+.projtasks{margin-top:10px;display:grid;gap:4px} .projtasks button{text-align:left} .projadd{display:flex;gap:8px;margin-top:10px} .projadd input{flex:1}
+.pform{display:grid;gap:10px;margin-bottom:16px} .pform input,.pform textarea,.pform select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit;background:var(--card)}
+.pform select{appearance:auto;height:40px} .pform input[type=checkbox]{width:18px;height:18px;flex:none;padding:0;margin:0} .pform label.chk span{flex:1}
+.projadd input{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font:inherit;background:var(--card)}
+.pform .row{display:flex;gap:10px;flex-wrap:wrap} .pform .row>*{flex:1;min-width:180px} .pform label.chk{display:flex;gap:8px;align-items:center}
+.pchip{font-size:11.5px;padding:1px 8px;border-radius:99px;background:#EEF2FB;color:var(--blue);border:1px solid #d5def5;white-space:nowrap}
+
+/* vignettes des fichiers dans la conversation (more.js, mediaStrip) */
+.media{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:flex-start} .media.mine{justify-content:flex-end}
+.media .cap{flex-basis:100%;font-size:12px;color:var(--soft)} .media.mine .cap{text-align:right}
+.media .th{position:relative;border:0;padding:0;background:#0f120f;border-radius:10px;overflow:hidden;height:150px;max-width:240px;cursor:zoom-in;box-shadow:var(--shadow)}
+.media .th img,.media .th video{height:150px;width:auto;max-width:240px;object-fit:cover;display:block}
+.media .th .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.85);color:#fff;display:grid;place-items:center;pointer-events:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.media .th .play svg{width:18px;height:18px;margin-left:3px} .media .th:hover .play{background:rgba(0,0,0,.7)}
+.media .th .vtag{position:absolute;left:6px;bottom:6px;font-size:10.5px;font-weight:600;letter-spacing:.03em;color:#fff;background:rgba(0,0,0,.55);padding:1px 6px;border-radius:6px;pointer-events:none}
+.run .media{padding:0 14px}
+.media .doc{font-size:12px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
+.lightbox{position:fixed;inset:0;z-index:290;background:rgba(10,12,10,.94);display:flex;flex-direction:column;padding:max(12px,var(--safe-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.lightbox .lbh{display:flex;gap:10px;align-items:center;color:#fff;padding-bottom:10px} .lightbox .lbh b{flex:1;font-weight:500;overflow-wrap:anywhere;font-size:13px}
+.lightbox .lbh .pill.outline{color:#fff;border-color:#4a504b;background:transparent} .lightbox .lbh .ghost{color:#fff;background:#2a2f2b;border:1px solid #4a504b;width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.lightbox .lbb{flex:1;min-height:0;display:flex;align-items:center;justify-content:center} .lightbox .lbb img,.lightbox .lbb video{max-width:100%;max-height:100%;border-radius:8px}
+.lightbox .lbn{display:flex;justify-content:center;gap:10px;padding-top:10px}
+
+.pform .repos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 14px;max-height:280px;overflow:auto;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.pform .repos .grp{grid-column:1/-1;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin-top:6px} .pform .repos label{display:flex;gap:8px;align-items:center;font-size:13px}
+.pform .repos small{color:var(--mute)} .pform .hint{font-size:12.5px;color:var(--soft)} .pform .hint.warn{color:#9a6a08}
+.wt .gh{font-size:11.5px;color:var(--soft)}
+
+/* apprentissages (more.js, renderLearn) */
+.lmetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px} .lmetrics .metric{background:var(--card);border-radius:var(--r-lg);padding:14px 16px;box-shadow:var(--shadow)}
+.lmetrics .metric b{display:block;font-size:24px;font-weight:600;margin:4px 0 2px} .lmetrics .metric span{font-size:12px;color:var(--soft)}
+.prop{margin-bottom:14px} .prop .cardh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap} .prop .file{font-size:12px;color:var(--soft)}
+.diff{margin:12px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px;line-height:1.5}
+.diff div{padding:3px 12px;white-space:pre-wrap;overflow-wrap:anywhere} .diff div{border-left:3px solid transparent} .diff .add{background:#E9F7EE;color:#14532d;border-left-color:#2f9e5b} .diff .del{background:#FDECEC;color:#8a2a2a;border-left-color:#d64545;text-decoration:line-through;text-decoration-color:rgba(138,42,42,.4)} .diff .same{color:var(--soft)}
+.diff .gap{color:var(--mute);font-size:12px} .prop .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center} .prop .row input{flex:1;min-width:200px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font:inherit}
+.memfile{border-top:1px solid var(--line);padding:10px 0} .memfile:first-of-type{border-top:0} .memfile .mh{display:flex;gap:10px;align-items:center;flex-wrap:wrap} .memfile .mh b{flex:1}
+.gauge{width:120px;height:6px;border-radius:9px;background:var(--line);overflow:hidden} .gauge i{display:block;height:100%;background:var(--g600)} .gauge.warn i{background:var(--amber)}
+.memfile pre{white-space:pre-wrap;font:inherit;font-size:13px;color:var(--soft);margin:8px 0 0;max-height:320px;overflow:auto}
+
+/* conversation dans le panneau d'une tâche, envoi raté, suppression, zones de texte qui grandissent */
+.agembed{margin-top:12px} .agembed .agdh{padding:0;margin-bottom:6px}
+.sendfail{display:flex;flex-direction:column;gap:6px;width:100%} .sendfail b{color:#b33a3a}
+.dropzone2{display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin-top:10px} .linkbtn.danger{color:#b33a3a}
+.droprow:not([hidden]){display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.follow textarea{max-height:60vh!important;overflow-y:auto} .follow textarea.big{min-height:45vh!important}
+.growbtn{flex:none;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--soft);display:grid;place-items:center}
+
+/* barre « Demande » (more.js) */
+#demande .dmh{display:flex;gap:10px;align-items:center;flex-wrap:wrap} #demande .dmh b{font-size:15px} #demande .chipmode{font-size:12px;padding:2px 10px;border-radius:99px;background:var(--g100);color:var(--g800);border:1px solid #bfe3cc}
+#demande .alt{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto} #demande .hits{font-size:12px;color:var(--soft);margin:6px 0 0} #demande .older{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+#demande .older button{display:block;text-align:left;padding:4px 0}
+#demande .line .said{font-size:15px;font-weight:500} #demande .line.ko .said{color:var(--soft)} #demande .ghost.sm{font-size:12px;color:var(--soft);padding:2px 8px;width:auto;height:auto;border:0;border-radius:6px;white-space:nowrap;background:none;text-decoration:underline}
+#demande .alts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px} #demande .alts[hidden]{display:none}
+#demande .nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px} #demande .num{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+#demande .num b{font-size:16px} #demande .num span{font-size:12px;color:var(--soft)} #demande .num i{font-size:11px;font-style:normal;color:var(--soft)} #demande .num.bad i{color:#b54708}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="logo"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#1C6B3E" stroke-width="4"/><circle cx="18" cy="18" r="7" fill="none" stroke="#5DBB86" stroke-width="4"/></svg>Brief</div>
+    <div class="navh">MENU</div>
+    <nav class="nav" id="nav">
+      <a data-view="today"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>Aujourd'hui<span class="badge" id="navInbox" hidden title="Messages à répondre">0</span></a>
+      <a data-view="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/></svg>Tâches<span class="badge" id="navCount">0</span></a>
+      <a data-view="agents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4M9 13v2M15 13v2"/><circle cx="12" cy="3.5" r="1"/></svg>Agents<span class="badge" id="navAgents" hidden>0</span></a>
+      <a data-view="code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11c0 4-6 3-12 6"/></svg>Code<span class="badge" id="navPrs" hidden title="PR à relire">0</span></a>
+      <a data-view="android"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Métriques<span class="badge" id="navAndroid" hidden>!</span></a>
+      <a data-view="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Journal</a>
+    </nav>
+    <span id="navDigest" hidden></span>
+    <div class="navh">GÉNÉRAL</div>
+    <nav class="nav">
+      <a id="maisonLink" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Maison</a>
+    </nav>
+    <div class="plan" id="planBox" hidden></div>
+    <div class="promo"><b>Routine du matin</b><p id="genAt">—</p><a class="btnp" href="#" id="refreshSide">Rafraîchir</a></div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Demande : question, tâche, rappel…" autocomplete="off" enterkeyhint="send"><span class="kbd">⌘ F</span></label>
+      <div class="me"><div class="avatar">?</div><div><b>Mon Brief</b><span></span></div></div>
+    </div>
+
+    <section class="content">
+      <div class="card" id="demande" hidden></div>
+      <div class="card" id="results" hidden></div>
+      <div class="mtabs seg" id="mtabs"><button data-view="today">Aujourd'hui</button><button data-view="board">Tâches</button><button data-view="agents">Agents</button><button data-view="code">Code</button><button data-view="android">Métriques</button><button data-view="journal">Journal</button></div>
+      <div class="subtabs" id="subtabs" hidden></div>
+
+      <div id="updateBar" hidden></div>
+      <!-- ===== Aujourd'hui ===== -->
+      <div class="view" id="v-today">
+        <div class="head" style="margin-bottom:16px">
+          <div><h1 id="title">Aujourd'hui</h1><p id="headline">Chargement…</p></div>
+          <div class="actions"><button class="pill outline" data-ask>Demander</button></div>
+        </div>
+        <button class="digestpill" id="digestPill" data-go="digest" hidden></button>
+        <div class="stats" style="margin-bottom:16px">
+          <div class="stat hero" data-go="board"><h3>À traiter</h3><span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12L12 4M5 4h7v7"/></svg></span><div class="n" id="sOpen">0</div><div class="sub"><span class="tag" id="sUrgent">0</span>urgentes ou en retard</div></div>
+          <div class="stat" data-go="agents"><h3>Agents en cours</h3><span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12L12 4M5 4h7v7"/></svg></span><div class="n" id="sRun">0</div><div class="sub"><span class="tag" id="sNeeds">0</span>attendent ta réponse</div></div>
+          <div class="stat" data-go="prs"><h3>Pull requests</h3><span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12L12 4M5 4h7v7"/></svg></span><div class="n" id="sPrs">0</div><div class="sub"><span class="tag" id="sPrsReview">0</span>à relire</div></div>
+          <div class="stat" data-go="android"><h3>Métriques</h3><span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12L12 4M5 4h7v7"/></svg></span><div class="n" id="sAndroid" style="font-size:30px;margin:34px 0 20px">—</div><div class="sub" id="sAndroidSub" style="color:var(--soft)">—</div></div>
+        </div>
+        <div class="grid">
+          <div class="col">
+          <!-- À répondre : messages Slack et mails qui attendent, avec une réponse proposée (renderInbox dans more.js) -->
+          <div class="card inboxcard" id="inboxCard" data-block="inbox"><div class="cardh"><h2>À répondre</h2><span class="count" id="inboxN">0</span><div class="right"><span class="src" id="inboxMeta">—</span><button class="pill outline sm" id="inboxRefresh">Actualiser</button></div></div><div class="inblist" id="inboxList"></div></div>
+          <div class="card" data-block="focus">
+            <div class="cardh"><h2>Ce qui t'attend</h2>
+              <div class="right" id="filters"><button class="chip on" data-f="all">Tout</button></div>
+            </div>
+            <form class="capture" id="capture"><input id="captureInput" placeholder="Une question, une tâche ou « implémente… » : Entrée, et le Brief choisit" autocomplete="off"><button class="pill primary sm" id="captureBtn">Ajouter</button></form>
+            <div id="tasks"></div>
+          </div>
+          </div>
+          <div class="col">
+            <div class="card digestcard" id="digestCard" data-block="digest" hidden></div>
+            <div class="card" data-block="agenda"><div class="cardh"><h2>Ta journée</h2></div><div id="events"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Tâches ===== -->
+      <div class="view" id="v-board" hidden>
+        <div class="head" style="margin-bottom:16px">
+          <div><h1>Tâches</h1><p>Glisse une carte pour changer son statut. Clique pour voir le détail, le prompt et l'agent.</p></div>
+          <div class="actions"><button class="pill primary" data-ask>Demander</button></div>
+        </div>
+        <div class="boardbar" style="margin-bottom:14px">
+          <div class="seg" id="scopeSeg"><button class="on" data-s="all">Tout</button></div>
+        </div>
+        <div class="board" id="board"></div>
+      </div>
+
+      <!-- ===== Agents : liste des conversations à gauche, la conversation choisie à droite avec son diff et sa PR (façon T3 Code) ===== -->
+      <div class="view" id="v-agents" hidden>
+        <div class="head" style="margin-bottom:16px"><div><h1>Agents</h1><p>Une conversation par ligne. À droite : la réponse, ce qu'il a changé dans le code, et sa PR.</p></div><div class="actions" id="pushBox" style="align-items:center"></div></div>
+        <div class="agwrap" id="agWrap">
+          <div class="card aglist" id="agList"></div>
+          <div class="card agdetail" id="agDetail"></div>
+        </div>
+      </div>
+
+      <!-- ===== PR : celles qu'on me demande de relire, et l'état des miennes (github.js, sans modèle) ===== -->
+      <div class="view" id="v-prs" hidden>
+        <div class="head" style="margin-bottom:16px"><div><h1>Pull requests</h1><p id="prsMeta">—</p></div><div class="actions"><button class="pill outline" id="prsRefresh">Actualiser</button></div></div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card"><div class="cardh"><h2>À relire</h2><span class="count" id="prsReviewN">0</span></div><div id="prsReview"></div></div>
+          <div class="card"><div class="cardh"><h2>Mes PR</h2><span class="count" id="prsMineN">0</span></div><div id="prsMine"></div></div>
+        </div>
+      </div>
+
+      <!-- ===== Semaine : ce qui a été terminé, ce qui traîne, ce que les agents ont fait et coûté ===== -->
+      <div class="view" id="v-week" hidden>
+        <div class="head" style="margin-bottom:16px"><div><h1>Semaine</h1><p id="weekMeta">—</p></div><div class="actions"><div class="seg" id="weekSeg"><button data-w="0" class="on">Cette semaine</button><button data-w="-1">La précédente</button></div></div></div>
+        <div id="weekBody" style="display:flex;flex-direction:column;gap:16px"></div>
+      </div>
+
+      <!-- ===== Métriques (id « android ») : statut complet, historique, features ===== -->
+      <div class="view" id="v-android" hidden>
+        <div class="head" style="margin-bottom:16px"><div><h1>Métriques</h1><p id="androidSummary"></p></div><div class="actions"><span class="chip verdict" id="verdict">—</span></div></div>
+        <div class="metrics big" id="metrics"></div>
+        <div class="card" id="liveBox" style="margin-top:16px"></div>
+        <div class="card" style="margin-top:16px"><div class="cardh"><h2>Revenus Play Store</h2><div class="right seg" id="revSeg"><button data-n="8" class="on">8 j</button><button data-n="30">30 j</button><button data-n="90">90 j</button></div></div>
+          <div class="bars tall" id="bars"></div><div class="foot" id="androidFoot"></div></div>
+        <div class="card" style="margin-top:16px" id="androidDetailsCard" hidden><div class="cardh"><h2>À regarder</h2></div><div id="androidDetails"></div></div>
+        <div class="card" style="margin-top:16px"><div class="cardh"><h2>Jour après jour</h2></div><div style="overflow-x:auto"><table class="ftable" id="ahist"></table></div><div class="foot">Une ligne par brief, gardée sur le Mac. L'historique se remplit avec le temps.</div></div>
+        <div class="card" style="margin-top:16px"><div class="cardh"><h2>Features suivies</h2></div><div style="overflow-x:auto"><table class="ftable" id="ftable2"></table></div></div>
+      </div>
+
+      <!-- ===== Chantiers (data/projects.json) : objectif de code dans un ou plusieurs dépôts, rendu par renderProjects dans more.js ===== -->
+      <div class="view" id="v-projects" hidden>
+        <div class="head" style="margin-bottom:16px"><div><h1>Chantiers</h1><p><b>Dépôt</b> = le code d’une app ou d’un outil. <b>Chantier</b> = un objectif de code dans un ou plusieurs dépôts, sur sa branche et dans sa copie de travail. <b>Tâche</b> = une action, souvent rattachée à un chantier.</p></div><div class="actions"><button class="pill primary" id="projNew">Nouveau chantier</button></div></div>
+        <div id="projForm"></div>
+        <div class="projlist" id="projList"></div>
+      </div>
+
+      <!-- ===== Apprentissages (memoire.js) : ce que le système a compris de tes corrections, à valider. Rendu par renderLearn dans more.js ===== -->
+      <div class="view" id="v-learn" hidden>
+        <div class="head" style="margin-bottom:16px"><div><h1>Apprentissages</h1><p>Le Brief note tes corrections (messages retouchés, prompts réécrits, suites données aux agents). Chaque soir, il propose ce qu’il en a compris. Rien ne change sans ton accord.</p></div><div class="actions"><button class="pill outline" id="learnReflect">Réfléchir maintenant</button></div></div>
+        <div id="learnBody"></div>
+      </div>
+
+      <!-- ===== Meetings ===== -->
+      <div class="view" id="v-meetings" hidden>
+        <div class="head" style="margin-bottom:16px"><div><h1>Meetings</h1><p>Récaps rédigés au fil de la journée à partir de Granola.</p></div></div>
+        <div class="mlist" id="mlist"></div>
+      </div>
+    </section>
+    <footer class="themefoot"><span>Apparence</span><span class="tseg" role="group" aria-label="Apparence"><button data-theme-set="auto" onclick="setTheme('auto')">Auto</button><button data-theme-set="light" onclick="setTheme('light')">Clair</button><button data-theme-set="dark" onclick="setTheme('dark')">Sombre</button></span></footer>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div class="toast" id="toast"></div>
+
+<script src="/more.js"></script>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (v == null || v === false) continue;
+    if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v); }
+  for (const k of kids.flat()) if (k != null && k !== false) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return e; };
+const safeUrl = (u) => /^https:\/\//.test(u || '') ? u : null;
+const ext = (url, text, cls) => safeUrl(url) ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', class: cls }, text) : h('span', { class: cls }, text);
+const api = async (p, opt = {}) => { const r = await fetch(p, { ...opt, headers: { 'Content-Type': 'application/json' }, body: opt.body && JSON.stringify(opt.body) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j; };
+const toast = (t) => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200); };
+const svgEl = (s) => { const t = document.createElement('template'); t.innerHTML = s.trim(); return t.content.firstChild; };
+const ICON = { chev: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6l4 4 4-4"/></svg>',
+  check: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8.5l3.2 3L13 4.5"/></svg>',
+  play: '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l7.5-4.5z"/></svg>',
+  close: '<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4l8 8M12 4l-8 8"/></svg>' };
+// Config de la personne, injectée par le serveur (config.js → pageCfg) : périmètres, nom, vues à elle.
+const CFG = window.BRIEF_CFG || { scopes: [{ id: 'travail', label: 'Travail' }, { id: 'perso', label: 'Perso' }], user: {}, defaultScope: 'travail', views: [] };
+const SCOPE = Object.fromEntries(CFG.scopes.map((s) => [s.id, [s.label.slice(0, 2), s.label]]));
+const DEF_SCOPE = CFG.defaultScope;
+(() => { // pastilles de couleur par périmètre, boutons de filtre, carte d'identité
+  const pal = ['#2f8a56,#14532f', '#4a7ae0,#2b4fa8', '#f0b23c,#d9822b', '#c05fd0,#7b2f9a', '#e0604a,#a8322b', '#3cb3c0,#21747d'];
+  const st = document.createElement('style'); st.textContent = CFG.scopes.map((s, i) => `.s-${s.id}{background:linear-gradient(135deg,${pal[i % pal.length]})}`).join(' '); document.head.appendChild(st);
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  document.getElementById('filters').innerHTML = '<button class="chip on" data-f="all">Tout</button>' + CFG.scopes.map((s) => `<button class="chip" data-f="${esc(s.id)}">${esc(s.label)}</button>`).join('');
+  document.getElementById('scopeSeg').innerHTML = '<button class="on" data-s="all">Tout</button>' + CFG.scopes.map((s) => `<button data-s="${esc(s.id)}">${esc(s.label)}</button>`).join('');
+  const u = CFG.user || {}, me = document.querySelector('.me');
+  if (me) { me.querySelector('.avatar').textContent = (u.name || '?').split(/[\s-]+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase(); me.querySelector('b').textContent = u.name || 'Mon Brief'; me.querySelector('span').textContent = [u.role, u.company].filter(Boolean).join(' · '); }
+  if (!CFG.maison) { const m = document.getElementById('maisonLink'); if (m) m.closest('nav').previousElementSibling.style.display = m.closest('nav').style.display = 'none'; }
+  if (!CFG.android) document.querySelectorAll('[data-view="android"], [data-go="android"]').forEach((n) => { n.style.display = 'none'; });
+  else { const t = document.querySelector('#v-android h1'); if (t) t.textContent = CFG.android; document.querySelectorAll('[data-view="android"]').forEach((n) => { for (const c of n.childNodes) if (c.nodeType === 3 && c.textContent.trim()) c.textContent = CFG.android; }); }
+})();
+const STATUS = [['todo', 'À faire'], ['doing', 'En cours'], ['waiting', 'J’attends quelqu’un'], ['done', 'Terminé']];
+const today = () => new Date().toLocaleDateString('sv-SE');
+const fmtDay = (d) => new Date(d + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+
+let data = { tasks: [] }, view = 'today', filter = 'all', scopeB = 'all', query = '', openId = null;
+const openPrompt = new Set(), streams = new Map();
+const byId = (id) => data.tasks.find((t) => t.id === id);
+const running = (t) => (t.runs || []).some((r) => r.running);
+const dueState = (t) => !t.due || t.status === 'done' ? null : t.due < today() ? 'late' : t.due === today() ? 'today' : 'later';
+const match = (t) => !query || (t.title + ' ' + (t.context || '')).toLowerCase().includes(query);
+
+let lastTouch = 0; // dernier geste de défilement : on ne reconstruit pas la page sous ton doigt
+for (const ev of ['scroll', 'touchmove', 'wheel']) window.addEventListener(ev, () => { lastTouch = Date.now(); }, { passive: true, capture: true });
+const idle = () => !document.querySelector('textarea:focus, input:focus, select:focus') && Date.now() - lastTouch > 4000;
+// Position des zones qui défilent, gardée d'un affichage à l'autre.
+const scrollKeys = () => [...document.querySelectorAll('.run .result')].map((el) => [el, (el.closest('.view, #drawer') || {}).id + '|' + ((el.closest('.run') || {}).dataset || {}).run + '|' + el.className]);
+async function load() {
+  try { data = await api('/api/brief'); } catch (e) { $('#headline').textContent = 'Serveur injoignable : ' + e.message; return; }
+  if (data.models) Object.assign(MODEL_FR, data.models);
+  // La page a changé sur le Mac : l'app restée ouverte (téléphone surtout) se recharge, sauf si tu es en train d'écrire.
+  const mine = document.documentElement.dataset.v;
+  if (mine && data.v && data.v !== mine && !openPrompt.size && ![...drafts.values()].some((v) => v.trim()) && !document.querySelector('.busy, textarea:focus, input:focus')) {
+    let again = false; try { again = sessionStorage.getItem('briefReloaded') === data.v; sessionStorage.setItem('briefReloaded', data.v); } catch {}
+    if (again) return render(); // déjà rechargé pour cette version (page servie depuis le cache) : on n'insiste pas
+    try { sessionStorage.setItem('briefOpen', openId || ''); sessionStorage.setItem('briefY', String(window.scrollY)); } catch {}
+    return location.reload(); }
+  render();
+  if (!load.restored) { load.restored = true; try { const id = sessionStorage.getItem('briefOpen'), y = Number(sessionStorage.getItem('briefY')); sessionStorage.removeItem('briefOpen'); sessionStorage.removeItem('briefY');
+    if (y) window.scrollTo(0, y); const t = id && byId(id); if (t) drawer(t); } catch {} }
+}
+function render() {
+  const keep = new Map(scrollKeys().filter(([el]) => el.scrollTop).map(([el, k]) => [k, el.scrollTop])), pageY = window.scrollY;
+  const d = data, open = d.tasks.filter((t) => t.status !== 'done');
+  $('#title').textContent = d.date ? new Date(d.date + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase()) : "Aujourd'hui";
+  $('#headline').textContent = d.headline || 'Pas encore de brief pour aujourd’hui.';
+  $('#genAt').textContent = d.generatedAt ? 'Mis à jour ' + new Date(d.generatedAt).toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : 'Pas encore lancée';
+  $('#navCount').textContent = open.length; $('#sOpen').textContent = open.length;
+  $('#sUrgent').textContent = open.filter((t) => t.urgency === 1 || dueState(t) === 'late').length;
+  const gh = d.github || {}; $('#sPrs').textContent = (gh.mine || []).length; $('#sPrsReview').textContent = (gh.toReview || []).length;
+  const runs = d.tasks.flatMap((t) => t.runs || []);
+  $('#sRun').textContent = runs.filter((r) => r.running).length; clearTimeout(render.t); if (runs.some((r) => r.digestPending) || d.tasks.some((t) => t.sorting) || (typeof morePending === 'function' && morePending())) render.t = setTimeout(() => { if (idle()) load(); }, 3000); // résumé en cours d'écriture
+  const a = d.android || {}; $('#sAndroid').textContent = a.verdict || '—'; $('#sAndroidSub').textContent = a.short || '';
+  renderUpdate(); renderUserHome(); renderToday(); renderBoard(); renderAgents(); renderMeetings(); renderEvents(); renderAndroid(); renderDigestCard(); if (typeof renderMore === 'function') renderMore();
+  if (openId) { const t = byId(openId); if (t && !document.activeElement.closest('#drawer')) drawer(t); }
+  for (const [el, k] of scrollKeys()) if (keep.has(k)) el.scrollTop = keep.get(k);
+  if (Math.abs(window.scrollY - pageY) > 2) window.scrollTo(0, pageY);
+}
+// Menu (refonte du 25 nov. 2026) : 6 entrées. « Code » = Chantiers + PR, « Journal » = Semaine + Meetings (sous-onglets).
+// « À répondre » et « Brief du jour » vivent dans l'accueil ; leurs anciennes adresses (#inbox, #digest) y mènent.
+const GROUPS = { today: ['today'], board: ['board'], agents: ['agents', 'learn'], code: ['projects', 'prs'], android: ['android'], journal: ['week', 'meetings'] };
+// Vues personnelles (BRIEF_HOME/views/*.js) : chacune appelle Brief.view({ id, label, icon, render(el, ctx) }).
+// ctx.data = données du Brief, ctx.me(nom) = données d'un réflexe (GET /api/me/<nom>), ctx.h = fabrique d'éléments.
+const USER_VIEWS = (window.BriefViews || []).filter((v) => v && /^[a-z0-9][a-z0-9_-]{0,40}$/i.test(v.id) && typeof v.render === 'function' && !GROUPS[v.id]);
+for (const v of USER_VIEWS) {
+  GROUPS[v.id] = [v.id];
+  const a = document.createElement('a'); a.dataset.view = v.id; a.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/></svg>`; a.append(v.label || v.id); document.getElementById('nav').appendChild(a);
+  const box = document.createElement('div'); box.className = 'view'; box.id = 'v-' + v.id; box.hidden = true; document.getElementById('v-today').parentNode.appendChild(box);
+}
+// Menu de la personne (config.json → ui.menu) : seules ces entrées sont affichées, dans cet ordre. Les autres vues
+// restent joignables par leur adresse ; rien n'est retiré du code.
+function groupOf2(v) { return Object.keys(GROUPS).find((g) => GROUPS[g].includes(v)) || v; }
+if (CFG.ui && Array.isArray(CFG.ui.menu) && CFG.ui.menu.length) { const nav = document.getElementById('nav'), keep = CFG.ui.menu.filter((id) => GROUPS[id]);
+  document.querySelectorAll('[data-view]').forEach((n) => { if (!keep.includes(n.dataset.view)) n.style.display = 'none'; });
+  for (const id of keep) { const a = nav.querySelector(`[data-view="${id}"]`); if (a) nav.appendChild(a); } }
+const HOME_VIEW = CFG.ui && GROUPS[CFG.ui.home] ? CFG.ui.home : 'today';
+// ---------- Accueil composé pour la personne ----------
+// Ses tuiles (Brief.stat({ id, label, go, value(ctx) → { n, sub } })) et ses cartes (Brief.card({ id, label, side,
+// render(el, ctx) })) viennent de BRIEF_HOME/views/*.js. config.json → ui.stats et ui.today choisissent et ordonnent,
+// en mélangeant les blocs du cœur et les siens. Sans réglage : les blocs du cœur de son menu, puis les siens.
+const okId = (x) => x && /^[a-z0-9][a-z0-9_-]{0,40}$/i.test(x.id);
+const USER_STATS = (window.BriefStats || []).filter((s) => okId(s) && typeof s.value === 'function');
+const USER_CARDS = (window.BriefCards || []).filter((c) => okId(c) && typeof c.render === 'function');
+const userCtx = () => ({ data, h, api, go: setView, me: (n) => fetch('/api/me/' + encodeURIComponent(n)).then((r) => (r.ok ? r.json() : null)), act: (n, input) => api('/api/act/' + encodeURIComponent(n), { method: 'POST', body: input || {} }) });
+(() => {
+  const ui = CFG.ui || {}, menu = Array.isArray(ui.menu) && ui.menu.length ? ui.menu : null, shown = (v) => !menu || menu.includes(groupOf2(v));
+  const statsBox = document.querySelector('#v-today .stats'), cols = document.querySelectorAll('#v-today .grid > .col');
+  for (const s of USER_STATS) { const el = h('div', { class: 'stat', 'data-stat': s.id }, h('h3', {}, s.label || s.id), h('div', { class: 'n' }, '—'), h('div', { class: 'sub' }));
+    if (s.go) { el.style.cursor = 'pointer'; el.addEventListener('click', () => setView(s.go)); } statsBox.appendChild(el); }
+  for (const c of USER_CARDS) cols[c.side ? 1 : 0].appendChild(h('div', { class: 'card', 'data-block': c.id }, c.label ? h('div', { class: 'cardh' }, h('h2', {}, c.label)) : null, h('div', { class: 'body' })));
+  const statId = (n) => n.dataset.stat || n.dataset.go, tiles = [...statsBox.children];
+  const wantStats = Array.isArray(ui.stats) ? ui.stats : tiles.map(statId).filter((id) => USER_STATS.some((s) => s.id === id) || shown(id));
+  for (const n of tiles) n.classList.toggle('off', !wantStats.includes(statId(n)));
+  for (const id of wantStats) { const n = tiles.find((x) => statId(x) === id); if (n) statsBox.appendChild(n); }
+  const first = statsBox.querySelector('.stat:not(.off)'); tiles.forEach((n) => n.classList.toggle('hero', n === first)); // la première tuile porte l'accent
+  const nStats = tiles.filter((n) => !n.classList.contains('off') && n.style.display !== 'none').length; statsBox.classList.toggle('off', !nStats);
+  if (nStats && nStats < 4 && matchMedia('(min-width: 900px)').matches) statsBox.style.gridTemplateColumns = `repeat(${nStats},1fr)`;
+  const blocks = [...document.querySelectorAll('#v-today [data-block]')];
+  if (Array.isArray(ui.today)) { for (const n of blocks) n.classList.toggle('off', !ui.today.includes(n.dataset.block));
+    for (const id of ui.today) { const n = blocks.find((x) => x.dataset.block === id); if (n) n.parentNode.appendChild(n); } }
+  for (const col of cols) if (![...col.children].some((n) => !n.classList.contains('off'))) { col.classList.add('off'); col.parentNode.style.gridTemplateColumns = 'minmax(0,1fr)'; }
+})();
+let userBitsAt = 0;
+function renderUserHome() {
+  if (Date.now() - userBitsAt < 20000) return; userBitsAt = Date.now(); const ctx = userCtx(); // au plus un passage toutes les 20 s
+  for (const s of USER_STATS) { const el = document.querySelector(`[data-stat="${s.id}"]`); if (!el || el.classList.contains('off')) continue;
+    Promise.resolve().then(() => s.value(ctx)).then((r) => { r = r || {}; const n = el.querySelector('.n'); n.textContent = r.n === undefined || r.n === null ? '—' : r.n; n.classList.toggle('txt', typeof r.n === 'string' && r.n.length > 4); el.querySelector('.sub').textContent = r.sub || ''; },
+      (e) => { el.querySelector('.sub').textContent = 'Erreur : ' + e.message; }); }
+  for (const c of USER_CARDS) { const el = document.querySelector(`#v-today [data-block="${c.id}"]`); if (!el || el.classList.contains('off')) continue;
+    Promise.resolve().then(() => c.render(el.querySelector('.body'), ctx)).catch((e) => { el.querySelector('.body').textContent = 'Carte « ' + c.id + ' » en erreur : ' + e.message; }); }
+}
+// Bandeau « mise à jour » : absent tant que le dépôt principal n'a rien de nouveau (update.js, comparaison sans modèle).
+let updating = false, updateMsg = '';
+function renderUpdate() {
+  const u = data.update || {}, box = $('#updateBar'); box.hidden = !(u.behind || updating || updateMsg);
+  if (box.hidden) return;
+  const what = (u.incoming || []).slice(0, 3).join(' · ');
+  box.replaceChildren(h('div', { class: 'txt' }, h('b', {}, updating ? 'Mise à jour en cours…' : updateMsg || `Mise à jour du Brief disponible (${u.behind} nouveauté${u.behind > 1 ? 's' : ''})`),
+      h('span', {}, updating ? 'Sauvegarde, fusion avec tes adaptations, puis essai avant de relancer.' : updateMsg ? '' : what + (u.local ? ' — tes adaptations seront gardées' : ''))),
+    updating || updateMsg ? null : h('button', { class: 'pill primary sm', onclick: doUpdate }, 'Mettre à jour'));
+}
+async function doUpdate() {
+  updating = true; renderUpdate(); let r;
+  try { r = await api('/api/update', { method: 'POST' }); } catch (e) { r = { error: e.message }; }
+  updating = false;
+  updateMsg = r.ok ? 'Brief mis à jour. La page se recharge quand le service a redémarré.' : r.needsAgent ? 'Pas faisable automatiquement : un agent s\'en occupe (voir la tâche « Mettre à jour le Brief »). Rien n\'a été cassé.' : 'Mise à jour impossible : ' + (r.error || 'erreur inconnue');
+  renderUpdate(); setTimeout(() => { updateMsg = ''; load(); }, r.ok ? 6000 : 15000);
+}
+async function renderUserView(id) {
+  const v = USER_VIEWS.find((x) => x.id === id); if (!v) return;
+  try { await v.render(document.getElementById('v-' + id), userCtx()); }
+  catch (e) { document.getElementById('v-' + id).textContent = 'Vue « ' + id + ' » en erreur : ' + e.message; }
+}
+const SUB_FR = { agents: 'Agents', learn: 'Apprentissages', projects: 'Chantiers', prs: 'Pull requests', week: 'Semaine', meetings: 'Meetings' };
+const ALIAS = { inbox: 'today', digest: 'today' };
+const VIEWS = Object.values(GROUPS).flat(), lastSub = {};
+const groupOf = (v) => Object.keys(GROUPS).find((g) => GROUPS[g].includes(v));
+function setView(v) {
+  const want = v; v = ALIAS[v] || v;
+  if (GROUPS[v]) v = lastSub[v] || GROUPS[v][0];
+  if (!VIEWS.includes(v)) v = HOME_VIEW; if (GROUPS[v]) v = lastSub[v] || GROUPS[v][0];
+  const g = groupOf(v); lastSub[g] = v; view = v;
+  for (const x of VIEWS) $('#v-' + x).hidden = x !== v;
+  renderSubtabs();
+  document.querySelectorAll('[data-view]').forEach((n) => n.classList.toggle('on', n.dataset.view === g));
+  history.replaceState(null, '', '#' + v); window.scrollTo(0, 0);
+  if (want === 'digest') { digestOpen = true; renderDigestCard(); requestAnimationFrame(() => $('#digestCard').scrollIntoView({ block: 'start', behavior: 'smooth' })); }
+  if (want === 'inbox') requestAnimationFrame(() => $('#inboxCard').scrollIntoView({ block: 'start', behavior: 'smooth' }));
+  if (v === 'agents') renderAgents();
+  if (USER_VIEWS.some((x) => x.id === v)) renderUserView(v);
+}
+function renderSubtabs() {
+  const g = groupOf(view), box = $('#subtabs'), subs = GROUPS[g] || [], n = ((data.github || {}).toReview || []).length; box.hidden = subs.length < 2;
+  box.replaceChildren(...(subs.length < 2 ? [] : subs.map((x) => h('button', { class: x === view ? 'on' : '', onclick: () => setView(x) }, SUB_FR[x], x === 'prs' && n ? h('span', { class: 'badge' }, n) : null, x === 'learn' && typeof learn !== 'undefined' && learn && learn.proposals.length ? h('span', { class: 'badge' }, learn.proposals.length) : null))));
+}
+
+// ---------- Aujourd'hui ----------
+function focusList() {
+  const focus = data.focus || [];
+  return data.tasks.filter((t) => t.status !== 'done' && match(t) && (filter === 'all' || t.scope === filter)
+      && (focus.includes(t.id) || t.urgency === 1 || ['late', 'today'].includes(dueState(t)) || t.kind === 'todo' || running(t)))
+    .sort((x, y) => { const fx = focus.indexOf(x.id), fy = focus.indexOf(y.id);
+      return (x.urgency || 3) - (y.urgency || 3) || (fx < 0 ? 99 : fx) - (fy < 0 ? 99 : fy); });
+}
+function renderToday() {
+  const box = $('#tasks'); box.replaceChildren(); const list = focusList();
+  if (!list.length) box.append(h('div', { class: 'empty' }, 'Rien ne presse aujourd’hui.'));
+  for (const t of list) box.append(taskRow(t));
+  const rest = data.tasks.filter((t) => t.status !== 'done').length - list.length;
+  if (rest > 0) box.append(h('div', { class: 'runs-more', style: 'margin-left:0' }, h('button', { onclick: () => setView('board') }, `${rest} autre${rest > 1 ? 's' : ''} tâche${rest > 1 ? 's' : ''} dans le tableau`)));
+}
+function statusChip(t) { const ds = dueState(t);
+  return t.status === 'done' ? h('span', { class: 'st done' }, 'Terminée') : running(t) ? h('span', { class: 'st run' }, 'Agent en cours')
+    : ds === 'late' ? h('span', { class: 'st urgent' }, 'En retard · ' + fmtDay(t.due)) : t.urgency === 1 ? h('span', { class: 'st urgent' }, 'Urgent')
+    : ds === 'today' ? h('span', { class: 'st today' }, "Aujourd'hui") : t.status === 'waiting' ? h('span', { class: 'st today' }, 'J’attends quelqu’un') : null; }
+function taskRow(t) {
+  const [ab] = SCOPE[t.scope] || ['··'];
+  const el = h('div', { class: 'task' + (t.status === 'done' ? ' done' : '') },
+    h('div', { class: 'trow' },
+      h('div', { class: 'ticon s-' + t.scope }, ab),
+      h('div', {},
+        h('div', { class: 'ttitle' }, h('button', { class: 'tasklink', onclick: () => drawer(t) }, t.title), t.sorting ? h('span', { class: 'st run' }, 'Rangement…') : statusChip(t)),
+        h('div', { class: 'tctx' }, t.context || ''),
+        h('div', { class: 'meta' }, h('span', { class: 'src' }, (SCOPE[t.scope] || [, ''])[1], t.source && t.source.label ? ' · ' : '', t.source && t.source.label ? ext(t.source.url, t.source.label) : ''), t.edited ? h('span', { class: 'src' }, '· prompt modifié') : null)),
+      h('div', { class: 'tact' },
+        h('button', { class: 'pill primary sm', disabled: running(t) || launching.has(t.id) || null, onclick: (e) => run(t, undefined, undefined, e.currentTarget) }, svgEl(ICON.play), t.label || 'Lancer l’agent'),
+        h('button', { class: 'ghost' + (openPrompt.has(t.id) ? ' on' : ''), title: 'Voir et modifier le prompt', onclick: () => { openPrompt.has(t.id) ? openPrompt.delete(t.id) : openPrompt.add(t.id); renderToday(); } }, svgEl(ICON.chev)),
+        h('button', { class: 'ghost', title: 'Marquer comme terminée', onclick: () => setStatus(t, 'done') }, svgEl(ICON.check)))));
+  if (openPrompt.has(t.id)) el.append(promptBox(t));
+  // Une ligne sur le dernier agent ; la réponse complète, le fil et la zone de réponse sont dans le panneau de la tâche.
+  const last = (t.runs || []).filter((r) => r.kind === 'agent').slice(-1)[0];
+  if (last) { const d = last.digest || {}, first = (last.result || '').replace(/```action[\s\S]*?```/g, '').trim().split('\n').find((l) => l.trim()) || '';
+    const state = last.running ? ['run', 'Agent en cours'] : last.status !== 'done' ? ['urgent', last.status === 'stopped' ? 'Agent arrêté' : 'Agent en erreur'] : last.action && !last.approved ? ['today', 'Message à valider'] : d.state === 'waiting' ? ['today', 'Attend ta réponse'] : ['done', 'Agent terminé'];
+    el.append(h('button', { class: 'tsum', onclick: () => drawer(t) }, h('span', { class: 'st ' + state[0] }, state[1]),
+      h('span', { class: 'txt' }, last.running ? 'Ouvre la tâche pour suivre son travail.' : (d.state === 'waiting' && d.question) || d.summary || (last.digestPending ? 'Résumé en cours d’écriture…' : first.replace(/[*#`]/g, '').slice(0, 220))),
+      (last.actions || []).length ? h('span', { class: 'src' }, `${last.actions.length} action${last.actions.length > 1 ? 's' : ''}`) : null)); }
+  return el;
+}
+const MODEL_FR = {}; // rempli par le serveur (liste dans digest.js)
+function promptBox(t) {
+  const ta = h('textarea', { spellcheck: 'false' }); ta.value = t.prompt || '';
+  const model = h('select', { class: 'modelsel', title: 'Modèle de l’agent' }, h('option', { value: '' }, 'Modèle : automatique'), ...Object.entries(MODEL_FR).map(([v, l]) => h('option', { value: v }, l)));
+  return h('div', { class: 'prompt' },
+    h('label', {}, 'Prompt de l’agent', t.edited ? h('span', { class: 'st today' }, 'modifié') : null), ta,
+    h('div', { class: 'row' },
+      t.edited ? h('button', { class: 'linkbtn', onclick: async () => { await patch(t, { resetPrompt: true }); toast('Prompt d’origine remis'); } }, 'Remettre l’original') : null,
+      h('button', { class: 'pill outline sm', onclick: async () => { await patch(t, { prompt: ta.value }); toast('Prompt enregistré'); } }, 'Enregistrer'),
+      model, h('button', { class: 'pill primary sm', onclick: (e) => run(t, ta.value, model.value, e.currentTarget) }, svgEl(ICON.play), 'Lancer avec ce prompt')));
+}
+async function patch(t, p) { await api(`/api/tasks/${encodeURIComponent(t.id)}`, { method: 'PATCH', body: p }); await load(); }
+async function setStatus(t, s) { await patch(t, { status: s }); toast(s === 'done' ? 'Tâche terminée' : 'Statut : ' + STATUS.find((x) => x[0] === s)[1]); }
+const launching = new Set(); // tâches dont le lancement est parti et pas encore confirmé
+async function run(t, prompt, model, btn) {
+  if (launching.has(t.id) || running(t)) return toast('Un agent travaille déjà sur cette tâche');
+  launching.add(t.id); if (btn) { btn.disabled = true; btn.classList.add('busy'); }
+  try { await api(`/api/tasks/${encodeURIComponent(t.id)}/run`, { method: 'POST', body: { ...(prompt ? { prompt } : {}), ...(model ? { model } : {}) } }); toast('Agent lancé'); openPrompt.delete(t.id);
+    if (btn && btn.closest('#drawer')) { if (document.activeElement) document.activeElement.blur(); const b = $('#drawer .dbody'); if (b) b.scrollTop = b.scrollHeight; } // le panneau suit le nouvel agent
+    await load(); }
+  catch (e) { toast('Échec : ' + e.message); if (btn && btn.isConnected) { btn.disabled = false; btn.classList.remove('busy'); } }
+  finally { launching.delete(t.id); }
+}
+
+// ---------- Tableau ----------
+let showAllDone = false;
+function renderBoard() {
+  const board = $('#board'); board.replaceChildren();
+  const week = Date.now() - 7 * 864e5;
+  for (const [s, label] of STATUS) {
+    let list = data.tasks.filter((t) => t.status === s && match(t) && (scopeB === 'all' || t.scope === scopeB));
+    if (s === 'done') list = list.filter((t) => Date.parse(t.doneAt || t.updated || 0) > week).sort((a, b) => (b.doneAt || '').localeCompare(a.doneAt || ''));
+    else list.sort((a, b) => (a.urgency || 3) - (b.urgency || 3) || (a.due || '9').localeCompare(b.due || '9'));
+    const col = h('div', { class: 'col4', 'data-s': s },
+      h('h3', {}, h('span', { class: 'bullet b-' + s }), label, h('span', { class: 'cnt' }, list.length)),
+      (s === 'done' && !showAllDone ? list.slice(0, 8) : list).map(card),
+      s === 'done' && list.length > 8 ? h('button', { class: 'morebtn', onclick: () => { showAllDone = !showAllDone; renderBoard(); } }, showAllDone ? 'Replier' : `Voir les ${list.length - 8} autres`) : null,
+      s === 'todo' ? h('button', { class: 'addcard', onclick: () => newTask() }, '+ Ajouter une tâche') : null);
+    col.addEventListener('dragover', (e) => { e.preventDefault(); col.classList.add('drop'); });
+    col.addEventListener('dragleave', () => col.classList.remove('drop'));
+    col.addEventListener('drop', (e) => { e.preventDefault(); col.classList.remove('drop'); const t = byId(e.dataTransfer.getData('text/plain')); if (t && t.status !== s) setStatus(t, s); });
+    board.append(col);
+  }
+}
+function card(t) {
+  const ds = dueState(t);
+  const c = h('div', { class: 'kcard' + (t.status === 'done' ? ' done' : ''), draggable: 'true', onclick: (e) => { if (!e.target.closest('.play')) drawer(t); } },
+    h('div', { class: 'k1' }, h('span', { class: 'mini s-' + t.scope }, (SCOPE[t.scope] || ['··'])[0]), h('b', {}, t.title)),
+    h('div', { class: 'k2' },
+      t.due ? h('span', { class: 'due' + (ds === 'late' ? ' late' : ds === 'today' ? ' today' : '') }, ds === 'late' ? 'En retard · ' + fmtDay(t.due) : ds === 'today' ? "Aujourd'hui" : fmtDay(t.due)) : null,
+      t.urgency === 1 && t.status !== 'done' ? h('span', { class: 'due late' }, 'Urgent') : null,
+      t.project ? h('span', { class: 'pchip', title: 'Chantier' + (t.projectWhy ? ' (' + t.projectWhy + ')' : '') }, ((data.projects || []).find((p) => p.id === t.project) || { name: t.project }).name) : null,
+      running(t) ? h('span', { class: 'agent' }, h('span', { class: 'dot running' }), 'Agent') : (t.runs || []).length ? h('span', { class: 'due' }, `${t.runs.length} lancement${t.runs.length > 1 ? 's' : ''}`) : null,
+      t.status !== 'done' ? h('button', { class: 'play', title: t.label || 'Lancer l’agent', disabled: running(t) || launching.has(t.id) || null, onclick: (e) => run(t, undefined, undefined, e.currentTarget) }, svgEl(ICON.play)) : null));
+  c.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', t.id); c.classList.add('dragging'); });
+  c.addEventListener('dragend', () => c.classList.remove('dragging'));
+  return c;
+}
+
+// ---------- Panneau de détail ----------
+function closeDrawer() { openId = null; $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); }
+// Garde une zone calée en bas (dernier échange visible) tant que son contenu arrive ; s'arrête dès que tu la fais défiler.
+function stickBottom(el) {
+  const go = () => { el.scrollTop = el.scrollHeight; }; go();
+  const mo = new MutationObserver(go); mo.observe(el, { childList: true, subtree: true, characterData: true });
+  const off = () => mo.disconnect();
+  for (const ev of ['wheel', 'touchstart', 'keydown']) el.addEventListener(ev, off, { once: true, passive: true });
+}
+function drawer(t) {
+  const d = $('#drawer'), old = d.querySelector('.dbody');
+  // Ouverture : on arrive en bas, sur la dernière réponse et la zone pour écrire. Réaffichage de la même tâche : on ne bouge pas,
+  // sauf si tu étais déjà en bas (tu viens d'écrire à l'agent), auquel cas on suit la suite.
+  const same = openId === t.id && d.classList.contains('on') && old, prevTop = old ? old.scrollTop : 0;
+  const atBottom = !same || old.scrollHeight - old.scrollTop - old.clientHeight < 140;
+  openId = t.id; d.replaceChildren();
+  const isTodo = t.kind === 'todo';
+  const sel = h('select', { onchange: (e) => setStatus(t, e.target.value) }, (isTodo ? STATUS.filter((s) => ['todo', 'done'].includes(s[0]) || s[0] === t.status) : STATUS).map(([v, l]) => h('option', { value: v, selected: t.status === v || null }, l)));
+  const scope = h('select', { disabled: isTodo || null, onchange: (e) => patch(t, { scope: e.target.value }) }, Object.entries(SCOPE).map(([v, [, l]]) => h('option', { value: v, selected: t.scope === v || null }, l)));
+  const due = h('input', { type: 'date', value: t.due || '', disabled: isTodo || null, onchange: (e) => patch(t, e.target.value ? { due: e.target.value } : { due: null }) });
+  const urg = h('select', { disabled: isTodo || null, onchange: (e) => patch(t, { urgency: Number(e.target.value) }) }, [[1, 'Urgent'], [2, 'Cette semaine'], [3, 'Plus tard']].map(([v, l]) => h('option', { value: v, selected: (t.urgency || 3) === v || null }, l)));
+  const note = h('input', { placeholder: 'Ajouter une note ou une preuve…' });
+  // Tout en bas du panneau : terminer la tâche (ou la rouvrir) sans remonter au menu « Statut ».
+  const doneBar = h('div', { class: 'donebar' }, t.status === 'done'
+    ? h('button', { class: 'pill outline', onclick: async (e) => { e.currentTarget.classList.add('busy'); await setStatus(t, isTodo ? 'todo' : 'doing'); } }, 'Rouvrir la tâche')
+    : h('button', { class: 'pill primary', onclick: async (e) => { e.currentTarget.classList.add('busy'); await setStatus(t, 'done'); closeDrawer(); } }, svgEl(ICON.check), 'Marquer la tâche terminée'));
+  // Supprimer : doublon ou inutile. La tâche disparaît des vues ; la raison sert à la mémoire (ce qui ne devait pas devenir une tâche).
+  const dropRow = h('div', { class: 'droprow', hidden: true }, h('span', { class: 'src' }, 'Pourquoi ?'),
+    ...[['doublon', 'Doublon'], ['inutile', 'Inutile'], ['plus d’actualité', 'Plus d’actualité']].map(([v, l]) => h('button', { class: 'pill outline sm', onclick: (e) => busy(e.currentTarget, async () => {
+      await api(`/api/tasks/${encodeURIComponent(t.id)}/drop`, { method: 'POST', body: { reason: v } }); toast('Tâche supprimée'); closeDrawer(); await load(); }) }, l)));
+  const dropBtn = h('button', { class: 'linkbtn danger', onclick: () => { dropRow.hidden = !dropRow.hidden; } }, 'Supprimer la tâche');
+  const addNote = async () => { if (!note.value.trim()) return; await patch(t, { note: note.value.trim() }); toast('Note ajoutée'); };
+  note.addEventListener('keydown', (e) => { if (e.key === 'Enter') addNote(); });
+  const dropZone = h('div', { class: 'dropzone2' }, dropBtn, dropRow);
+  d.append(
+    h('div', { class: 'dhead' }, h('div', { class: 'ticon s-' + t.scope }, (SCOPE[t.scope] || ['··'])[0]), h('h2', {}, t.title), h('button', { class: 'ghost', title: 'Fermer', onclick: closeDrawer }, svgEl(ICON.close))),
+    h('div', { class: 'dbody' },
+      h('div', {}, h('div', { class: 'tctx', style: 'font-size:14.5px;color:var(--ink)' }, t.context || ''), t.source && t.source.label ? h('div', { class: 'src', style: 'margin-top:6px' }, 'Source : ', ext(t.source.url, t.source.label)) : null),
+      h('div', { class: 'fields' },
+        h('label', {}, h('div', { class: 'dlabel' }, 'Statut'), sel), h('label', {}, h('div', { class: 'dlabel' }, 'Périmètre'), scope),
+        h('label', {}, h('div', { class: 'dlabel' }, 'Pour quand'), due), h('label', {}, h('div', { class: 'dlabel' }, 'Priorité'), urg),
+        typeof projectField === 'function' && !isTodo ? projectField(t) : null),
+      h('div', {}, h('div', { class: 'dlabel' }, 'Agent'),
+        h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, h('button', { class: 'pill primary sm', disabled: running(t) || launching.has(t.id) || null, onclick: (e) => run(t, undefined, undefined, e.currentTarget) }, svgEl(ICON.play), t.label || 'Lancer l’agent')),
+        promptBox(t), typeof filesBox === 'function' ? filesBox(t) : null, ...taskConversation(t),
+        (t.runs || []).length > 1 ? h('div', { class: 'runs-more' }, 'Précédents : ', ...(t.runs || []).slice(0, -1).reverse().slice(0, 5).map((r) => h('button', { onclick: (e) => { const box = d.querySelector('.run'); box.replaceWith(runEl(t, r.id)); } }, new Date(r.started).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' '))) : null),
+      isTodo ? null : h('div', {}, h('div', { class: 'dlabel' }, 'Historique'),
+        h('ul', { class: 'notes' }, h('li', {}, h('time', {}, new Date(t.created).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })), 'Créée' + (t.origin ? ` (${({ brief: 'brief du matin', meeting: 'meeting', slack: 'Slack', gmail: 'Gmail', jira: 'Jira', manuel: 'à la main', sheet: 'ancienne Sheet' })[t.origin] || t.origin})` : '')),
+          (t.notes || []).map((n) => h('li', {}, h('time', {}, new Date(n.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })), n.text)),
+          t.doneAt ? h('li', {}, h('time', {}, new Date(t.doneAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })), 'Terminée') : null),
+        h('div', { class: 'noteadd' }, note, h('button', { class: 'pill outline sm', onclick: addNote }, 'Ajouter'))),
+      doneBar, dropZone));
+  d.classList.add('on'); $('#scrim').classList.add('on');
+  const body = d.querySelector('.dbody'); if (atBottom) stickBottom(body); else body.scrollTop = prevTop;
+}
+// La conversation d'une tâche, dans son panneau : exactement la même que dans la vue Agents (onglets Conversation et Diff,
+// PR, envoi), pour la conversation la plus récente de la tâche. Un envoi Slack raté n'en est plus le « dernier lancement ».
+function taskConversation(t) {
+  const c = conversations().find((x) => x.task.id === t.id);
+  if (c) return [h('div', { class: 'agembed' }, ...agDetail(c, () => { if (openId === t.id) drawer(byId(t.id)); }, true))];
+  const last = (t.runs || []).slice(-1)[0]; return last ? [runEl(t, last.id)] : []; // agenda, envoi seul : l'ancien affichage
+}
+function newTask() {
+  openId = null; const d = $('#drawer'); d.replaceChildren();
+  const title = h('input', { class: 'title', placeholder: 'Nouvelle tâche…' });
+  const scope = h('select', {}, Object.entries(SCOPE).map(([v, [, l]]) => h('option', { value: v }, l)));
+  const due = h('input', { type: 'date' });
+  const urg = h('select', {}, [[2, 'Cette semaine'], [1, 'Urgent'], [3, 'Plus tard']].map(([v, l]) => h('option', { value: v }, l)));
+  const ctx = h('textarea', { placeholder: 'Contexte (facultatif) : qui, quoi, pourquoi', style: 'width:100%;min-height:90px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit' });
+  const save = async () => { if (!title.value.trim()) return title.focus();
+    const t = await api('/api/tasks', { method: 'POST', body: { title: title.value.trim(), scope: scope.value, due: due.value || undefined, urgency: Number(urg.value), context: ctx.value.trim() } });
+    toast('Tâche créée'); await load(); drawer(byId(t.id)); };
+  title.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
+  d.append(h('div', { class: 'dhead' }, title, h('button', { class: 'ghost', onclick: closeDrawer }, svgEl(ICON.close))),
+    h('div', { class: 'dbody' }, h('div', { class: 'fields' },
+      h('label', {}, h('div', { class: 'dlabel' }, 'Périmètre'), scope), h('label', {}, h('div', { class: 'dlabel' }, 'Priorité'), urg),
+      h('label', {}, h('div', { class: 'dlabel' }, 'Pour quand'), due)), ctx,
+      h('div', { class: 'src' }, 'Sans prompt, l’agent proposera d’abord un plan. La routine du matin ajoutera un prompt sur mesure.'),
+      h('div', {}, h('button', { class: 'pill primary', onclick: save }, 'Créer la tâche'))));
+  d.classList.add('on'); $('#scrim').classList.add('on'); setTimeout(() => title.focus(), 200);
+}
+
+// ---------- Suivi d'un agent (flux SSE) ----------
+const TOOL_FR = (name, input = {}) => { const n = name.replace(/^mcp__.*?__/, '');
+  const m = { WebSearch: `Recherche web : ${input.query || ''}`, WebFetch: `Lecture d’une page : ${input.url || ''}`, Read: `Lecture : ${input.file_path || ''}`, Write: `Écriture : ${input.file_path || ''}`, TodoWrite: 'Plan de travail mis à jour' };
+  if (m[name]) return m[name];
+  if (/slack_search/.test(n)) return 'Recherche Slack' + (input.keywords ? ' : ' + [].concat(input.keywords).join(' ') : '');
+  if (/slack_read/.test(n)) return 'Lecture d’un fil Slack';
+  if (/search_threads|get_thread/.test(n)) return 'Lecture Gmail';
+  if (/create_draft/.test(n)) return 'Brouillon Gmail créé';
+  if (/slack_send_message/.test(n)) return 'Envoi du message Slack';
+  if (/jira/i.test(n)) return 'Lecture Jira';
+  if (/meeting|granola/i.test(name)) return 'Lecture des notes de réunion';
+  if (/amplitude|amp_/i.test(name)) return 'Requête Amplitude';
+  if (/RevenueCat/.test(name)) return 'Requête RevenueCat';
+  return n.replace(/_/g, ' '); };
+// ---------- markdown des réponses d'agents ----------
+// Petit rendu sans dépendance. Le texte est échappé avant toute mise en forme ; seuls les liens https deviennent cliquables.
+const escH = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function mdInline(raw) {
+  const keep = []; const hold = (html) => { keep.push(html); return `\u0001${keep.length - 1}\u0001`; };
+  let t = escH(raw).replace(/`([^`\n]+)`/g, (_, c) => hold(`<code>${c}</code>`));
+  const link = (url, label) => hold(`<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`);
+  t = t.replace(/\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\)/g, (_, l, u) => link(u, l))
+    .replace(/&lt;(https:\/\/[^\s|&]+)(?:\|([^&\n]+))?&gt;/g, (_, u, l) => link(u, l || u))
+    .replace(/https:\/\/[^\s<\u0001]+[^\s<\u0001.,;:!?)»]/g, (u) => link(u, u))
+    .replace(/\*\*([^\n]+?)\*\*/g, '<b>$1</b>').replace(/__([^\n_]+?)__/g, '<b>$1</b>').replace(/~~([^\n~]+?)~~/g, '<s>$1</s>')
+    .replace(/(^|[^\w*])\*([^\s*][^*\n]*?)\*(?![\w*])/g, '$1<i>$2</i>').replace(/(^|[^\w_])_([^\s_][^_\n]*?)_(?![\w_])/g, '$1<i>$2</i>');
+  for (let n = 0; n < 3; n++) t = t.replace(/\u0001(\d+)\u0001/g, (_, i) => keep[i]);
+  return t;
+}
+function md(text) {
+  const L = String(text || '').replace(/\r/g, '').split('\n'), out = []; let i = 0;
+  const cells = (l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+  const isSep = (l) => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l || '') && (l || '').includes('-');
+  const LI = /^(\s*)([-*+•]|\d+[.)])\s+(.*)$/;
+  while (i < L.length) { const l = L[i];
+    if (!l.trim()) { i++; continue; }
+    if (/^\s*```/.test(l)) { const b = []; i++; while (i < L.length && !/^\s*```/.test(L[i])) b.push(L[i++]); i++; out.push(`<pre><code>${escH(b.join('\n'))}</code></pre>`); continue; }
+    const hd = /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/.exec(l); if (hd) { const n = hd[1].length <= 2 ? 3 : 4; out.push(`<h${n}>${mdInline(hd[2])}</h${n}>`); i++; continue; }
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) { out.push('<hr>'); i++; continue; }
+    if (l.includes('|') && isSep(L[i + 1])) { const head = cells(l); i += 2; const rows = [];
+      while (i < L.length && L[i].includes('|') && L[i].trim()) rows.push(cells(L[i++]));
+      out.push(`<div class="tw"><table><thead><tr>${head.map((c) => `<th>${mdInline(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${mdInline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`); continue; }
+    if (/^\s*>/.test(l)) { const b = []; while (i < L.length && /^\s*>/.test(L[i])) b.push(L[i++].replace(/^\s*>\s?/, '')); out.push(`<blockquote>${b.map(mdInline).join('<br>')}</blockquote>`); continue; }
+    if (LI.test(l)) { const stack = []; let html = '';
+      while (i < L.length) { const m = LI.exec(L[i]);
+        if (!m) { if (L[i].trim() && /^\s+/.test(L[i]) && stack.length) { html += '<br>' + mdInline(L[i].trim()); i++; continue; } if (!L[i].trim() && LI.test(L[i + 1] || '')) { i++; continue; } break; }
+        const ind = m[1].replace(/\t/g, '  ').length, tag = /\d/.test(m[2]) ? 'ol' : 'ul';
+        while (stack.length && ind < stack[stack.length - 1].ind) html += `</li></${stack.pop().tag}>`;
+        if (!stack.length || ind > stack[stack.length - 1].ind) { stack.push({ ind, tag }); html += `<${tag}><li>`; }
+        else if (stack[stack.length - 1].tag !== tag) { html += `</li></${stack[stack.length - 1].tag}><${tag}><li>`; stack[stack.length - 1].tag = tag; } // puces puis numéros au même niveau : deux listes
+        else html += '</li><li>';
+        html += mdInline(m[3]); i++; }
+      while (stack.length) html += `</li></${stack.pop().tag}>`; out.push(html); continue; }
+    const para = []; while (i < L.length && L[i].trim() && !/^\s*```/.test(L[i]) && !/^\s{0,3}#{1,6}\s/.test(L[i]) && !LI.test(L[i]) && !/^\s*>/.test(L[i]) && !(L[i].includes('|') && isSep(L[i + 1]))) para.push(L[i++]);
+    out.push(`<p>${para.map(mdInline).join('<br>')}</p>`); }
+  const box = h('div', { class: 'md' }); box.innerHTML = out.join(''); return box;
+}
+
+const drafts = new Map(); // réponse en cours de saisie, par lancement (survit aux rechargements de la page)
+// Répondre à un agent qui a fini : la conversation reprend là où elle s'est arrêtée.
+function followBox(runId) {
+  const ta = h('textarea', { placeholder: 'Ta réponse…', rows: '1' }); ta.value = drafts.get(runId) || '';
+  ta.addEventListener('input', () => drafts.set(runId, ta.value));
+  const go = async () => { const text = ta.value.trim(); if (!text) return ta.focus(); btn.disabled = true; btn.classList.add('busy');
+    try { const r = await api(`/api/runs/${runId}/followup`, { method: 'POST', body: { text } }); drafts.delete(runId); ta.value = ''; ta.blur(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); toast('Réponse envoyée à l’agent');
+      const inDrawer = !!btn.closest('#drawer'); if (inDrawer) { const b = $('#drawer .dbody'); if (b) b.scrollTop = b.scrollHeight; } // en bas avant le réaffichage : le panneau suivra la suite
+      await load();
+      if (!inDrawer) { const el = document.querySelector(`.view:not([hidden]) .run[data-run="${r.runId}"]`); if (el) el.scrollIntoView({ block: 'nearest' }); } }
+    catch (e) { btn.disabled = false; btn.classList.remove('busy'); toast('Échec : ' + e.message); } };
+  const btn = h('button', { class: 'pill primary sm', onclick: go }, 'Répondre');
+  ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); go(); } });
+  // trombone : joindre des fichiers à la tâche ; ceux ajoutés depuis le dernier échange partent avec la réponse
+  const task = data.tasks.find((x) => (x.runs || []).some((r) => r.id === runId)), run = task && task.runs.find((r) => r.id === runId);
+  const fresh = task && run ? (task.files || []).filter((f) => f.at > (run.ended || run.started)) : []; // ce que tu as ajouté depuis la fin de l'échange, pas les captures de l'agent
+  const grow = h('button', { class: 'growbtn', type: 'button', title: 'Agrandir la zone de texte', onclick: () => { ta.classList.toggle('big'); ta.focus(); } }, '⤢');
+  const row = h('div', { class: 'follow' }, task && typeof attachBtn === 'function' ? attachBtn(task) : null, ta, grow, btn);
+  if (!fresh.length) return row;
+  return h('div', {}, typeof mediaStrip === 'function' ? mediaStrip(task, fresh.map((f) => f.name), 'mine', 'Part avec ta réponse') : h('div', { class: 'freshfiles' }, `Part avec ta réponse : ${fresh.map((f) => f.name).join(', ')}`), row);
+}
+const digestEl = (d) => h('div', { class: 'digest' }, h('b', {}, 'Résumé : '), d.summary, d.next ? h('div', { class: 'src', style: 'margin-top:4px' }, 'Reste à faire : ' + d.next) : null);
+
+// ---------- vue Agents (refonte façon T3 Code, 25 nov. 2026) ----------
+// À gauche, toutes les conversations rangées en « Attendent ta réponse », « En cours », « Terminés » ; à droite, celle
+// qu'on a choisie : sa réponse et ses échanges, ce qu'elle a changé dans le code (onglet Diff, photos prises par code.js
+// avant et après chaque lancement d'une tâche de chantier), sa PR (bouton « Commit + PR brouillon ») et la surveillance de
+// cette PR (alerte quand la CI échoue ou qu'un relecteur répond). Sur téléphone : la liste, puis la conversation en plein écran.
+const ago = (iso) => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+  return m < 1 ? 'à l’instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.floor(m / 60)} h` : new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); };
+// Une conversation = un premier lancement et ses suites ; son état est celui du dernier échange.
+function conversations() {
+  const map = new Map(), lastOfTask = new Map(), watch = data.watch || [];
+  for (const t of data.tasks) for (const r of t.runs || []) { if (r.kind !== 'agent') continue; const k = r.root || r.id, c = map.get(k);
+    if (!c) map.set(k, { key: k, task: t, run: r, turns: 1, runs: [r] }); else { c.turns++; c.runs.push(r); if (r.started > c.run.started) c.run = r; }
+    if (!lastOfTask.has(t.id) || r.started > lastOfTask.get(t.id).started) lastOfTask.set(t.id, r); }
+  return [...map.values()].map((c) => { const r = c.run, d = r.digest || {}, current = lastOfTask.get(c.task.id) === r && c.task.status !== 'done' && !r.acked;
+    c.prs = [...new Set([...c.runs.flatMap((x) => x.prs || []), ...watch.filter((w) => w.root === c.key).map((w) => w.url)])];
+    c.alert = watch.filter((w) => c.prs.includes(w.url)).map((w) => ({ w, a: (w.alerts || []).slice(-1)[0] })).find((x) => x.a && x.a.at > (x.w.seenAt || '')) || null;
+    c.code = !!c.task.project || c.runs.some((x) => x.git && x.git.before);
+    c.state = r.running ? 'running' : c.alert ? 'pr' : r.status !== 'done' ? 'failed' : !current ? 'done' : r.action && !r.approved ? 'approve' : d.state === 'waiting' ? 'waiting' : 'done';
+    return c; }).sort((a, b) => (b.run.ended || b.run.started).localeCompare(a.run.ended || a.run.started));
+}
+let agSel = null, agTab = 'conv', agScope = 'chantier', agDoneMax = 30; const diffCache = new Map(), diffOpen = new Set();
+const AG_CHIP = { running: ['run', 'En cours'], waiting: ['today', 'Attend ta réponse'], approve: ['today', 'Message à valider'], pr: ['today', 'PR à regarder'], done: ['done', 'Terminé'], failed: ['urgent', 'Erreur'] };
+const chipOf = (c) => c.state === 'failed' && c.run.status === 'stopped' ? ['urgent', 'Arrêté'] : AG_CHIP[c.state];
+const narrow = () => matchMedia('(max-width:860px)').matches;
+function renderAgents() {
+  const all = conversations(), groups = [['Attendent ta réponse', all.filter((c) => ['waiting', 'approve', 'pr'].includes(c.state)), 'needs', 'Personne ne t’attend.'],
+    ['En cours', all.filter((c) => c.state === 'running'), 'run', 'Aucun agent en cours.'], ['Terminés', all.filter((c) => c.state === 'done' || c.state === 'failed'), 'done', 'Rien pour l’instant.']];
+  const needs = groups[0][1].length, badge = $('#navAgents'); badge.textContent = needs; badge.hidden = !needs; $('#sNeeds').textContent = needs;
+  if (view !== 'agents') return; // le reste n'est construit que si la vue est affichée
+  if (agSel && !all.some((c) => c.key === agSel)) agSel = null;
+  if (!agSel && !narrow()) agSel = ((groups.find((g) => g[1].length) || [])[1] || [])[0]?.key || null;
+  $('#agList').replaceChildren(...groups.map(([name, list, cls, empty]) => h('div', { class: 'aggrp g-' + cls },
+    h('div', { class: 'agg' }, name, h('span', { class: 'count' }, list.length)),
+    list.length ? list.slice(0, cls === 'done' ? agDoneMax : 60).map(agItem) : h('div', { class: 'agempty' }, empty),
+    cls === 'done' && list.length > agDoneMax ? h('button', { class: 'linkbtn', onclick: () => { agDoneMax += 30; renderAgents(); } }, `Voir ${Math.min(30, list.length - agDoneMax)} de plus`) : null)));
+  $('#agWrap').classList.toggle('sel', !!agSel);
+  const c = all.find((x) => x.key === agSel);
+  $('#agDetail').replaceChildren(...(c ? agDetail(c) : [h('div', { class: 'empty' }, all.length ? 'Choisis une conversation.' : 'Aucun agent lancé pour l’instant.')]));
+}
+function agItem(c) {
+  const t = c.task, r = c.run, d = r.digest || {}, [cls, label] = chipOf(c);
+  const line = c.state === 'pr' ? c.alert.a.text : c.state === 'waiting' ? d.question || d.summary || '' : c.state === 'approve' ? 'Message Slack à valider' : c.state === 'running' ? 'Lancé ' + ago(r.started) : d.summary || '';
+  return h('button', { class: 'agitem' + (c.key === agSel ? ' on' : ''), onclick: () => { if (agSel !== c.key) { agSel = c.key; agTab = 'conv'; agScope = 'chantier'; } renderAgents(); if (narrow()) window.scrollTo(0, 0); } },
+    h('div', { class: 'ticon s-' + t.scope }, (SCOPE[t.scope] || ['··'])[0]),
+    h('div', { class: 'agit' }, h('b', {}, t.title), line ? h('span', { class: 'agline' }, line) : null),
+    h('div', { class: 'agside' }, h('span', { class: 'when' }, ago(r.ended || r.started)), h('span', { class: 'st ' + cls }, label), c.prs.length ? h('span', { class: 'prc mute' }, 'PR') : null));
+}
+let diffRr = () => renderAgents(); // qui réafficher quand un diff arrive (vue Agents ou panneau d'une tâche)
+const scopeOf = (c) => agScope === 'chantier' && !c.task.project ? 'turn' : agScope;
+function agDetail(c, rr = renderAgents, embedded = false) {
+  diffRr = rr;
+  const t = c.task, r = c.run, d = r.digest || {}, [cls, label] = chipOf(c), proj = t.project && (data.projects || []).find((p) => p.id === t.project);
+  // En-tête compact (annotation du 25 nov. : trop gros) : titre, puis une seule ligne d'état.
+  const out = [h('div', { class: 'agdh' },
+    !embedded && narrow() ? h('button', { class: 'linkbtn back', onclick: () => { agSel = null; rr(); window.scrollTo(0, 0); } }, '← Toutes les conversations') : null,
+    embedded ? null : h('button', { class: 'tasklink agtitle', title: 'Ouvrir la tâche', onclick: () => drawer(t) }, t.title),
+    h('div', { class: 'agmeta' }, h('span', { class: 'st ' + cls }, label),
+      h('span', { class: 'when' }, [proj ? proj.name + (proj.branch ? ' · ' + proj.branch : '') : null, (c.state === 'running' ? 'lancé ' : '') + ago(c.state === 'running' ? r.started : r.ended || r.started),
+        c.turns > 1 ? `${c.turns} échanges` : null, typeof costText === 'function' && costText(r) ? costText(r) : null].filter(Boolean).join(' · '))))];
+  if (c.prs.length) out.push(prBar(c));
+  // Onglets + bouton de PR sur la même ligne
+  const can = proj && c.state !== 'running' && c.run.canFollow !== false;
+  const make = proj ? h('button', { class: 'pill outline sm', disabled: !can || null, title: can ? (c.prs.length ? 'L’agent commite les nouveaux changements et pousse sur la même PR. Ton clic vaut accord.' : 'L’agent commite, pousse la branche et ouvre une PR en brouillon. Ton clic vaut accord.') : 'L’agent travaille encore',
+    onclick: (e) => busy(e.currentTarget, async () => { await api(`/api/runs/${c.run.id}/pr`, { method: 'POST' }); agTab = 'conv'; toast('PR en préparation'); await load(); }) }, c.prs.length ? 'Commiter et pousser' : 'Commit + PR brouillon') : null;
+  let tabs = null;
+  if (c.code) { const sc = scopeOf(c), e = diffCache.get(diffKey(r, sc)), n = e && e.d ? e.d.repos.reduce((s, x) => s + x.files.length, 0) : null;
+    if (!e) getDiff(r, sc); // en fond, pour afficher le nombre de fichiers sur l'onglet
+    tabs = h('div', { class: 'seg' }, h('button', { class: agTab === 'conv' ? 'on' : '', onclick: () => { agTab = 'conv'; rr(); } }, 'Conversation'),
+      h('button', { class: agTab === 'diff' ? 'on' : '', onclick: () => { agTab = 'diff'; rr(); } }, n == null ? 'Diff' : `Diff · ${n} fichier${n > 1 ? 's' : ''}`)); }
+  if (tabs || make) out.push(h('div', { class: 'agtabs' }, tabs, make));
+  if (c.code && agTab === 'diff') out.push(diffPane(c, rr));
+  else { if (d.applied && d.applied.length) out.push(h('p', { class: 'agnext' }, 'Tâche mise à jour : ' + d.applied.join(', ') + (d.reason ? ` (${d.reason})` : '')));
+    out.push(runEl(t, r.id));
+    const act = h('div', { class: 'agact' },
+      c.state === 'waiting' ? h('button', { class: 'linkbtn', style: 'padding-left:0', title: 'Ne plus attendre de réponse pour cet agent', onclick: async () => { await api(`/api/runs/${r.id}/ack`, { method: 'POST' }); toast('Classé dans les terminés'); load(); } }, 'Classer sans répondre') : null,
+      d.taskStatus === 'done' && t.status !== 'done' ? h('button', { class: 'pill outline sm', style: 'margin-left:auto', onclick: () => setStatus(t, 'done') }, 'Marquer la tâche terminée') : null);
+    if (act.children.length) out.push(act); }
+  return out;
+}
+// ----- PR de la conversation : une ligne par PR ; l'alerte de surveillance s'y ajoute en dessous, sans bloc à part -----
+const prNum = (u) => { const m = /github\.com\/[^/]+\/([^/]+)\/pull\/(\d+)/.exec(u); return m ? `${m[1]} #${m[2]}` : u; };
+function prBar(c) {
+  const gh = data.github || {};
+  return h('div', { class: 'prbar' }, ...c.prs.map((u) => {
+    const p = [...(gh.mine || []), ...(gh.toReview || [])].find((x) => x.url === u), w = (data.watch || []).find((x) => x.url === u), l = (w && w.last) || {};
+    const ci = l.ci || (p && p.ci), st = l.state, ended = st === 'MERGED' || st === 'CLOSED', chip = (k, t) => h('span', { class: 'prc ' + k }, t);
+    const alert = c.alert && c.alert.w.url === u ? c.alert.a : null;
+    // L'état CI n'est affiché qu'une fois : par l'alerte si elle en parle, sinon par la pastille.
+    const ciChip = ended || (alert && /CI/.test(alert.text)) ? null : ci === 'SUCCESS' ? chip('ok', 'CI OK') : ci === 'FAILURE' || ci === 'ERROR' ? chip('bad', 'CI en échec') : ci ? chip('wait', 'CI en cours') : null;
+    const seen = () => api('/api/watch', { method: 'POST', body: { op: 'seen', url: u } });
+    return h('div', { class: 'prrow' },
+      h('div', { class: 'prline' }, h('span', { class: 'prk' }, 'PR'), h('a', { class: 'prt', href: u, target: '_blank', rel: 'noopener', title: l.title || (p && p.title) || '' }, prNum(u)),
+        st === 'MERGED' ? chip('ok', 'Fusionnée') : st === 'CLOSED' ? chip('mute', 'Fermée') : (l.draft || (p && p.draft)) ? chip('mute', 'Brouillon') : null, ciChip,
+        w && w.active ? h('button', { class: 'linkbtn watch', title: 'Vérifiée toutes les 5 min, sans modèle. Clic : arrêter.', onclick: (e) => busy(e.currentTarget, async () => { await api('/api/watch', { method: 'POST', body: { op: 'stop', url: u } }); toast('Surveillance arrêtée'); await load(); }) }, '● Surveillée')
+          : ended ? null : h('button', { class: 'linkbtn', title: 'Vérifie la PR toutes les 5 minutes, sans modèle, et te prévient si la CI échoue ou si quelqu’un répond', onclick: (e) => busy(e.currentTarget, async () => { await api('/api/watch', { method: 'POST', body: { url: u, root: c.key, taskId: c.task.id } }); toast('PR surveillée'); await load(); }) }, 'Surveiller')),
+      alert ? h('div', { class: 'pralert' }, h('b', {}, alert.text), h('span', { class: 'src' }, ago(alert.at)),
+        /fusionnée|fermée/.test(alert.text) && !/échoué|changements|commentaire/.test(alert.text) || c.run.canFollow === false ? null : h('button', { class: 'linkbtn', onclick: (e) => busy(e.currentTarget, async () => {
+          await api(`/api/runs/${c.run.id}/followup`, { method: 'POST', body: { text: `Sur la PR ${u} : ${alert.text}. Regarde avec gh (gh pr checks, gh pr view --comments) et corrige dans la copie de travail du chantier, puis commite et pousse sur la même branche. Ne publie aucun commentaire sur GitHub : propose-moi les réponses aux relecteurs.` } });
+          await seen(); agTab = 'conv'; toast('Agent relancé sur la PR'); await load(); }) }, 'Corriger avec l’agent'),
+        h('button', { class: 'linkbtn', onclick: (e) => busy(e.currentTarget, async () => { await seen(); await load(); }) }, 'Vu')) : null);
+  }));
+}
+// ----- onglet Diff -----
+const diffKey = (r, scope) => `${r.id}|${scope}|${r.ended || 'live'}`;
+function getDiff(r, scope, force) { const k = diffKey(r, scope); let e = diffCache.get(k);
+  if (!e || force) { e = { loading: true }; diffCache.set(k, e);
+    api(`/api/runs/${r.id}/diff?scope=${scope}`).then((d) => diffCache.set(k, { d }), (err) => diffCache.set(k, { error: err.message })).then(() => diffRr()); }
+  return e; }
+function diffPane(c, rr = renderAgents) {
+  const r = c.run, sc = scopeOf(c), e = getDiff(r, sc), box = h('div', { class: 'diff' });
+  const tot = e.d ? e.d.repos.reduce((s, x) => { for (const f of x.files) { s.f++; s.a += f.add || 0; s.d += f.del || 0; } return s; }, { f: 0, a: 0, d: 0 }) : null;
+  box.append(h('div', { class: 'diffbar' },
+    h('div', { class: 'seg' }, [...(c.task.project ? [['chantier', 'Tout le chantier']] : []), ...(c.turns > 1 ? [['conv', 'Toute la conversation']] : []), ['turn', 'Dernier échange']].map(([k, l]) => h('button', { class: sc === k ? 'on' : '', title: k === 'chantier' ? 'Tout ce que la branche du chantier a changé depuis sa base, non commité compris : le contenu de la future PR' : '', onclick: () => { agScope = k; rr(); } }, l))),
+    tot ? h('span', { class: 'src' }, `${tot.f} fichier${tot.f > 1 ? 's' : ''} · `, h('span', { class: 'dadd' }, '+' + tot.a), ' ', h('span', { class: 'ddel' }, '−' + tot.d)) : null,
+    h('button', { class: 'linkbtn', style: 'margin-left:auto', onclick: () => { getDiff(r, sc, true); rr(); } }, r.running ? 'Actualiser (agent en cours)' : 'Actualiser')));
+  if (e.loading) { box.append(h('p', { class: 'src' }, 'Lecture du diff…')); return box; }
+  if (e.error) { box.append(h('p', { class: 'src' }, 'Diff illisible : ' + e.error)); return box; }
+  if (e.d.none || !e.d.repos.length) { box.append(h('p', { class: 'src' }, sc === 'chantier' ? 'Le chantier n’a encore rien changé.' : 'Pas de photo du code pour cet échange (lancé avant le 25 nov. 2026, avant le rattachement au chantier, ou tâche sans chantier). Essaie « Tout le chantier ».')); return box; }
+  if (!tot.f) box.append(h('p', { class: 'src' }, r.running ? 'Rien de modifié pour l’instant.' : 'Aucun changement dans le code pendant cet échange.'));
+  for (const repo of e.d.repos) { if (!repo.files.length && !repo.error) continue;
+    box.append(h('div', { class: 'drh' }, h('b', {}, repo.repo), repo.branch ? h('span', { class: 'src' }, repo.branch) : null, repo.commits ? h('span', { class: 'src' }, `${repo.commits} commit${repo.commits > 1 ? 's' : ''}`) : null, repo.error ? h('span', { class: 'src', style: 'color:var(--red)' }, repo.error) : null));
+    const chunks = repo.patch.split(/^(?=diff --git )/m).filter((x) => x.startsWith('diff --git'));
+    for (const ch of chunks) { const lines = ch.split('\n'), name = (/^diff --git a\/(.*?) b\/(.*)$/.exec(lines[0]) || [])[2] || lines[0], key = repo.path + '|' + name;
+      const body = lines.slice(lines.findIndex((l) => l.startsWith('@@')) >>> 0), add = body.filter((l) => l[0] === '+').length, del = body.filter((l) => l[0] === '-').length;
+      const det = h('details', { class: 'dfile', open: diffOpen.has(key) || (tot.f <= 3 && !diffOpen.has('!' + key)) || null },
+        h('summary', {}, h('span', { class: 'p' }, name), /^Binary files/m.test(ch) ? h('span', { class: 'src' }, 'binaire') : null, add ? h('span', { class: 'dadd' }, '+' + add) : null, del ? h('span', { class: 'ddel' }, '−' + del) : null));
+      det.addEventListener('toggle', () => { if (det.open) { diffOpen.add(key); diffOpen.delete('!' + key); if (!det.querySelector('.dcode')) det.append(codeEl(body)); } else { diffOpen.delete(key); diffOpen.add('!' + key); } });
+      if (det.open) det.append(codeEl(body));
+      box.append(det); }
+    if (repo.truncated) box.append(h('p', { class: 'src' }, 'Diff trop long : la fin est coupée. Le reste est dans la copie de travail (git diff).')); }
+  return box;
+}
+function codeEl(lines) { const pre = h('div', { class: 'dcode' }); let n = 0;
+  for (const l of lines) { if (!l && n === lines.length - 1) break; if (++n > 3000) { pre.append(h('div', { class: 'hk' }, '… fichier coupé')); break; }
+    pre.append(h('div', { class: l.startsWith('@@') ? 'hk' : l[0] === '+' ? 'a' : l[0] === '-' ? 'd' : '' }, l || ' ')); }
+  return pre; }
+// Suivi d'un lancement : UN seul flux par lancement, partagé par tous les endroits qui l'affichent, et fermé dès que plus
+// rien ne l'affiche. Avant, chaque rafraîchissement ouvrait un flux de plus sans fermer l'ancien : le navigateur saturait
+// (6 connexions par site), les clics restaient en file d'attente puis partaient tous ensemble (8 lancements d'un coup).
+const hubs = new Map(); // runId -> { es, events, subs:Set<{box, fn, stop}>, done }
+function watchRun(runId, box, fn, stop) {
+  let hub = hubs.get(runId);
+  if (!hub) { hub = { events: [], subs: new Set(), done: false, es: new EventSource(`/api/runs/${runId}/stream`) }; hubs.set(runId, hub);
+    hub.es.onmessage = (m) => { let e; try { e = JSON.parse(m.data); } catch { return; } hub.events.push(e);
+      if (e.type === 'end') { hub.done = true; hub.es.close(); }
+      for (const sub of [...hub.subs]) sub.fn(e); };
+    hub.es.onerror = () => { if (hub.es.readyState === 2 && !hub.done) hubs.delete(runId); }; }
+  else for (const e of hub.events) fn(e);
+  hub.subs.add({ box, fn, stop });
+  clearTimeout(watchRun.t); watchRun.t = setTimeout(sweepStreams, 80);
+}
+function sweepStreams() {
+  for (const [id, hub] of hubs) {
+    for (const sub of hub.subs) if (!sub.box.isConnected) { hub.subs.delete(sub); sub.stop && sub.stop(); }
+    if (!hub.subs.size && !hub.done) { hub.es.close(); hubs.delete(id); } }
+  if (hubs.size > 80) for (const [id, hub] of hubs) { if (hubs.size <= 60) break; if (hub.done && !hub.subs.size) hubs.delete(id); }
+}
+// État de l'envoi d'un message validé : en cours, envoyé (avec le lien), ou raté (copie et nouvel essai).
+function sendState(t, meta, ta) {
+  const sr = meta.sendRun && (t.runs || []).find((x) => x.id === meta.sendRun);
+  if (!sr || sr.running) return h('span', { class: 'src' }, 'Envoi en cours…');
+  if (sr.status !== 'error' && !/^\s*[ÉE]chec/i.test(sr.result || '')) { const link = (/https:\/\/\S+slack\.com\/\S+/.exec(sr.result || '') || [])[0]; return h('span', { class: 'src' }, 'Envoyé', link ? [' · ', h('a', { href: link, target: '_blank', rel: 'noopener' }, 'voir le message')] : ''); }
+  const why = /externally_shared|external/i.test(sr.result || '') ? 'canal partagé avec une autre entreprise : Slack n’autorise pas l’envoi automatique, envoie-le toi-même' : (sr.result || 'erreur Slack').replace(/^\s*[ÉE]chec\s*:?\s*/i, '').slice(0, 160);
+  return h('div', { class: 'sendfail' }, h('b', {}, 'Envoi impossible'), h('span', { class: 'src' }, why),
+    h('div', { class: 'row' }, h('button', { class: 'pill outline sm', onclick: async () => { try { await navigator.clipboard.writeText(ta.value); toast('Message copié'); } catch { ta.select(); toast('Sélectionné : copie-le'); } } }, 'Copier le message'),
+      h('button', { class: 'pill outline sm', onclick: (e) => busy(e.currentTarget, async () => { await api(`/api/runs/${meta.id}/approve`, { method: 'POST', body: { text: ta.value } }); toast('Nouvel essai d’envoi'); await load(); }) }, 'Réessayer')));
+}
+function runEl(t, runId) {
+  const box = h('div', { class: 'run', 'data-run': runId });
+  const dot = h('span', { class: 'dot running' }), label = h('b', {}, 'Agent en cours'), time = h('span', { class: 'time' }, '');
+  const stopBtn = h('button', { class: 'linkbtn', onclick: async () => { await api(`/api/runs/${runId}/stop`, { method: 'POST' }); toast('Agent arrêté'); } }, 'Arrêter');
+  const steps = h('ul', { class: 'steps' }), result = h('div', { class: 'result', hidden: true }), extra = h('div');
+  const known = (t.runs || []).find((r) => r.id === runId);
+  const thread = h('div'), follow = h('div');
+  const strip = (names, cls) => (typeof mediaStrip === 'function' && mediaStrip(t, names, cls)) || ''; // jamais null : append(null) écrit « null »
+  for (const p of (known && known.history) || []) { if (p.ask) thread.append(h('div', { class: 'ask' }, h('span', {}, p.ask))); thread.append(strip(p.attached, 'mine'));
+    thread.append(h('div', { class: 'past' }, p.result ? md(p.result) : { error: 'Erreur, pas de réponse.', stopped: 'Arrêté avant la réponse.' }[p.status] || '—')); thread.append(strip(typeof producedBy === 'function' ? producedBy(t, p) : [])); }
+  if (known && known.followOf) thread.append(h('div', { class: 'ask' }, h('span', {}, known.prompt)));
+  if (known && (known.attached || []).length) thread.append(strip(known.attached, 'mine'));
+  box.append(h('div', { class: 'runh' }, dot, label, stopBtn, time), thread, steps, result, extra, follow);
+  if (known && known.digest && known.digest.summary) result.before(digestEl(known.digest));
+  let started = known ? Date.parse(known.started) : Date.now(), ended = null, sawText = '';
+  const upd = () => { const s = Math.max(0, Math.floor(((ended || Date.now()) - started) / 1000)); time.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+  const timer = setInterval(upd, 1000); upd();
+  const step = (txt, cls) => { steps.append(h('li', { class: cls }, txt)); steps.scrollTop = steps.scrollHeight; };
+  let finished = false;
+  watchRun(runId, box, (e) => {
+    if (e.type === 'route') step(`Modèle choisi : ${MODEL_FR[e.model] || e.model}${e.reason ? ' · ' + e.reason : ''}`);
+    else if (e.type === 'system' && e.subtype === 'init') step('Agent démarré' + (e.model ? ` (${e.model})` : ''));
+    else if (e.type === 'assistant' && e.message) for (const c of e.message.content || []) {
+      if (c.type === 'tool_use') step(TOOL_FR(c.name, c.input));
+      else if (c.type === 'text' && c.text.trim()) { sawText = c.text; step(c.text.trim().split('\n')[0].slice(0, 140), 'think'); } }
+    else if (e.type === 'stderr') step('⚠ ' + e.text.slice(0, 200), 'think');
+    else if (e.type === 'end') finish(e.meta); }, () => clearInterval(timer));
+  function finish(meta) {
+    if (finished) return; finished = true; clearInterval(timer);
+    if (meta && known && !known.running) meta = { ...meta, ...known }; // l'état à jour (validé, résumé) vient de la liste des tâches
+    if (!meta) { label.textContent = 'Lancement introuvable'; dot.className = 'dot error'; return; }
+    started = Date.parse(meta.started); ended = Date.parse(meta.ended || meta.started); upd();
+    dot.className = 'dot ' + meta.status; stopBtn.remove();
+    if (typeof costText === 'function' && costText(meta)) time.textContent = costText(meta) + ' · ' + time.textContent;
+    if (typeof actionsEl === 'function' && !box.querySelector('.didlist')) { const a = actionsEl(meta); if (a) result.before(a); }
+    const n = steps.children.length;
+    if (n > 3 && !box.querySelector('.stepsmore')) { steps.hidden = true;
+      const more = h('button', { class: 'stepsmore', onclick: () => { steps.hidden = !steps.hidden; more.textContent = steps.hidden ? `Voir les ${n} étapes` : 'Masquer les étapes'; } }, `Voir les ${n} étapes`); steps.before(more); }
+    label.textContent = { done: meta.kind === 'send' ? 'Envoyé' : 'Terminé', error: 'Erreur', stopped: 'Arrêté', running: 'En cours' }[meta.status] || meta.status;
+    const txt = (meta.result || sawText || '').replace(/```action[\s\S]*?```/g, '').trim();
+    if (txt) { result.hidden = false; result.replaceChildren(md(txt)); }
+    if (typeof producedBy === 'function' && !box.querySelector('.media.agentfiles')) { const s2 = strip(producedBy(t, meta), 'agentfiles'); if (s2) result.after(s2); }
+    if (meta.action && meta.action.type === 'slack_message') {
+      const ta = h('textarea'); ta.value = meta.action.text || '';
+      extra.replaceChildren(h('div', { class: 'sendbox' },
+        h('b', {}, meta.approved ? 'Message validé' : 'Message Slack prêt à envoyer'),
+        h('div', { class: 'src' }, `Canal ${meta.action.channel_id || '?'}${meta.action.thread_ts ? ' · dans le fil' : ''}`), ta,
+        h('div', { class: 'row' }, meta.approved ? sendState(t, meta, ta) :
+          h('button', { class: 'pill primary sm', onclick: async (e) => { const b = e.currentTarget; b.disabled = true; b.classList.add('busy'); try { await api(`/api/runs/${runId}/approve`, { method: 'POST', body: { text: ta.value } }); toast('Envoi en cours'); load(); } catch (err) { b.disabled = false; b.classList.remove('busy'); toast('Échec : ' + err.message); } } }, 'Envoyer'))));
+    }
+    if (['agent', 'ask'].includes(meta.kind) && meta.status !== 'running') follow.replaceChildren(followBox(runId));
+    if (meta.digest && meta.digest.summary && !box.querySelector('.digest')) result.before(digestEl(meta.digest));
+    if (known && known.running) setTimeout(load, 400);
+  }
+  return box;
+}
+
+// ---------- Colonne de droite, métriques, sections ----------
+function renderEvents() {
+  const box = $('#events'); box.replaceChildren(); const now = Date.now();
+  const add = (title, list, isToday) => { if (!list || !list.length) return; box.append(h('div', { class: 'day' }, title)); let marked = false;
+    for (const e of list) { const isNext = isToday && !marked && Date.parse(e.end) > now; if (isNext) marked = true;
+      box.append(h('div', { class: 'ev' + (e.tentative ? ' tent' : '') + (isNext ? ' next' : '') }, h('time', {}, e.time || ''), h('div', {}, h('div', { class: 't' }, safeUrl(e.url) ? ext(e.url, e.title) : e.title), h('div', { class: 'c' }, e.note || ''), typeof eventActions === 'function' ? eventActions(e, isToday) : null))); } };
+  add("Aujourd'hui", data.events, true); add('Demain', data.tomorrow, false);
+  if (!box.children.length) box.append(h('div', { class: 'empty' }, 'Rien à l’agenda.'));
+}
+// ---------- Brief du jour : lu une fois par jour ----------
+// « Lu » est gardé dans le navigateur avec l'heure du brief lu : un brief mis à jour dans la journée se signale sans redevenir une grande carte.
+const digestRead = () => { try { return JSON.parse(localStorage.getItem('briefDigestRead') || '{}'); } catch { return {}; } };
+const digestState = () => { const r = digestRead(); return !(data.sections || []).length ? 'empty' : r.date !== data.date ? 'unread' : r.at !== data.generatedAt ? 'updated' : 'read'; };
+function markDigestRead() { if (!data.date) return; try { localStorage.setItem('briefDigestRead', JSON.stringify({ date: data.date, at: data.generatedAt, prev: digestRead().date === data.date ? digestRead().at : null })); } catch {} renderDigestCard(); }
+const hhmm = (iso) => iso ? new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+let digestOpen = false; const digestFull = new Set();
+function renderDigestCard() {
+  const st = digestState(), card = $('#digestCard'), pill = $('#digestPill'), n = (data.sections || []).length;
+  card.hidden = st === 'empty'; pill.hidden = st !== 'unread' && st !== 'updated';
+  pill.textContent = st === 'updated' ? `Brief du jour mis à jour à ${hhmm(data.generatedAt)} · voir ↓` : `Brief du jour : ${n} résumé${n > 1 ? 's' : ''} à lire ↓`;
+  if (st === 'empty') return;
+  if (st === 'unread' || digestOpen) { card.className = 'card digestcard'; card.onclick = null;
+    card.replaceChildren(h('div', { class: 'cardh' }, h('h2', {}, st !== 'read' ? h('span', { class: 'dot' }) : null, 'Brief du jour'), h('span', { class: 'src', style: 'margin-left:auto' }, data.generatedAt ? 'écrit à ' + hhmm(data.generatedAt) : '')),
+      ...(data.sections || []).map((x, i) => h('div', { class: 'item' + (digestFull.has(i) ? ' full' : ''), title: 'Afficher tout le texte', onclick: () => { digestFull.has(i) ? digestFull.delete(i) : digestFull.add(i); renderDigestCard(); } },
+        h('b', {}, x.title), h('p', {}, x.text), digestFull.has(i) && x.links && x.links.length ? h('div', { class: 'links' }, x.links.map((l) => ext(l.url, l.label))) : null)),
+      h('div', { class: 'row' }, st === 'read' ? h('button', { class: 'linkbtn', onclick: () => { digestOpen = false; renderDigestCard(); } }, 'Replier')
+        : [h('button', { class: 'linkbtn', onclick: () => { (data.sections || []).forEach((_, i) => digestFull.add(i)); renderDigestCard(); } }, 'Tout déplier'), h('button', { class: 'pill outline sm', onclick: () => { digestOpen = false; markDigestRead(); } }, 'Marquer lu')]));
+  } else { card.className = 'card digestcard read'; card.onclick = () => { digestOpen = true; renderDigestCard(); };
+    card.replaceChildren(...[st === 'updated' ? h('span', { class: 'dot' }) : null, h('span', {}, h('b', {}, 'Brief du jour'), st === 'updated' ? ` · mis à jour à ${hhmm(data.generatedAt)}` : ' · lu'), h('span', { style: 'margin-left:auto' }, 'Revoir ↓')].filter(Boolean)); }
+}
+
+// ---------- Métriques (id « android ») ----------
+let revDays = 8;
+function renderAndroid() {
+  const a = data.android || {}, hist = data.androidHistory || {};
+  const v = $('#verdict'); v.textContent = a.verdict || '—'; v.className = 'chip verdict ' + (/probl/i.test(a.verdict || '') ? 'bad' : /surveill/i.test(a.verdict || '') ? 'warn' : a.verdict ? 'ok' : '');
+  $('#navAndroid').hidden = !/probl/i.test(a.verdict || '');
+  $('#androidSummary').textContent = a.summary || 'Pas encore de statut aujourd’hui.';
+  const m = $('#metrics'); m.replaceChildren();
+  for (const x of a.metrics || []) m.append(h('div', { class: 'metric' }, h('span', {}, x.label), h('b', {}, x.value), x.delta ? h('span', { class: 'd' + (x.bad ? ' bad' : '') }, x.delta) : null));
+  // revenus : la série gardée jour après jour sur le Mac, sinon les 8 jours du brief
+  const series = (hist.revenue || []).slice(-revDays), brief = (a.chart && a.chart.days) || [];
+  const days = series.length >= brief.length ? series.map((p) => { const d = new Date(p.date + 'T12:00'); return { d: revDays > 8 ? String(d.getDate()) : ['D', 'L', 'Ma', 'Me', 'J', 'V', 'S'][d.getDay()], v: p.v, weekend: [0, 6].includes(d.getDay()), title: d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) }; }) : brief;
+  const bars = $('#bars'); bars.replaceChildren(); bars.className = 'bars tall' + (days.length > 14 ? ' dense' : ''); const max = Math.max(...days.map((d) => d.v), 1);
+  days.forEach((d, i) => { const pct = Math.max(6, Math.round((d.v / max) * 100)); const last = i === days.length - 1;
+    bars.append(h('div', { class: 'bar', title: `${d.title || d.d} : ${Math.round(d.v)} €` }, h('em', { style: `bottom:calc(${pct}% + 26px)` }, Math.round(d.v)), h('i', { class: last ? 'hi' : d.weekend ? 'stripe' : '', style: `height:${pct}%` }), h('span', {}, d.d))); });
+  bars.hidden = !days.length;
+  const have = (hist.revenue || []).length;
+  $('#androidFoot').textContent = (a.chart ? a.chart.label : '') + (revDays > 8 && have < revDays ? ` ${have} jour${have > 1 ? 's' : ''} en mémoire pour l’instant.` : '');
+  // détails optionnels écrits par le brief : android.details = [{title, text, links}]
+  const det = $('#androidDetails'); det.replaceChildren(); $('#androidDetailsCard').hidden = !(a.details || []).length;
+  for (const x of a.details || []) det.append(h('div', { class: 'adetail' }, h('b', {}, x.title), h('p', {}, x.text), x.links && x.links.length ? h('div', { class: 'sec' }, h('div', { class: 'links' }, x.links.map((l) => ext(l.url, l.label)))) : null));
+  // historique : une ligne par jour
+  const rows = [...(hist.days || [])].reverse().slice(0, 30), labels = [...new Set(rows.flatMap((r) => (r.metrics || []).map((x) => x.label)))].slice(0, 7);
+  const t = $('#ahist'); t.replaceChildren(h('tr', {}, ['Jour', 'Verdict', ...labels].map((x) => h('th', {}, x))));
+  for (const r of rows) t.append(h('tr', {}, h('td', {}, new Date(r.date + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })), h('td', {}, r.verdict || ''),
+    labels.map((l) => { const x = (r.metrics || []).find((y) => y.label === l); return h('td', { class: x && x.bad ? 'bad' : '', title: x && x.delta || '' }, x ? x.value : ''); })));
+  if (!rows.length) t.append(h('tr', {}, h('td', { colspan: '9', style: 'color:var(--soft)' }, 'Pas encore d’historique.')));
+}
+function renderMeetings() {
+  const box = $('#mlist'); box.replaceChildren();
+  for (const m of [...(data.meetings || [])].reverse()) { const d = new Date(m.date + 'T12:00');
+    box.append(h('div', { class: 'card mcard' },
+      h('div', { class: 'mdate' }, h('b', {}, d.getDate()), h('span', {}, d.toLocaleDateString('fr-FR', { month: 'short' }))),
+      h('div', {}, h('h3', {}, safeUrl(m.url) ? ext(m.url, m.title) : m.title), h('p', {}, m.recap),
+        m.decisions ? h('p', {}, h('em', {}, 'Décisions : '), m.decisions) : null, m.actions ? h('p', {}, h('em', {}, 'Mes actions : '), m.actions) : null))); }
+  if (!box.children.length) box.append(h('div', { class: 'empty' }, 'Aucun meeting pour l’instant.'));
+  for (const ft of [$('#ftable2')]) { ft.replaceChildren(h('tr', {}, ['Feature', 'Suivi', 'Verdict', 'Version', 'Dernier constat'].map((x) => h('th', {}, x))));
+  for (const f of data.features || []) ft.append(h('tr', {}, h('td', {}, safeUrl(f.graphique) ? ext(f.graphique, f.feature) : f.feature), h('td', {}, f.suivi), h('td', {}, f.verdict), h('td', {}, f.version || ''), h('td', { style: 'color:var(--soft)' }, f.constat || ''))); }
+}
+// ---------- Événements ----------
+document.querySelectorAll('[data-view]').forEach((n) => n.addEventListener('click', (e) => { e.preventDefault(); setView(n.dataset.view); }));
+document.querySelectorAll('[data-go]').forEach((n) => n.addEventListener('click', () => setView(n.dataset.go)));
+document.querySelectorAll('[data-new]').forEach((n) => n.addEventListener('click', newTask));
+document.querySelectorAll('[data-ask]').forEach((n) => n.addEventListener('click', () => { window.scrollTo(0, 0); $('#q').focus(); }));
+$('#filters').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; filter = b.dataset.f; document.querySelectorAll('#filters .chip').forEach((c) => c.classList.toggle('on', c === b)); renderToday(); });
+$('#revSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; revDays = Number(b.dataset.n); document.querySelectorAll('#revSeg button').forEach((c) => c.classList.toggle('on', c === b)); renderAndroid(); });
+$('#scopeSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; scopeB = b.dataset.s; document.querySelectorAll('#scopeSeg button').forEach((c) => c.classList.toggle('on', c === b)); renderBoard(); });
+// La recherche affiche ses résultats en tête de page (renderSearch dans more.js) ; les listes ne sont plus filtrées.
+$('#scrim').onclick = closeDrawer;
+document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'f') { e.preventDefault(); $('#q').focus(); } if (e.key === 'Escape') closeDrawer(); });
+$('#refreshSide').onclick = async (e) => { e.preventDefault(); await load(); const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }); toast(data && data.date && data.date !== today ? 'Rafraîchi, mais le brief du matin n’a pas tourné aujourd’hui' : 'Rafraîchi'); };
+if (CFG.maison) $('#maisonLink').href = location.protocol === 'https:' ? 'https://' + location.hostname + '/' : 'http://' + location.hostname + ':8787/';
+// App installée : pas de bouton de rechargement du navigateur, donc on recharge au retour sur l'app.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.querySelector('textarea:focus, input:focus')) load(); });
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {});
+// Notifications : tout le code de la page est dans public/push.js (chargé en bas de page), l'envoi dans ../push.js.
+// Version unique, consolidée le 19/11 après des écritures en parallèle : ne rien ajouter ici.
+if (typeof initMore === 'function') initMore();
+setView(location.hash.slice(1) || HOME_VIEW);
+load(); setInterval(() => { if (idle() && !document.querySelector('.run .dot.running')) load(); }, 60000);
+</script>
+<script src="/push.js" defer></script>
+</body>
+</html>
