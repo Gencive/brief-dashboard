@@ -6,6 +6,7 @@
 //   node backup.js status              last run, remote repository
 //   node backup.js setup <git url>     sets the remote repository (a PRIVATE repository, to be created beforehand)
 //   node backup.js setup --github [name] creates a private GitHub repository with `gh` (default name: brief-data) and sets it
+//   node backup.js setup --icloud       no GitHub account needed: a repository in iCloud Drive (Brief/brief-data.git), synced by macOS
 // Settings in config.json: "backup": { "enabled": true, "hour": 3 }.
 // Getting your data back on another machine: `git clone <url> ~/.brief`, then start the runner.
 // What is not backed up (BRIEF_HOME/.gitignore, editable): attached files, run transcripts,
@@ -97,7 +98,13 @@ async function setup(arg, name) {
     url = (await sh('gh', ['repo', 'create', repo, '--private', '--description', 'Personal data of the Brief (nightly backup)'])).trim().split('\n').pop();
     if (!/^https:\/\//.test(url)) throw new Error(t('gh did not return the repository address'));
   }
-  if (!url) throw new Error(t('Repository address missing: node backup.js setup <git url>  |  setup --github [name]'));
+  if (arg === '--icloud') { // a bare repository in iCloud Drive: private to the person's Apple account, nothing to sign up for
+    const drive = path.join(require('os').homedir(), 'Library', 'Mobile Documents', 'com~apple~CloudDocs');
+    if (!fs.existsSync(drive)) throw new Error(t('iCloud Drive is not turned on on this Mac (System Settings → Apple Account → iCloud → iCloud Drive)'));
+    url = path.join(drive, 'Brief', name || 'brief-data.git');
+    if (!fs.existsSync(path.join(url, 'HEAD'))) { fs.mkdirSync(url, { recursive: true }); await sh('git', ['init', '--bare', '-q', url]); }
+  }
+  if (!url) throw new Error(t('Repository address missing: node backup.js setup <git url>  |  setup --github [name]  |  setup --icloud'));
   if (await origin()) await git('remote', 'set-url', 'origin', url); else await git('remote', 'add', 'origin', url);
   return run();
 }
@@ -106,6 +113,6 @@ module.exports = { run, start, status, setup };
 
 if (require.main === module) {
   const [cmd, a, b] = process.argv.slice(2);
-  const p = !cmd || cmd === 'now' ? run() : cmd === 'status' ? status() : cmd === 'setup' ? setup(a, b) : Promise.reject(new Error('Commands: (none) | status | setup <git url> | setup --github [name]'));
+  const p = !cmd || cmd === 'now' ? run() : cmd === 'status' ? status() : cmd === 'setup' ? setup(a, b) : Promise.reject(new Error('Commands: (none) | status | setup <git url> | setup --github [name] | setup --icloud'));
   p.then((r) => { console.log(JSON.stringify(r, null, 1)); if (r.ok === false) process.exit(1); }, (e) => { console.error(e.message); process.exit(1); });
 }

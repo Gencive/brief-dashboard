@@ -11,7 +11,7 @@ jargon. Check each step before the next one. Read `CLAUDE.md` at the root before
 **Language of the interview.** Conduct the whole onboarding in the language the person writes in. Switch if they do.
 
 **In Docker or on Linux** (`uname` does not answer `Darwin`): this is a trial. The server is already running (the
-container starts it), so skip `brew`, step 9 (service) and step 10 (phone). After writing `config.json`, tell the person
+container starts it), so skip step 2's script, step 9 (service) and step 10 (phone). After writing `config.json`, tell the person
 to restart the container (`docker compose restart brief`). See `docs/docker.md`.
 
 ## 1. Explain in three sentences, before any command
@@ -19,13 +19,31 @@ to restart the container (`docker compose restart brief`). See `docs/docker.md`.
 The Brief is a page on your Mac that lists what you have to do. Small scripts watch your tools at no cost, and you launch
 a Claude agent on a task with one click. Nothing goes out in your name (Slack, mail) without your approval.
 
-## 2. Prerequisites (check, install what is missing with their consent)
+## 2. Prerequisites: one script, no password
 
-- macOS, `git`, `node` 20 or later (`brew install node`), Claude Code signed in (`claude --version`).
-- `gh auth status`: used for the private backup repository (and for pull requests for devs). Otherwise `brew install gh`, then `gh auth login`.
-- The repository in `~/Documents/brief-dashboard`. If it already exists: `git pull`, do not clone it again.
-- Do they already have a Brief on another machine? `git clone <their data repository> ~/.brief`, `node runner/update.js restore`,
-  then go straight to step 9.
+The person may have nothing installed and no administrator rights. Never use `sudo` or Homebrew, never ask for a
+password. Run:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Gencive/brief-dashboard/main/setup.sh | bash   # or ./setup.sh from the clone
+```
+
+It adds only what is missing: git (macOS command line tools), the code in `~/Documents/brief-dashboard`, Node.js in
+`~/.brief-runtime/node`, Claude Code in `~/.local/bin/claude` (official installer). It ends with `KEY=value` lines; act on
+`NEXT`:
+- `install-command-line-tools`: macOS opened a window. Tell them: "Click Install in the window that just opened, it takes a
+  few minutes, tell me when it is done." Then run the script again.
+- `claude-login`: the Brief launches its agents with this `claude` command, and it is not signed in yet. Run
+  `"$CLAUDE" auth login` in the background, tell them a browser page opens and that they sign in with the same account as
+  the Claude app, then check with `"$CLAUDE" auth status`.
+- `onboarding`: everything is ready, go on.
+
+From now on use the `NODE` and `CLAUDE` paths it printed (`node` may not be in the PATH). Work in `BRIEF_DIR`.
+
+- GitHub is optional. `gh` is only for developers (pull requests) and for a backup on GitHub: never install it for
+  someone who does not code.
+- Do they already have a Brief on another machine? `git clone <their data repository> ~/.brief`, then
+  `"$NODE" runner/update.js restore`, then go straight to step 9.
 
 ## 3. Look before you ask (read-only, a few minutes, no questions yet)
 
@@ -59,7 +77,7 @@ change it. Default is English. Shipped: English, French, German, Portuguese. Any
 Write it as `lang` (ISO code like "en", "fr", "de", "pt", "es") in `~/.brief/config.json`.
 
 If the language is not shipped:
-- run `node runner/tools/i18n.js missing <lang>`;
+- run `"$NODE" runner/tools/i18n.js missing <lang>`;
 - write the translations yourself into `~/.brief/locales/<lang>.json`: a JSON object, English string → translation, keep
   the `{placeholders}` unchanged. The interface is then translated from the first launch;
 - the server also completes missing strings by itself at startup.
@@ -108,7 +126,7 @@ Never copy message contents anywhere else than `tone.md`, and never paste them i
 
 ## 7. Write their personal layer (`~/.brief`)
 
-`~/.brief` is created from the template as soon as the runner is loaded (`node runner/update.js smoke` is enough). Then:
+`~/.brief` is created from the template as soon as the runner is loaded (`"$NODE" runner/update.js smoke` is enough). Then:
 - `config.json`: `user`, `lang` (step 4), `scopes` (their topics, the first one is the default), `slackWorkspace`, `jobs` (the `inbox`
   collector suits everyone; add a job-specific collector only if they ask), `agentRules` (what an agent must never do
   alone, step 5 question 4), `github.repos` and `github.logins` from step 3 (empty if they do not code).
@@ -143,28 +161,31 @@ simple read.
 
 ## 9. Install the service
 
-`cd runner && ./install.sh`: service started at login. If the script says a service with the same name exists,
+`cd runner && NODE="$NODE" CLAUDE="$CLAUDE" ./install.sh`: service started at login (no password needed). If the script says a service with the same name exists,
 run again with `BRIEF_LABEL=local.brief-dashboard ./install.sh`. Open the page, check that it responds, take a screenshot
 and show it to them: do the menu and the home match what they described? Fix until they do.
 
 ## 10. Phone (only if they said yes)
 
-Tailscale on the Mac and on the phone, same account (`brew install --cask tailscale`, they sign in themselves).
+Tailscale on the Mac and on the phone, same account (Mac App Store and phone app store, no admin password; they sign in themselves).
 Run `./install.sh` again: it prints the HTTPS address to open on the phone, then "Add to Home Screen".
 In the page: "Enable notifications".
 
 ## 11. Backup
 
-`node runner/backup.js setup --github` creates their private `brief-data` repository and pushes to it. Check with
-`node runner/backup.js status`. Tell them: your tasks, your memory and your adaptations go there every night, and that is
-what lets you rebuild everything on another Mac.
+Their tasks, memory and adaptations are committed every night; pick where they go:
+- **No GitHub account (most people):** `"$NODE" runner/backup.js setup --icloud`. A private repository in their iCloud Drive
+  (`Brief/brief-data.git`), synced by macOS. If iCloud Drive is off, the command says how to turn it on.
+- **They have GitHub:** `"$NODE" runner/backup.js setup --github` creates their private `brief-data` repository.
+
+Check with `"$NODE" runner/backup.js status`. Tell them: this is what lets you rebuild everything on another Mac.
 
 ## 12. Show them, in two minutes
 
 Add a task, launch an agent on it, read the answer, approve a draft. Where to change something: "ask Claude Code in this
 folder". The "Update" banner appears when the Brief evolves: one click, their adaptations are kept.
 
-Before concluding: `node runner/update.js smoke` must answer `ok: true`, and `curl -s localhost:<port>/api/me` must
+Before concluding: `"$NODE" runner/update.js smoke` must answer `ok: true`, and `curl -s localhost:<port>/api/me` must
 show their reflexes without error.
 
 End with a short recap: what is installed, what is left to authorize on their side, and what you adapted for them.

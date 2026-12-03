@@ -3,9 +3,11 @@
 set -e
 DIR="$(cd "$(dirname "$0")" && pwd)"
 [ "$(uname)" != "Darwin" ] && { echo "install.sh installs a macOS service (launchd). On Linux or in Docker: run \`node runner/server.js\` (see docs/docker.md)."; exit 1; }
-NODE="$(command -v node)"; CLAUDE="$(command -v claude)"
-[ -z "$NODE" ] && { echo "node not found"; exit 1; }
-[ -z "$CLAUDE" ] && { echo "claude (Claude Code) not found: install it and sign in (run claude, then /login)"; exit 1; }
+# node and claude: PATH first, then where ../setup.sh puts them (no Homebrew, no admin password needed).
+NODE="${NODE:-$(command -v node || true)}"; [ -z "$NODE" ] && [ -x "$HOME/.brief-runtime/node/bin/node" ] && NODE="$HOME/.brief-runtime/node/bin/node"
+CLAUDE="${CLAUDE:-$(whence -p claude || true)}"; [ -z "$CLAUDE" ] && [ -x "$HOME/.local/bin/claude" ] && CLAUDE="$HOME/.local/bin/claude"
+[ -z "$NODE" ] && { echo "node not found: run ../setup.sh"; exit 1; }
+[ -z "$CLAUDE" ] && { echo "claude (Claude Code) not found: run ../setup.sh"; exit 1; }
 LABEL="${BRIEF_LABEL:-local.brief}"; BH="${BRIEF_HOME:-$HOME/.brief}"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 # A service with the same name that runs another folder (another Brief) is never overwritten.

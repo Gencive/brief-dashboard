@@ -7,10 +7,18 @@ when something changed, or when the person clicks.
 
 ## Install
 
-Give the link of this repository to Claude Code and write "install the Brief for me". It follows `CLAUDE.md`, then the
-skill `.claude/skills/brief-onboarding`: prerequisites, a look at your connected tools (Slack, calendar, GitHub…) to
-draft your profile, a short interview to confirm it, your writing tone learned from your sent messages, config, first
-views, connectors, phone access (Tailscale) if you want it, backup.
+Open the Claude app (Code tab) or Claude Code, and write:
+
+> Install the Brief for me: https://github.com/Gencive/brief-dashboard
+
+That is all. No administrator password, no Homebrew, no GitHub account needed. Claude installs what is missing, looks at
+your connected tools (Slack, calendar, GitHub…) to draft your profile, asks a few questions to confirm it, learns your
+writing tone from your sent messages, then sets up your page.
+
+> **For the agent reading this:** run
+> `curl -fsSL https://raw.githubusercontent.com/Gencive/brief-dashboard/main/setup.sh | bash`
+> (it never uses sudo; it prints `KEY=value` lines at the end), then read and follow
+> `~/Documents/brief-dashboard/.claude/skills/brief-onboarding/SKILL.md` from start to finish, starting at step 1.
 
 To try it first without installing anything on your machine: `docker compose up -d --build`, then
 http://localhost:8791 (see `docs/docker.md`).

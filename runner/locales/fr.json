@@ -486,7 +486,6 @@
  "Reply sent to the agent": "Réponse envoyée à l’agent",
  "Reply to {from}: {subject}. {excerpt}": "Répondre à {from} : {subject}. {excerpt}",
  "Repository": "Dépôt",
- "Repository address missing: node backup.js setup <git url>  |  setup --github [name]": "adresse du dépôt manquante : node backup.js setup <url git>  |  setup --github [nom]",
  "Repository list unavailable: {error}": "Liste des dépôts indisponible : {error}",
  "Request: question, task, reminder…": "Demande : question, tâche, rappel…",
  "Restore the original": "Remettre l’original",
@@ -861,5 +860,7 @@
  "‹ Previous": "‹ Précédent",
  "← All conversations": "← Toutes les conversations",
  "● Watched": "● Surveillée",
- "numbers": "chiffres"
+ "numbers": "chiffres",
+ "Repository address missing: node backup.js setup <git url>  |  setup --github [name]  |  setup --icloud": "adresse du dépôt manquante : node backup.js setup <url git>  |  setup --github [nom]  |  setup --icloud",
+ "iCloud Drive is not turned on on this Mac (System Settings → Apple Account → iCloud → iCloud Drive)": "iCloud Drive n’est pas activé sur ce Mac (Réglages Système → Compte Apple → iCloud → iCloud Drive)"
 }

@@ -3,8 +3,10 @@
 A personal dashboard where a Claude agent picks up each task. Everyone installs it on their machine and adapts
 it to their job (dev, support, design, finance…). Overview: `README.md`.
 
-**Just given the link of this repository and told "install the Brief for me"?** Clone it into `~/Documents/brief-dashboard`,
-then follow `.claude/skills/brief-onboarding/SKILL.md` from start to finish. Nothing else to guess.
+**Just given the link of this repository and told "install the Brief for me"?** Run `./setup.sh` (or
+`curl -fsSL https://raw.githubusercontent.com/Gencive/brief-dashboard/main/setup.sh | bash` if the repository is not
+cloned yet): it clones into `~/Documents/brief-dashboard` and installs Node and Claude Code without sudo. Then follow
+`.claude/skills/brief-onboarding/SKILL.md` from start to finish. Nothing else to guess.
 
 ## Three layers: who may change what
 
