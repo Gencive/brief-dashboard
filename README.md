@@ -22,15 +22,17 @@
 <p align="center">
   <a href="#-install-in-one-sentence">Install</a> ·
   <a href="#-what-it-does">Features</a> ·
+  <a href="#-a-look-inside">Screenshots</a> ·
+  <a href="#-the-right-agent-for-every-task">Agents</a> ·
   <a href="#-how-it-stays-cheap-system-1-first">How it works</a> ·
   <a href="#-safe-by-design">Safety</a> ·
   <a href="#-faq">FAQ</a> ·
   <a href="docs/developers.md">For developers</a>
 </p>
 
-https://github.com/user-attachments/assets/3aa4b370-6778-4e93-a98e-89855d71d9ab
+https://github.com/user-attachments/assets/93aa2362-a641-4de7-b73f-8d354f17f812
 
-<p align="center"><sub>Brief in 73 seconds · <a href="docs/video/brief.mp4">download the video</a></sub></p>
+<p align="center"><sub>Brief in 81 seconds · <a href="docs/video/brief.mp4">download the video</a></sub></p>
 
 ---
 
@@ -68,10 +70,47 @@ open http://localhost:8791 ([details](docs/docker.md)).
 | 💬 | **Replies in your voice** | Every message waiting for an answer comes with a ready reply, written the way *you* write. Edit it or send it in one click. |
 | 🔎 | **One bar for everything** | Type anything: *"remind me Friday to call Hugo"*, *"tell me when Camille's PR is merged"*, *"what did we decide about pricing?"*, *"fix the export crash"*. Brief understands if it's a question, a reminder, a watch, a message or a job for an agent. |
 | 🤖 | **One click, the work gets done** | Each task comes with a ready prompt. One click and a Claude agent works on your Mac with your tools, then hands back a summary, a screenshot as proof, a diff or a draft PR. |
+| 🎯 | **The right agent for each task** | A quick task gets a fast model, a hard one gets the most capable. Heavy agents hand the simple parts to light sub-agents. [More below](#-the-right-agent-for-every-task). |
 | 🎨 | **Shaped around your job** | A developer, a support agent and an office manager don't see the same page. Categories, screens and home tiles appear and disappear with what you actually do, and you can add your own. |
 | 🧠 | **Learns from your corrections** | When you edit a draft or redo a task, Brief proposes a learning ("with the team: short, informal"). It updates its memory (profile, tone, triage, playbooks), and always asks first. |
 | 📱 | **On your phone too** | Installable as an app with notifications, through a private network (Tailscale), when you want it. |
 | 🌍 | **Speaks your language** | English, French, German and Portuguese built in; any other language is translated on the fly. |
+
+## 📸 A look inside
+
+<p align="center"><img src="docs/media/screen-home.png" alt="Home: what needs you today, replies ready in your voice, the brief of the day" width="900"></p>
+<p align="center"><sub><b>Your morning.</b> Only what needs you, replies already drafted in your tone, the brief of the day and your agenda.</sub></p>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/media/screen-agent.png" alt="An agent's work: model chosen, sub-agents, summary and proof"></td>
+<td width="50%"><img src="docs/media/screen-board.png" alt="Task board: to do, in progress, waiting, done"></td>
+</tr>
+<tr>
+<td><sub><b>An agent at work.</b> Fable was picked for an unknown bug; it sent Haiku sub-agents to read the tickets and logs, then fixed it and opened a draft PR.</sub></td>
+<td><sub><b>Your tasks.</b> Each card comes with a ready prompt and a ▶ button: one click and an agent takes it.</sub></td>
+</tr>
+</table>
+
+<sub>Screens from a demo Brief with a fictional person (`docs/demo/seed.js`).</sub>
+
+## 🎯 The right agent for every task
+
+Not every task deserves the biggest model. Before each launch, a small model reads the task and picks the
+**lightest model that will do it well**, and tells you why:
+
+| Task | Model | Why |
+|---|---|---|
+| Decline Friday's vendor demo | **Haiku** · fast | one simple step |
+| Summarize the pricing thread | **Sonnet** · everyday | a few steps, some writing |
+| Write the quarterly synthesis | **Opus** · demanding | long, sensitive, well framed |
+| Fix a crash nobody understands | **Fable** · most capable | unknown cause, several files |
+
+And the big ones don't do the legwork themselves: a heavy agent **hands the simple, self-contained parts to light
+sub-agents** (read 40 tickets, search the logs, write a test), runs them **in parallel**, checks what they bring back,
+and keeps the thinking and the decisions. You see every sub-agent in the task's steps.
+
+Want a specific model anyway? Pick it next to the prompt; Brief notes the choice and learns from it.
 
 ## ⚡ How it stays cheap: system 1 first
 
@@ -88,7 +127,7 @@ flowchart LR
 ```
 
 - **Reflexes** compare what they see with last time. Same thing as before? Silence. No model is ever launched just to say "nothing new".
-- **Claude** is only woken up when a reflex sees a change, or when you click. A small model sorts, a bigger one does the real work.
+- **Claude** is only woken up when a reflex sees a change, or when you click. A small model sorts, and [the right model](#-the-right-agent-for-every-task) does the real work.
 - Agents run on **your own Claude subscription**. The page shows how much of it you're using.
 
 ## 🛡️ Safe by design

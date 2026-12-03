@@ -82,3 +82,14 @@ cd runner && ./install.sh                    # launchd service started at login
 
 `docs/video/brief.html` is the presentation video as a web page (open it in Chrome to watch it loop).
 `docs/video/render.cjs` renders it frame by frame and encodes `brief.mp4` with ffmpeg. The README plays it from a GitHub attachment: after a new render, drop the mp4 into a GitHub comment box to get a new `user-attachments` link and paste it into the README.
+
+## Screenshots
+
+The README screens come from a demo Brief with a fictional person, never from real data:
+
+```sh
+node docs/demo/seed.js /tmp/brief-demo
+BRIEF_HOME=/tmp/brief-demo BRIEF_NO_JOBS=1 BRIEF_NO_REFLEXES=1 BRIEF_NO_BACKUP=1 BRIEF_NO_UPDATE=1 \
+  CLAUDE_BIN=/usr/bin/false BRIEF_HOST=127.0.0.1 BRIEF_PORT=8799 node runner/server.js
+NODE_PATH=<puppeteer-core>/node_modules node docs/demo/shoot.cjs   # -> docs/media/screen-*.png
+```
