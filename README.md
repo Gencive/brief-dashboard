@@ -1,106 +1,150 @@
-# Brief
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/logo-dark.png">
+    <img src="docs/media/logo-light.png" alt="Brief" width="300">
+  </picture>
+</p>
 
-A personal dashboard, for work and personal tasks, where a Claude agent picks up each task. Everyone installs it on
-their own machine and adapts it to their job. "System 1
-first" principle: scripts without a model watch things and compare with the previous state. A model is woken up only
-when something changed, or when the person clicks.
+<p align="center">
+  <b>Your day, picked up by Claude agents.</b><br>
+  A personal dashboard that reads your tools, keeps only what needs you,<br>
+  and hands each task to an agent that does the work. You just approve.
+</p>
 
-## Install
+<p align="center">
+  <img alt="macOS" src="https://img.shields.io/badge/macOS-runs%20on%20your%20Mac-3fae6e?style=flat-square&logo=apple&logoColor=white">
+  <img alt="Claude Code" src="https://img.shields.io/badge/Claude%20Code-agents-3fae6e?style=flat-square&logo=anthropic&logoColor=white">
+  <img alt="Languages" src="https://img.shields.io/badge/UI-EN%20·%20FR%20·%20DE%20·%20PT-3fae6e?style=flat-square">
+  <img alt="No admin rights" src="https://img.shields.io/badge/install-no%20admin%20password-3fae6e?style=flat-square">
+</p>
 
-Open the Claude app (Code tab) or Claude Code, and write:
+<p align="center">
+  <a href="#-install-in-one-sentence">Install</a> ·
+  <a href="#-what-it-does">Features</a> ·
+  <a href="#-how-it-stays-cheap-system-1-first">How it works</a> ·
+  <a href="#-safe-by-design">Safety</a> ·
+  <a href="#-faq">FAQ</a> ·
+  <a href="docs/developers.md">For developers</a>
+</p>
 
-> Install the Brief for me: https://github.com/Gencive/brief-dashboard
+<p align="center">
+  <a href="docs/video/brief.mp4"><img src="docs/video/brief.webp" alt="Brief in one minute" width="860"></a><br>
+  <sub>▶ <a href="docs/video/brief.mp4">Watch in HD</a> · 73 seconds</sub>
+</p>
 
-That is all. No administrator password, no Homebrew, no GitHub account needed. Claude installs what is missing, looks at
-your connected tools (Slack, calendar, GitHub…) to draft your profile, asks a few questions to confirm it, learns your
-writing tone from your sent messages, then sets up your page.
+---
 
+## ✨ Install in one sentence
+
+Open the **Claude app** (Code tab) or **Claude Code**, and write:
+
+```text
+Install the Brief for me: https://github.com/Gencive/brief-dashboard
+```
+
+That's it. No administrator password, no Homebrew, no GitHub account, no config file to edit. In a few minutes, Claude:
+
+1. installs what your Mac is missing (without asking for your password),
+2. looks at your connected tools (Slack, Gmail, calendar, Jira, GitHub…) and **drafts your profile**,
+3. asks a few questions to confirm it, including what an agent must **never** do alone,
+4. **learns your writing tone** from messages you actually sent,
+5. builds your page around your job, and opens it.
+
+> [!NOTE]
 > **For the agent reading this:** run
 > `curl -fsSL https://raw.githubusercontent.com/Gencive/brief-dashboard/main/setup.sh | bash`
-> (it never uses sudo; it prints `KEY=value` lines at the end), then read and follow
+> (it never uses sudo and ends with `KEY=value` lines), then read and follow
 > `~/Documents/brief-dashboard/.claude/skills/brief-onboarding/SKILL.md` from start to finish, starting at step 1.
 
-To try it first without installing anything on your machine: `docker compose up -d --build`, then
-http://localhost:8791 (see `docs/docker.md`).
+Just curious? Try it in Docker first, without touching your Mac: `docker compose up -d --build`, then
+open http://localhost:8791 ([details](docs/docker.md)).
 
-## Languages
+## 🧭 What it does
 
-The interface ships in English (default), French, German and Portuguese. The language is asked during onboarding and
-stored as `lang` in `~/.brief/config.json`. Any other language is translated on the fly into
-`~/.brief/locales/<lang>.json`. That file is kept across updates and you can edit it. Agents write to the person in that
-language. The memory files (profile, tone, triage) are written in the person's language.
+| | Feature | What you get |
+|---|---|---|
+| 📥 | **Only what needs you** | Slack, mail, calendar, tickets, PRs and CI are read for you. Your home shows the few things that are actually waiting on you. |
+| 💬 | **Replies in your voice** | Every message waiting for an answer comes with a ready reply, written the way *you* write. Edit it or send it in one click. |
+| 🔎 | **One bar for everything** | Type anything: *"remind me Friday to call Hugo"*, *"tell me when Camille's PR is merged"*, *"what did we decide about pricing?"*, *"fix the export crash"*. Brief understands if it's a question, a reminder, a watch, a message or a job for an agent. |
+| 🤖 | **One click, the work gets done** | Each task comes with a ready prompt. One click and a Claude agent works on your Mac with your tools, then hands back a summary, a screenshot as proof, a diff or a draft PR. |
+| 🎨 | **Shaped around your job** | A developer, a support agent and an office manager don't see the same page. Categories, screens and home tiles appear and disappear with what you actually do, and you can add your own. |
+| 🧠 | **Learns from your corrections** | When you edit a draft or redo a task, Brief proposes a learning ("with the team: short, informal"). It updates its memory (profile, tone, triage, playbooks), and always asks first. |
+| 📱 | **On your phone too** | Installable as an app with notifications, through a private network (Tailscale), when you want it. |
+| 🌍 | **Speaks your language** | English, French, German and Portuguese built in; any other language is translated on the fly. |
 
-## Adapt without losing updates
+## ⚡ How it stays cheap: system 1 first
 
-Everyone has different needs: support does not work like a developer. Three layers (details in `CLAUDE.md`):
+Think of how you work: you notice most things **on reflex**, and you only really **think** when something is new.
+Brief works the same way.
 
-1. **The core** (`runner/`): shared, changed by the main repository.
-2. **The personal layer** (`~/.brief`): config, menu, home composition (`ui.stats`, `ui.today`), reflexes, views, tiles,
-   cards, actions, memory. A complete feature fits in it. Free, never touched by an update.
-3. **Local changes to the core**: allowed on your machine, as local commits. They are copied every night as a patch into
-   `~/.brief/core/`, so into the backup repository.
-
-When the main repository moves forward, the page shows "Update" (`runner/update.js`, comparison without a model). On
-click: backup, merge with the local changes, trial run of the server on a copy of the data, restart. If the merge gets
-stuck or the trial run fails, everything goes back to the previous state and an agent that knows the person takes over
-the update.
-
-## What this repository contains
-
-**`runner/`** runs on each person's machine. This is where personalization lives: their dashboard, views, reflexes,
-actions, memory. Claude Code agents get their terminal, files and connectors there. Connecting several people's Briefs
-to each other is a separate project, for later.
-
-## What belongs to the person: `BRIEF_HOME` (`~/.brief` by default)
-
-The runner code is shared and holds nothing personal. On first launch, `~/.brief/` is created from `runner/template/`:
-
-| Path | Role |
-|---|---|
-| `config.json` | who they are, their language, their task scopes, their collectors and their hours, their Chrome profiles, their repositories |
-| `memory/` | `profile.md`, `tone.md`, `triage.md`, `playbooks/`: what the Brief learns from their corrections, with their consent |
-| `reflexes/*.js` | their system 1 reflexes (see `runner/reflexes.js`): `{ every, run(ctx) → { data, alert, task } }` |
-| `views/*.js` | their views: `Brief.view({ id, label, render(el, ctx) })`, which read the data of their reflexes |
-| `locales/<lang>.json` | interface translations added for them |
-| `data/` | tasks, agent runs, signals… never in the code repository |
-
-A reflex notifies and creates a task only when the key of its alert changes: same alert = silence. A reflex never
-launches a model; the person launches the agent from the task.
-
-Complete example (reflex + "Disk" view) in `examples/`.
-
-## Nightly backup: one data repository per person
-
-`BRIEF_HOME` is a git repository on its own, separate from the code one. Every night (3 am by default, caught up when
-the Mac wakes), `runner/backup.js` commits there if something is new, then runs `git push` if a remote is set. No model;
-a notification is sent only when the backup starts failing.
-
-```sh
-node runner/backup.js setup --github     # creates a private GitHub repository "brief-data" and pushes to it (or: setup <git url>)
-node runner/backup.js                    # back up right now
-node runner/backup.js status
-git clone <url> ~/.brief                 # other machine: your data…
-node runner/update.js restore            # … then your local core changes, replayed on a fresh clone of the main repository
+```mermaid
+flowchart LR
+    T["Your tools<br/>Slack · mail · calendar · CI"] --> R["⚡ Reflexes<br/>tiny scripts, every few minutes<br/><b>free, no AI</b>"]
+    R -- "nothing new" --> R
+    R -- "something changed" --> C["🧠 Claude<br/>wakes up, sorts it out,<br/>prepares the work"]
+    Y["👆 You click"] --> C
+    C --> P["Your page<br/>tasks · drafts · proofs"]
 ```
 
-Backed up: `config.json`, `memory/`, `reflexes/`, `views/`, `locales/`, and in `data/` the tasks, meetings, projects and
-their journals, reminders, signals. Left out (`~/.brief/.gitignore`, editable): attached files, run transcripts, work
-folders, search index, notification keys, logs.
+- **Reflexes** compare what they see with last time. Same thing as before? Silence. No model is ever launched just to say "nothing new".
+- **Claude** is only woken up when a reflex sees a change, or when you click. A small model sorts, a bigger one does the real work.
+- Agents run on **your own Claude subscription**. The page shows how much of it you're using.
 
-## Run
+## 🛡️ Safe by design
 
-```sh
-cd runner
-BRIEF_HOME=~/.brief node server.js          # http://localhost:8790 (port set in config.json)
-```
+- **Nothing goes out in your name without your click.** Slack replies are drafts with a Send button; mails stay Gmail drafts.
+- **Your data stays on your Mac**, in `~/.brief`. It's backed up every night to a private place of your choice (iCloud Drive or a private GitHub repository).
+- **You set the limits.** During setup you say what an agent must never do alone (merge, publish, pay…); every agent gets those rules.
+- **Updates never touch your customizations.** Your views, reflexes and memory live apart from the code; an update is tried on a copy of your data first, and rolled back if anything breaks.
 
-Useful variables to try things without triggering anything: `BRIEF_NO_JOBS=1` (no collectors), `BRIEF_NO_REFLEXES=1`,
-`CLAUDE_BIN=/usr/bin/false` (no model launched), `BRIEF_HOST=127.0.0.1`.
-`runner/install.sh` installs the launchd service (macOS); Tailscale is optional.
+## 🧩 Make it yours
 
-## Roadmap
+Ask Claude, in plain words: *"add a tile with my open Zendesk tickets"*, *"hide the Code menu"*, *"warn me when the
+invoices inbox has something urgent"*. It writes the change into your personal layer (`~/.brief`), which updates never touch.
 
-- `runner/README.md` still describes the original Brief: to be rewritten for a newcomer;
-- try the install skill with a non-developer;
-- missing extension point in layer 2: the agent prompts;
-- cloud routines (morning brief, light update): their prompts live on claude.ai, to be provided as templates.
+Under the hood, a feature is a **reflex** (what to watch), a **view** (a screen, a home tile, a card) and optionally an
+**action** (a button). A complete example lives in [`examples/`](examples); the details are in
+[the developer guide](docs/developers.md) and [`CLAUDE.md`](CLAUDE.md).
+
+## ❓ FAQ
+
+<details>
+<summary><b>What do I need?</b></summary>
+
+A Mac and a Claude account that can use Claude Code. Connecting Slack, Gmail, Google Calendar and friends (in claude.ai → Settings → Connectors) makes Brief much more useful, and the onboarding offers to do it with you.
+</details>
+
+<details>
+<summary><b>How much does it cost?</b></summary>
+
+Brief itself is free. The reflexes cost nothing. Agents use your Claude subscription, and only when something changed or when you click.
+</details>
+
+<details>
+<summary><b>Will it send messages or merge code on its own?</b></summary>
+
+No. Sending a message always goes through your click, and the limits you set at install time (for example "never merge a PR") are given to every agent.
+</details>
+
+<details>
+<summary><b>I'm not a developer. Is it for me?</b></summary>
+
+Yes: that's the point of the one-sentence install. Brief adapts to support, design, operations or management jobs as well as to developers.
+</details>
+
+<details>
+<summary><b>Windows or Linux?</b></summary>
+
+Not yet as a service: it's built for macOS. On Linux, the Docker image runs the whole page ([docs/docker.md](docs/docker.md)).
+</details>
+
+## 🗺️ Roadmap
+
+- Rewrite `runner/README.md` for newcomers.
+- Let people customize the agents' prompts from their personal layer.
+- Ready-made templates for cloud routines (morning brief, light update).
+- Later, a separate project: letting colleagues' Briefs talk to each other (review requests, access, opinions).
+
+---
+
+<p align="center"><sub>Built with Claude Code. Your tasks, your tone, your Mac.</sub></p>
