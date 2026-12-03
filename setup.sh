@@ -4,7 +4,7 @@
 #   (or ./setup.sh from a clone)
 # It never asks for a password and never uses sudo. Safe to run again: it only adds what is missing.
 #   1. git (macOS command line tools: macOS shows its own install window, then run this again)
-#   2. the Brief code in ~/Documents/brief-dashboard (BRIEF_DIR to change it)
+#   2. the Brief code: the clone this script runs from, else ~/Documents/brief-dashboard (BRIEF_DIR to choose)
 #   3. Node.js (LTS) in ~/.brief-runtime/node, unless a Node 20+ is already there
 #   4. Claude Code in ~/.local/bin/claude (official installer), unless a `claude` command already exists
 # The last lines are KEY=value pairs for the agent that runs it: BRIEF_DIR, NODE, CLAUDE, CLAUDE_LOGGED_IN, NEXT.
@@ -12,7 +12,9 @@
 set -euo pipefail
 
 REPO="${BRIEF_REPO:-https://github.com/Gencive/brief-dashboard.git}"
-DIR="${BRIEF_DIR:-$HOME/Documents/brief-dashboard}"
+# Run from a clone (./setup.sh): use that clone. Piped from curl: BRIEF_DIR, else ~/Documents/brief-dashboard.
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || true)"
+if [ -z "${BRIEF_DIR:-}" ] && [ -n "$HERE" ] && [ -f "$HERE/runner/server.js" ]; then DIR="$HERE"; else DIR="${BRIEF_DIR:-$HOME/Documents/brief-dashboard}"; fi
 RT="${BRIEF_RUNTIME:-$HOME/.brief-runtime}"
 say() { printf '%s\n' "$*" >&2; }
 done_() { printf 'BRIEF_DIR=%s\nNODE=%s\nCLAUDE=%s\nCLAUDE_LOGGED_IN=%s\nNEXT=%s\n' "$DIR" "${NODE:-}" "${CLAUDE:-}" "${LOGGED:-unknown}" "$1"; }

@@ -54,8 +54,9 @@ That's it. No administrator password, no Homebrew, no GitHub account, no config 
 > [!NOTE]
 > **For the agent reading this:** run
 > `curl -fsSL https://raw.githubusercontent.com/Gencive/brief-dashboard/main/setup.sh | bash`
-> (it never uses sudo and ends with `KEY=value` lines), then read and follow
-> `~/Documents/brief-dashboard/.claude/skills/brief-onboarding/SKILL.md` from start to finish, starting at step 1.
+> (it never uses sudo and ends with `KEY=value` lines; if the person already has a clone, run its `./setup.sh` instead),
+> then read and follow `<BRIEF_DIR>/.claude/skills/brief-onboarding/SKILL.md` from start to finish, starting at step 1,
+> where `<BRIEF_DIR>` is the folder given by the script's `BRIEF_DIR=` line.
 
 Just curious? Try it in Docker first, without touching your Mac: `docker compose up -d --build`, then
 open http://localhost:8791 ([details](docs/docker.md)).

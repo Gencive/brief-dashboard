@@ -28,7 +28,11 @@ password. Run:
 curl -fsSL https://raw.githubusercontent.com/Gencive/brief-dashboard/main/setup.sh | bash   # or ./setup.sh from the clone
 ```
 
-It adds only what is missing: git (macOS command line tools), the code in `~/Documents/brief-dashboard`, Node.js in
+If they already cloned the repository somewhere, run that clone's `./setup.sh` (it uses that folder). If they want the code
+somewhere other than `~/Documents/brief-dashboard`, put `BRIEF_DIR=<folder>` in front of `bash`. From then on, every path
+in this skill is relative to the folder printed on the `BRIEF_DIR=` line.
+
+It adds only what is missing: git (macOS command line tools), the code (in `BRIEF_DIR`), Node.js in
 `~/.brief-runtime/node`, Claude Code in `~/.local/bin/claude` (official installer). It ends with `KEY=value` lines; act on
 `NEXT`:
 - `install-command-line-tools`: macOS opened a window. Tell them: "Click Install in the window that just opened, it takes a
