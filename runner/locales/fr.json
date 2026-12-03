@@ -862,5 +862,7 @@
  "● Watched": "● Surveillée",
  "numbers": "chiffres",
  "Repository address missing: node backup.js setup <git url>  |  setup --github [name]  |  setup --icloud": "adresse du dépôt manquante : node backup.js setup <url git>  |  setup --github [nom]  |  setup --icloud",
- "iCloud Drive is not turned on on this Mac (System Settings → Apple Account → iCloud → iCloud Drive)": "iCloud Drive n’est pas activé sur ce Mac (Réglages Système → Compte Apple → iCloud → iCloud Drive)"
+ "iCloud Drive is not turned on on this Mac (System Settings → Apple Account → iCloud → iCloud Drive)": "iCloud Drive n’est pas activé sur ce Mac (Réglages Système → Compte Apple → iCloud → iCloud Drive)",
+ "Sub-agent ({model}): {task}": "Sous-agent ({model}) : {task}",
+ "same model": "même modèle"
 }

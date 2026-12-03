@@ -1103,6 +1103,7 @@ function newTask() {
 const TOOL_FR = (name, input = {}) => { const n = name.replace(/^mcp__.*?__/, '');
   const m = { WebSearch: t('Web search: {query}', { query: input.query || '' }), WebFetch: t('Reading a page: {url}', { url: input.url || '' }), Read: t('Reading: {path}', { path: input.file_path || '' }), Write: t('Writing: {path}', { path: input.file_path || '' }), TodoWrite: t('Work plan updated') };
   if (m[name]) return m[name];
+  if (name === 'Agent' || name === 'Task') return t('Sub-agent ({model}): {task}', { model: input.model || t('same model'), task: input.description || '' });
   if (/slack_search/.test(n)) return input.keywords ? t('Slack search: {query}', { query: [].concat(input.keywords).join(' ') }) : t('Slack search');
   if (/slack_read/.test(n)) return t('Reading a Slack thread');
   if (/search_threads|get_thread/.test(n)) return t('Reading Gmail');
