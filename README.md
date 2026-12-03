@@ -1,88 +1,97 @@
 # Brief
 
-Un tableau de bord personnel, pour les tâches pro comme perso, où un agent Claude prend chaque tâche. Chacun l'installe
-sur sa machine et l'adapte à son métier. Principe « système 1 d'abord » : des scripts sans modèle surveillent et comparent avec l'état précédent ; un
-modèle n'est réveillé que si quelque chose a changé, ou quand la personne clique.
+A personal dashboard, for work and personal tasks, where a Claude agent picks up each task. Everyone installs it on
+their own machine and adapts it to their job. "System 1
+first" principle: scripts without a model watch things and compare with the previous state. A model is woken up only
+when something changed, or when the person clicks.
 
-## Installer
+## Install
 
-Donne le lien de ce dépôt à Claude Code et écris « installe-moi le Brief ». Il suit `CLAUDE.md` puis le skill
-`.claude/skills/brief-onboarding` : prérequis, court entretien sur ton métier, config, premières vues, connecteurs,
-téléphone (Tailscale) si tu le veux, sauvegarde.
+Give the link of this repository to Claude Code and write "install the Brief for me". It follows `CLAUDE.md`, then the
+skill `.claude/skills/brief-onboarding`: prerequisites, a short interview about your job, config, first views,
+connectors, phone access (Tailscale) if you want it, backup.
 
-Pour l'essayer d'abord sans rien installer sur ta machine : `docker compose up -d --build`, puis
-http://localhost:8791 (voir `docs/docker.md`).
+To try it first without installing anything on your machine: `docker compose up -d --build`, then
+http://localhost:8791 (see `docs/docker.md`).
 
-## Adapter sans perdre les mises à jour
+## Languages
 
-Chacun a ses besoins : le support n'a pas les besoins d'un dev. Trois couches (détail dans `CLAUDE.md`) :
+The interface ships in English (default), French, German and Portuguese. The language is asked during onboarding and
+stored as `lang` in `~/.brief/config.json`. Any other language is translated on the fly into
+`~/.brief/locales/<lang>.json`. That file is kept across updates and you can edit it. Agents write to the person in that
+language. The memory files (profile, tone, triage) are written in the person's language.
 
-1. **Le cœur** (`runner/`) : commun, changé par le dépôt principal.
-2. **Le personnel** (`~/.brief`) : config, menu, composition de l'accueil (`ui.stats`, `ui.today`), réflexes, vues, tuiles,
-   cartes, actions, mémoire. Une fonctionnalité complète y tient. Libre, jamais touché par une mise à jour.
-3. **Les retouches du cœur** : permises chez soi, en commits locaux. Elles sont recopiées chaque nuit en patch dans
-   `~/.brief/core/`, donc dans le dépôt de sauvegarde.
+## Adapt without losing updates
 
-Quand le dépôt principal avance, la page affiche « Mettre à jour » (`runner/update.js`, comparaison sans modèle). Au
-clic : sauvegarde, fusion avec les retouches locales, essai du serveur sur une copie des données, relance. Si la fusion
-bute ou si l'essai échoue, tout revient à l'état d'avant et un agent qui connaît la personne reprend la mise à jour.
+Everyone has different needs: support does not work like a developer. Three layers (details in `CLAUDE.md`):
 
-## Ce que contient ce dépôt
+1. **The core** (`runner/`): shared, changed by the main repository.
+2. **The personal layer** (`~/.brief`): config, menu, home composition (`ui.stats`, `ui.today`), reflexes, views, tiles,
+   cards, actions, memory. A complete feature fits in it. Free, never touched by an update.
+3. **Local changes to the core**: allowed on your machine, as local commits. They are copied every night as a patch into
+   `~/.brief/core/`, so into the backup repository.
 
-**`runner/`** tourne sur la machine de chaque personne. C'est là que vit la personnalisation : son dashboard, ses vues,
-ses réflexes, ses actions, sa mémoire. Les agents Claude Code y ont son terminal, ses fichiers, ses connecteurs.
-Relier les Brief de plusieurs personnes entre eux est un projet à part, pour plus tard.
+When the main repository moves forward, the page shows "Update" (`runner/update.js`, comparison without a model). On
+click: backup, merge with the local changes, trial run of the server on a copy of the data, restart. If the merge gets
+stuck or the trial run fails, everything goes back to the previous state and an agent that knows the person takes over
+the update.
 
-## Ce qui est à la personne : `BRIEF_HOME` (`~/.brief` par défaut)
+## What this repository contains
 
-Le code du runner est commun et ne contient rien de personnel. Au premier lancement, `~/.brief/` est créé à partir de
-`runner/template/` :
+**`runner/`** runs on each person's machine. This is where personalization lives: their dashboard, views, reflexes,
+actions, memory. Claude Code agents get their terminal, files and connectors there. Connecting several people's Briefs
+to each other is a separate project, for later.
 
-| Chemin | Rôle |
+## What belongs to the person: `BRIEF_HOME` (`~/.brief` by default)
+
+The runner code is shared and holds nothing personal. On first launch, `~/.brief/` is created from `runner/template/`:
+
+| Path | Role |
 |---|---|
-| `config.json` | qui elle est, ses périmètres de tâches, ses collecteurs et leurs heures, ses profils Chrome, ses dépôts |
-| `memoire/` | `profil.md`, `ton.md`, `tri.md`, `playbooks/` : ce que le Brief apprend de ses corrections, avec son accord |
-| `reflexes/*.js` | ses réflexes système 1 (voir `runner/reflexes.js`) : `{ every, run(ctx) → { data, alert, task } }` |
-| `views/*.js` | ses vues : `Brief.view({ id, label, render(el, ctx) })`, qui lisent les données de ses réflexes |
-| `data/` | tâches, lancements d'agents, signaux… jamais dans le dépôt du code |
+| `config.json` | who they are, their language, their task scopes, their collectors and their hours, their Chrome profiles, their repositories |
+| `memory/` | `profile.md`, `tone.md`, `triage.md`, `playbooks/`: what the Brief learns from their corrections, with their consent |
+| `reflexes/*.js` | their system 1 reflexes (see `runner/reflexes.js`): `{ every, run(ctx) → { data, alert, task } }` |
+| `views/*.js` | their views: `Brief.view({ id, label, render(el, ctx) })`, which read the data of their reflexes |
+| `locales/<lang>.json` | interface translations added for them |
+| `data/` | tasks, agent runs, signals… never in the code repository |
 
-Un réflexe ne notifie et ne crée de tâche que quand la clé de son alerte change : même alerte = silence. Aucun modèle
-n'est lancé par un réflexe ; c'est la personne qui lance l'agent depuis la tâche.
+A reflex notifies and creates a task only when the key of its alert changes: same alert = silence. A reflex never
+launches a model; the person launches the agent from the task.
 
-Exemple complet (réflexe + vue « Disque ») dans `examples/`.
+Complete example (reflex + "Disk" view) in `examples/`.
 
-## Sauvegarde de nuit : un dépôt de données par personne
+## Nightly backup: one data repository per person
 
-`BRIEF_HOME` est un dépôt git à lui seul, séparé de celui du code. Chaque nuit (3 h par défaut, rattrapé au réveil du
-Mac), `runner/backup.js` y fait un commit s'il y a du nouveau, puis un `git push` si un dépôt distant est réglé. Aucun
-modèle ; une notification part seulement quand la sauvegarde se met à échouer.
+`BRIEF_HOME` is a git repository on its own, separate from the code one. Every night (3 am by default, caught up when
+the Mac wakes), `runner/backup.js` commits there if something is new, then runs `git push` if a remote is set. No model;
+a notification is sent only when the backup starts failing.
 
 ```sh
-node runner/backup.js setup --github     # crée un dépôt GitHub privé « brief-data » et y pousse (ou : setup <url git>)
-node runner/backup.js                    # sauvegarde tout de suite
+node runner/backup.js setup --github     # creates a private GitHub repository "brief-data" and pushes to it (or: setup <git url>)
+node runner/backup.js                    # back up right now
 node runner/backup.js status
-git clone <url> ~/.brief                 # autre machine : ses données…
-node runner/update.js restore            # … puis ses retouches du cœur, reposées sur un clone neuf du dépôt principal
+git clone <url> ~/.brief                 # other machine: your data…
+node runner/update.js restore            # … then your local core changes, replayed on a fresh clone of the main repository
 ```
 
-Sauvegardé : `config.json`, `memoire/`, `reflexes/`, `views/`, et dans `data/` les tâches, meetings, chantiers et leurs
-journaux, rappels, signaux. Laissé de côté (`~/.brief/.gitignore`, modifiable) : fichiers joints, transcriptions des
-lancements, dossiers de travail, index de recherche, clés de notification, journaux.
+Backed up: `config.json`, `memory/`, `reflexes/`, `views/`, `locales/`, and in `data/` the tasks, meetings, projects and
+their journals, reminders, signals. Left out (`~/.brief/.gitignore`, editable): attached files, run transcripts, work
+folders, search index, notification keys, logs.
 
-## Lancer
+## Run
 
 ```sh
 cd runner
-BRIEF_HOME=~/.brief node server.js          # http://localhost:8790 (port réglable dans config.json)
+BRIEF_HOME=~/.brief node server.js          # http://localhost:8790 (port set in config.json)
 ```
 
-Variables utiles pour essayer sans rien déclencher : `BRIEF_NO_JOBS=1` (pas de collecteurs), `BRIEF_NO_REFLEXES=1`,
-`CLAUDE_BIN=/usr/bin/false` (aucun modèle lancé), `BRIEF_HOST=127.0.0.1`.
-`runner/install.sh` installe le service launchd (macOS) ; Tailscale est facultatif.
+Useful variables to try things without triggering anything: `BRIEF_NO_JOBS=1` (no collectors), `BRIEF_NO_REFLEXES=1`,
+`CLAUDE_BIN=/usr/bin/false` (no model launched), `BRIEF_HOST=127.0.0.1`.
+`runner/install.sh` installs the launchd service (macOS); Tailscale is optional.
 
-## Feuille de route
+## Roadmap
 
-- `runner/README.md` décrit encore le Brief d'origine : à réécrire pour un nouvel arrivant ;
-- essayer le skill d'installation avec une personne non développeuse ;
-- point d'extension qui manque en couche 2 : les prompts des agents ;
-- routines cloud (brief du matin, mise à jour légère) : leurs prompts vivent sur claude.ai, à fournir en gabarits.
+- `runner/README.md` still describes the original Brief: to be rewritten for a newcomer;
+- try the install skill with a non-developer;
+- missing extension point in layer 2: the agent prompts;
+- cloud routines (morning brief, light update): their prompts live on claude.ai, to be provided as templates.

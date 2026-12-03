@@ -1,103 +1,120 @@
 ---
 name: brief-onboarding
-description: Installe le Brief sur la machine d'une personne et l'adapte à son métier - prérequis, entretien court, config, vues, connecteurs, Tailscale, sauvegarde. Déclencheurs - "installe-moi le Brief", "installe le Brief", "onboarding Brief", "configure mon Brief", "adapte le Brief à mon métier", "set up Brief".
+description: Installs the Brief on a person's machine and adapts it to their job - prerequisites, short interview, language, config, views, connectors, Tailscale, backup. Triggers - "install the Brief for me", "install the Brief", "Brief onboarding", "set up my Brief", "adapt the Brief to my job", "set up Brief", "installe-moi le Brief".
 ---
 
-# Installer et adapter le Brief pour une personne
+# Install and adapt the Brief for a person
 
-Tu installes pour quelqu'un qui n'est pas forcément développeur. Une étape à la fois, une question à la fois, pas de
-jargon. Vérifie chaque étape avant la suivante. Lis `CLAUDE.md` à la racine avant de commencer (les trois couches).
+You are installing for someone who is not necessarily a developer. One step at a time, one question at a time, no
+jargon. Check each step before the next one. Read `CLAUDE.md` at the root before starting (the three layers).
 
-**Dans Docker ou sur Linux** (`uname` ne répond pas `Darwin`) : c'est un essai. Le serveur tourne déjà (c'est le
-conteneur qui le lance), donc saute `brew`, l'étape 6 (service) et l'étape 7 (téléphone). Après avoir écrit
-`config.json`, dis à la personne de relancer le conteneur (`docker compose restart brief`). Voir `docs/docker.md`.
+**Language of the interview.** Conduct the whole onboarding in the language the person writes in. Switch if they do.
 
-## 1. Expliquer en trois phrases, avant toute commande
+**In Docker or on Linux** (`uname` does not answer `Darwin`): this is a trial. The server is already running (the
+container starts it), so skip `brew`, step 7 (service) and step 8 (phone). After writing `config.json`, tell the person
+to restart the container (`docker compose restart brief`). See `docs/docker.md`.
 
-Le Brief est une page sur ton Mac qui liste ce que tu as à faire. Des petits scripts surveillent tes outils sans rien
-coûter, et tu lances un agent Claude sur une tâche d'un clic. Rien ne part en ton nom (Slack, mail) sans que tu
-valides.
+## 1. Explain in three sentences, before any command
 
-## 2. Prérequis (vérifie, installe ce qui manque avec son accord)
+The Brief is a page on your Mac that lists what you have to do. Small scripts watch your tools at no cost, and you launch
+a Claude agent on a task with one click. Nothing goes out in your name (Slack, mail) without your approval.
 
-- macOS, `git`, `node` 20 ou plus (`brew install node`), Claude Code connecté (`claude --version`).
-- `gh auth status` : sert au dépôt de sauvegarde privé (et aux pull requests pour les devs). Sinon `brew install gh`, puis `gh auth login`.
-- Le dépôt dans `~/Documents/brief-dashboard`. S'il existe déjà : `git pull`, ne le reclone pas.
-- Elle a déjà un Brief sur une autre machine ? `git clone <son dépôt de données> ~/.brief`, `node runner/update.js restore`,
-  puis passe directement à l'étape 6.
+## 2. Prerequisites (check, install what is missing with their consent)
 
-## 3. Entretien : comprendre son rôle et son besoin (le cœur de l'onboarding)
+- macOS, `git`, `node` 20 or later (`brew install node`), Claude Code signed in (`claude --version`).
+- `gh auth status`: used for the private backup repository (and for pull requests for devs). Otherwise `brew install gh`, then `gh auth login`.
+- The repository in `~/Documents/brief-dashboard`. If it already exists: `git pull`, do not clone it again.
+- Do they already have a Brief on another machine? `git clone <their data repository> ~/.brief`, `node runner/update.js restore`,
+  then go straight to step 7.
 
-Pose ces questions une par une, reformule, et note les réponses :
-1. Ton prénom, ton rôle, ton équipe.
-2. Une journée type : tu ouvres quels outils en premier ? (Slack, mail, Jira, Zendesk, Figma, tableur…)
-3. Qu'est-ce que tu surveilles et que tu aimerais ne plus aller vérifier toi-même ? (file de tickets, avis, factures, builds…)
-4. Qu'est-ce que tu aimerais déléguer à un agent ? Qu'est-ce qu'il ne doit jamais faire seul ?
-5. Tes tâches se rangent dans quels grands sujets ? (deviennent ses périmètres)
-6. Tu veux le Brief sur ton téléphone ?
+## 3. Language
 
-N'invente pas : si une réponse manque, redemande. Ne recopie pas la config d'un dev pour quelqu'un du support.
+Ask early, before the interview: which language do they want for their Brief? Default is English. Shipped: English,
+French, German, Portuguese. Anything else is possible.
 
-## 4. Écrire sa couche personnelle (`~/.brief`)
+Write it as `lang` (ISO code like "en", "fr", "de", "pt", "es") in `~/.brief/config.json`.
 
-`~/.brief` est créé depuis le gabarit dès que le runner est chargé (`node runner/update.js smoke` suffit). Puis :
-- `config.json` : `user`, `scopes` (ses sujets, le premier est celui par défaut), `slackWorkspace`, `jobs` (le collecteur
-  `inbox` convient à tout le monde ; n'ajoute un collecteur métier que si elle le demande), `agentRules` (ce qu'un
-  agent ne doit jamais faire seul, question 4), `github.repos` vide si elle ne code pas.
-- **Son accueil** : c'est l'écran qu'elle verra chaque matin, il doit parler de SON métier, pas de celui d'un dev.
-  Compose-le avec `ui.stats` (ses 2 à 4 chiffres clés : des `Brief.stat` à elle, plus `board` et `agents` s'ils lui servent)
-  et `ui.today` (ses cartes `Brief.card` en premier, puis les blocs du cœur utiles : `inbox`, `focus`, `agenda`).
-  Retire tout ce qu'elle n'a pas cité. Modèle complet : `examples/views/disque.js`.
-- `ui.menu` : seulement les entrées utiles à son métier. Quelqu'un qui ne code pas n'a pas besoin de `code` ni
-  d'`android` : par exemple `["today", "board", "<sa vue>", "agents", "journal"]`. `ui.home` : la vue qu'elle veut voir en arrivant.
-- `memoire/profil.md` et `memoire/ton.md` : ce que l'entretien t'a appris, en quelques lignes. Pour le ton, demande-lui
-  deux ou trois messages qu'elle a vraiment écrits ; si elle n'en donne pas, laisse `ton.md` tel quel (le Brief
-  l'apprendra de ses corrections).
-- Ids du cœur : menu `today` (Aujourd'hui), `board` (Tâches), `agents`, `code` (chantiers et pull requests), `android`
-  (métriques d'app), `journal` (semaine et meetings) ; tuiles `board`, `agents`, `prs`, `android` ; blocs `inbox` (messages
-  à répondre, demande le collecteur `inbox` dans `jobs`), `focus` (ce qui t'attend), `digest`, `agenda`. Sa vue doit être
-  dans `ui.menu` pour apparaître. `ui.stats` et `ui.today` remplacent les listes par défaut : cite tout ce qu'elle garde.
-- Une carte va dans la colonne large par défaut ; `side: true` pour une petite carte de rappel dans la colonne de droite.
-- Pour ce qu'elle surveille le plus (question 3) : le réflexe qui relève les données dans `reflexes/`, puis dans
-  `views/` la tuile, la carte d'accueil et l'écran de détail qui les montrent, et dans `actions/` le bouton s'il en
-  faut un (modèles : `examples/`). Tant que l'accès à son outil n'est pas branché, le réflexe rend des données vides
-  et la carte le dit (« à brancher : … ») : n'invente jamais de chiffres. Un réflexe ne lance jamais de modèle : il lit, compare, et alerte seulement
-  quand quelque chose change. S'il faut un jeton d'API : trousseau macOS (`security add-generic-password`), jamais dans un fichier.
+If the language is not shipped:
+- run `node runner/tools/i18n.js missing <lang>`;
+- write the translations yourself into `~/.brief/locales/<lang>.json`: a JSON object, English string → translation, keep
+  the `{placeholders}` unchanged. The interface is then translated from the first launch;
+- the server also completes missing strings by itself at startup.
 
-Si son besoin ne tient pas dans `~/.brief`, tu peux retoucher le cœur chez elle : règles dans `CLAUDE.md` (couche 3).
+Everything you write for the person from now on must be in that language: scope labels and hints in `config.json`,
+`memory/profile.md`, `memory/tone.md`, `memory/triage.md`, the labels of their views, cards and tiles, and the outputs of
+the job prompts. In particular, `tone.md` describes how the person writes in THEIR language(s).
 
-## 5. Connecteurs (MCP)
+## 4. Interview: understand their role and their need (the core of the onboarding)
 
-`claude mcp list` montre ce qui est branché. Le Brief s'appuie sur les connecteurs claude.ai : Slack, Gmail, Google
-Calendar, et selon le métier Granola, Atlassian, Notion, Drive. Ceux qui manquent s'autorisent dans claude.ai →
-Réglages → Connecteurs (c'est elle qui clique, tu ne peux pas le faire à sa place). Ne branche que ce qui sert à son
-métier, et vérifie chacun par une lecture simple.
+Ask these questions one by one, rephrase, and note the answers:
+1. Your first name, your role, your team.
+2. A typical day: which tools do you open first? (Slack, mail, Jira, Zendesk, Figma, spreadsheet…)
+3. What do you monitor that you would like to stop checking yourself? (ticket queue, reviews, invoices, builds…)
+4. What would you like to delegate to an agent? What must it never do alone?
+5. Your tasks fall into which big topics? (they become their scopes)
+6. Do you want the Brief on your phone?
 
-## 6. Installer le service
+Do not invent: if an answer is missing, ask again. Do not copy a dev's config for someone in support.
 
-`cd runner && ./install.sh` : service lancé au démarrage de session. Si le script dit qu'un service du même nom existe,
-relance avec `BRIEF_LABEL=local.brief-dashboard ./install.sh`. Ouvre la page, vérifie qu'elle répond, prends une capture
-et montre-la-lui : le menu et l'accueil correspondent-ils à ce qu'elle a décrit ? Corrige jusqu'à ce que oui.
+## 5. Write their personal layer (`~/.brief`)
 
-## 7. Téléphone (seulement si elle a dit oui)
+`~/.brief` is created from the template as soon as the runner is loaded (`node runner/update.js smoke` is enough). Then:
+- `config.json`: `user`, `lang` (step 3), `scopes` (their topics, the first one is the default), `slackWorkspace`, `jobs` (the `inbox`
+  collector suits everyone; add a job-specific collector only if they ask), `agentRules` (what an agent must never do
+  alone, question 4), `github.repos` empty if they do not code.
+- **Their home**: this is the screen they will see every morning, it must speak about THEIR job, not a dev's.
+  Compose it with `ui.stats` (their 2 to 4 key numbers: their own `Brief.stat`, plus `board` and `agents` if useful to them)
+  and `ui.today` (their `Brief.card` cards first, then the useful core blocks: `inbox`, `focus`, `agenda`).
+  Remove everything they did not mention. Complete model: `examples/views/disk.js`.
+- `ui.menu`: only the entries useful to their job. Someone who does not code needs neither `code` nor `android`:
+  for example `["today", "board", "<their view>", "agents", "journal"]`. `ui.home`: the view they want to see on arrival.
+- `memory/profile.md` and `memory/tone.md`: what the interview taught you, in a few lines. For the tone, ask for two or
+  three messages they really wrote; if they give none, leave `tone.md` as is (the Brief will learn it from their
+  corrections).
+- Core ids: menu `today`, `board` (Tasks), `agents`, `code` (projects and pull requests), `android` (app metrics),
+  `journal` (week and meetings); tiles `board`, `agents`, `prs`, `android`; blocks `inbox` (messages to reply to,
+  needs the `inbox` collector in `jobs`), `focus` (what is waiting for you), `digest`, `agenda`. Their view must be in
+  `ui.menu` to appear. `ui.stats` and `ui.today` replace the default lists: name everything they keep.
+- A card goes in the wide column by default; `side: true` for a small reminder card in the right column.
+- For what they monitor most (question 3): the reflex that collects the data in `reflexes/`, then in `views/` the tile,
+  the home card and the detail screen that show it, and in `actions/` the button if one is needed (models:
+  `examples/`). As long as access to their tool is not connected, the reflex returns empty data and the card says so
+  ("to connect: …"): never invent numbers. A reflex never launches a model: it reads, compares, and alerts only when
+  something changes. If an API token is needed: macOS keychain (`security add-generic-password`), never in a file.
 
-Tailscale sur le Mac et sur le téléphone, même compte (`brew install --cask tailscale`, elle se connecte elle-même).
-Relance `./install.sh` : il affiche l'adresse HTTPS à ouvrir sur le téléphone, puis « Ajouter à l'écran d'accueil ».
-Dans la page : « Activer les notifications ».
+If their need does not fit in `~/.brief`, you may change the core on their machine: rules in `CLAUDE.md` (layer 3).
 
-## 8. Sauvegarde
+## 6. Connectors (MCP)
 
-`node runner/backup.js setup --github` crée son dépôt privé `brief-data` et y pousse. Vérifie avec
-`node runner/backup.js status`. Dis-lui : tes tâches, ta mémoire et tes adaptations partent là chaque nuit, et c'est ce
-qui permet de tout remonter sur un autre Mac.
+`claude mcp list` shows what is connected. The Brief relies on the claude.ai connectors: Slack, Gmail, Google
+Calendar, and depending on the job Granola, Atlassian, Notion, Drive. Missing ones are authorized in claude.ai →
+Settings → Connectors (they click, you cannot do it for them). Connect only what is useful for their job, and check
+each one with a simple read.
 
-## 9. Lui montrer, en deux minutes
+## 7. Install the service
 
-Ajouter une tâche, lancer un agent dessus, lire la réponse, valider un brouillon. Où changer quelque chose : « demande
-à Claude Code dans ce dossier ». Le bandeau « Mettre à jour » apparaît quand le Brief évolue : un clic,
-ses adaptations sont gardées.
+`cd runner && ./install.sh`: service started at login. If the script says a service with the same name exists,
+run again with `BRIEF_LABEL=local.brief-dashboard ./install.sh`. Open the page, check that it responds, take a screenshot
+and show it to them: do the menu and the home match what they described? Fix until they do.
 
-Avant de conclure : `node runner/update.js smoke` doit répondre `ok: true`, et `curl -s localhost:<port>/api/me` doit
-montrer ses réflexes sans erreur.
+## 8. Phone (only if they said yes)
 
-Termine par un récap court : ce qui est installé, ce qui reste à autoriser de son côté, et ce que tu as adapté pour elle.
+Tailscale on the Mac and on the phone, same account (`brew install --cask tailscale`, they sign in themselves).
+Run `./install.sh` again: it prints the HTTPS address to open on the phone, then "Add to Home Screen".
+In the page: "Enable notifications".
+
+## 9. Backup
+
+`node runner/backup.js setup --github` creates their private `brief-data` repository and pushes to it. Check with
+`node runner/backup.js status`. Tell them: your tasks, your memory and your adaptations go there every night, and that is
+what lets you rebuild everything on another Mac.
+
+## 10. Show them, in two minutes
+
+Add a task, launch an agent on it, read the answer, approve a draft. Where to change something: "ask Claude Code in this
+folder". The "Update" banner appears when the Brief evolves: one click, their adaptations are kept.
+
+Before concluding: `node runner/update.js smoke` must answer `ok: true`, and `curl -s localhost:<port>/api/me` must
+show their reflexes without error.
+
+End with a short recap: what is installed, what is left to authorize on their side, and what you adapted for them.

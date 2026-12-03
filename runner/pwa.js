@@ -1,12 +1,13 @@
-// App installable (écran d'accueil du téléphone) : manifeste, service worker et icônes de Brief.
-// server.js appelle pwa(req, res, url) avant ses propres routes ; renvoie true si la demande a été servie.
+// Installable app (phone home screen): manifest, service worker and icons of Brief.
+// server.js calls pwa(req, res, url) before its own routes; returns true when the request was served.
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { t, lang } = require('./i18n');
 const PUBLIC = path.join(__dirname, 'public');
 
 const MANIFEST = {
-  name: 'Brief', short_name: 'Brief', description: 'Les tâches du matin, avec un agent Claude par tâche', lang: 'fr',
+  name: 'Brief', short_name: 'Brief', description: t('The morning tasks, with one Claude agent per task'), lang,
   id: '/', start_url: '/', scope: '/', display: 'standalone', orientation: 'any', background_color: '#F9FAF9', theme_color: '#F9FAF9',
   icons: [192, 512].flatMap((n) => ['any', 'maskable'].map((purpose) => ({ src: `/icons/brief-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose }))),
 };

@@ -1,65 +1,67 @@
-# Brief — à lire par tout agent qui ouvre ce dépôt
+# Brief — to be read by any agent opening this repository
 
-Un tableau de bord personnel où un agent Claude prend chaque tâche. Chacun l'installe sur sa
-machine et l'adapte à son métier (dev, support, design, finance…). Présentation : `README.md`.
+A personal dashboard where a Claude agent picks up each task. Everyone installs it on their machine and adapts
+it to their job (dev, support, design, finance…). Overview: `README.md`.
 
-**On te donne juste le lien de ce dépôt et on te dit « installe-moi le Brief » ?** Clone-le dans `~/Documents/brief-dashboard`,
-puis suis `.claude/skills/brief-onboarding/SKILL.md` du début à la fin. Rien d'autre à deviner.
+**Just given the link of this repository and told "install the Brief for me"?** Clone it into `~/Documents/brief-dashboard`,
+then follow `.claude/skills/brief-onboarding/SKILL.md` from start to finish. Nothing else to guess.
 
-## Trois couches : qui a le droit de changer quoi
+## Three layers: who may change what
 
-| Couche | Où | Qui la change | Mise à jour |
+| Layer | Where | Who changes it | Update |
 |---|---|---|---|
-| 1. Cœur | ce dépôt (`runner/`) | le mainteneur, par le dépôt principal | bouton « Mettre à jour » |
-| 2. Personnel | `~/.brief` (`BRIEF_HOME`) | la personne et ses agents, librement | jamais touché |
-| 3. Retouches du cœur | commits locaux dans ce dépôt | la personne, quand la couche 2 ne suffit pas | fusionnées à chaque mise à jour |
+| 1. Core | this repository (`runner/`) | the maintainer, through the main repository | "Update" button |
+| 2. Personal | `~/.brief` (`BRIEF_HOME`) | the person and their agents, freely | never touched |
+| 3. Local changes to the core | local commits in this repository | the person, when layer 2 is not enough | merged at each update |
 
-**Couche 2 d'abord.** Avant de toucher à `runner/`, cherche si le besoin tient dans `~/.brief` :
-- `config.json` : identité, périmètres des tâches, collecteurs (`jobs`) et leurs prompts, règles en plus pour les agents
-  (`agentRules`), menu (`ui.menu` = entrées affichées et leur ordre, `ui.home` = vue d'arrivée). Tous les réglages et
-  leurs valeurs par défaut : `runner/config.js`.
-- `reflexes/*.js` : ses surveillances sans modèle (`{ every, run(ctx) → { data, alert, task } }`), voir `runner/reflexes.js`.
-- `views/*.js` : tout ce qu'elle voit. Un fichier peut déclarer un écran `Brief.view({ id, label, render(el, ctx) })`,
-  une tuile de chiffre de l'accueil `Brief.stat({ id, label, go, value(ctx) → { n, sub } })` et une carte de l'accueil
-  `Brief.card({ id, label, side, render(el, ctx) })`. `ctx` : `data` (données du Brief), `me(réflexe)`, `act(action, input)`,
-  `go(vue)`, `h` (fabrique d'éléments), `api`.
-- `actions/*.js` : le côté serveur de ses boutons (`{ label, run(ctx, input) }`), voir `runner/actions.js`.
-- **L'accueil se compose dans `config.json`** : `ui.stats` (tuiles, dans l'ordre : `board`, `agents`, `prs`, `android` du
-  cœur, ou ses `Brief.stat`) et `ui.today` (blocs, dans l'ordre : `inbox`, `focus`, `digest`, `agenda` du cœur, ou ses
-  `Brief.card`). L'accueil d'un dev et celui du support n'ont pas à se ressembler.
+**Layer 2 first.** Before touching `runner/`, check whether the need fits in `~/.brief`:
+- `config.json`: identity, language (`lang`), task scopes, collectors (`jobs`) and their prompts, extra rules for agents
+  (`agentRules`), menu (`ui.menu` = entries shown and their order, `ui.home` = landing view). All settings and their
+  defaults: `runner/config.js`.
+- `reflexes/*.js`: their monitoring without a model (`{ every, run(ctx) → { data, alert, task } }`), see `runner/reflexes.js`.
+- `views/*.js`: everything they see. A file can declare a screen `Brief.view({ id, label, render(el, ctx) })`,
+  a number tile for the home `Brief.stat({ id, label, go, value(ctx) → { n, sub } })` and a home card
+  `Brief.card({ id, label, side, render(el, ctx) })`. `ctx`: `data` (Brief data), `me(reflex)`, `act(action, input)`,
+  `go(view)`, `h` (element factory), `api`.
+- `actions/*.js`: the server side of their buttons (`{ label, run(ctx, input) }`), see `runner/actions.js`.
+- **The home is composed in `config.json`**: `ui.stats` (tiles, in order: core `board`, `agents`, `prs`, `android`, or their
+  `Brief.stat`) and `ui.today` (blocks, in order: core `inbox`, `focus`, `digest`, `agenda`, or their `Brief.card`).
+  A developer's home and a support person's home do not have to look alike.
+- `locales/<lang>.json`: interface translations added for them (a language the core does not ship, or their own wording).
 
-Une fonctionnalité complète (surveillance + écran + tuile + carte + bouton) tient donc entièrement dans `~/.brief` :
-exemple de bout en bout dans `examples/` (`reflexes/disque.js`, `views/disque.js`, `actions/disque-tache.js`). **Rien de ce
-qui est dans `~/.brief` n'est touché par une mise à jour** ; l'essai d'avant relance vérifie même que ces fichiers se
-chargent encore avec la nouvelle version.
-- `memoire/` : `profil.md`, `ton.md`, `tri.md`, `playbooks/`.
+A complete feature (monitoring + screen + tile + card + button) therefore fits entirely in `~/.brief`: end-to-end example
+in `examples/` (`reflexes/disk.js`, `views/disk.js`, `actions/disk-task.js`). **Nothing in `~/.brief` is touched by an
+update**; the trial run before restart even checks that these files still load with the new version.
+- `memory/`: `profile.md`, `tone.md`, `triage.md`, `playbooks/`.
 
-**Couche 3 si besoin.** La personne a le droit de modifier le cœur chez elle (un écran du cœur à refaire, un
-comportement à changer). Dans ce cas :
-- fais un commit local clair, **jamais de push** sur le dépôt principal ;
-- ajoute une ligne datée dans `~/.brief/core/ADAPTATIONS.md` : ce qui change et pourquoi. L'agent de mise à jour s'en
-  sert pour garder l'intention quand le dépôt principal modifie les mêmes fichiers ;
-- lance `node runner/update.js smoke` avant de relancer le service ;
-- si l'idée peut servir à d'autres, propose plutôt une PR au dépôt principal (ou un point d'extension en couche 2).
+**Layer 3 if needed.** The person may modify the core on their machine (a core screen to redo, a behavior to change).
+In that case:
+- make a clear local commit, **never push** to the main repository;
+- add a dated line in `~/.brief/core/ADAPTATIONS.md`: what changes and why. The update agent uses it to keep the intent
+  when the main repository changes the same files;
+- run `node runner/update.js smoke` before restarting the service;
+- if the idea could help others, propose a PR to the main repository instead (or an extension point in layer 2).
 
-**Ce qu'on ne retouche pas en local** (cœur protégé, seul le mainteneur le change, par PR relue) : les règles de
-sécurité des agents et les outils bloqués (`server.js` : `DISALLOWED`, validation avant tout envoi de message),
-`backup.js`, `update.js`, `config.js`, `store.js`. En cas de conflit sur ces fichiers, la version du dépôt principal gagne.
+**What is not changed locally** (protected core, only the maintainer changes it, through a reviewed PR): the agents'
+safety rules and blocked tools (`server.js`: `DISALLOWED`, validation before any message is sent), `backup.js`,
+`update.js`, `config.js`, `store.js`. If these files conflict, the main repository's version wins.
 
-## Sauvegarde et mise à jour (sans modèle d'abord)
+## Backup and update (without a model first)
 
-- `runner/backup.js` : chaque nuit, commit de `~/.brief` dans le dépôt de données privé de la personne, avec dans
-  `~/.brief/core/` le patch de ses retouches du cœur (`local.patch`) et le commit de base (`upstream.json`).
-- `runner/update.js` : compare avec le dépôt principal ; la page affiche un bandeau « Mettre à jour » quand il y a du
-  nouveau. Au clic : sauvegarde → fusion → essai du serveur sur une copie des données → relance. Conflit ou essai
-  raté : retour à l'état d'avant, et un agent qui connaît la personne reprend la fusion (tâche créée dans son Brief).
-- Autre machine : cloner ce dépôt, `git clone <dépôt de données> ~/.brief`, `node runner/update.js restore`, `runner/install.sh`.
+- `runner/backup.js`: every night, commit of `~/.brief` into the person's private data repository, with, in
+  `~/.brief/core/`, the patch of their local core changes (`local.patch`) and the base commit (`upstream.json`).
+- `runner/update.js`: compares with the main repository; the page shows an "Update" banner when something is new. On
+  click: backup → merge → trial run of the server on a copy of the data → restart. Conflict or failed trial run: back to
+  the previous state, and an agent that knows the person takes over the merge (task created in their Brief).
+- Other machine: clone this repository, `git clone <data repository> ~/.brief`, `node runner/update.js restore`, `runner/install.sh`.
 
-## Règles pour un agent qui travaille ici
+## Rules for an agent working here
 
-- Rien de personnel dans ce dépôt (nom, adresse, jeton, données) : tout va dans `~/.brief`. Les secrets vont au
-  trousseau macOS, jamais dans un fichier.
-- Français, phrases courtes. Un changement visible se prouve par une capture.
-- Essayer sans rien déclencher : `BRIEF_HOME=/tmp/essai BRIEF_NO_JOBS=1 BRIEF_NO_REFLEXES=1 BRIEF_NO_BACKUP=1
+- Nothing personal in this repository (name, address, token, data): everything goes in `~/.brief`. Secrets go in the
+  macOS keychain, never in a file.
+- Code, comments, docs and prompts are in English. Every user-visible string goes through `t('English text')` (see
+  `runner/i18n.js`). Run `node runner/tools/i18n.js check` before committing, and add the fr/de/pt translations in
+  `runner/locales/`. A visible change is proven by a screenshot.
+- Try things without triggering anything: `BRIEF_HOME=/tmp/trial BRIEF_NO_JOBS=1 BRIEF_NO_REFLEXES=1 BRIEF_NO_BACKUP=1
   BRIEF_NO_UPDATE=1 CLAUDE_BIN=/usr/bin/false BRIEF_HOST=127.0.0.1 BRIEF_PORT=8799 node runner/server.js`.
-- Détail du fonctionnement interne : `runner/README.md` (écrit pour le Brief d'origine, en cours de réécriture).
+- Details of the internals: `runner/README.md` (written for the original Brief, being rewritten).

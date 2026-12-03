@@ -1,261 +1,264 @@
 # Brief
 
-Vue d’ensemble avec diagramme (système 1 et système 2, données, coûts) : `../ARCHITECTURE.md`.
+> Caveat: this file describes the original Brief in detail and is being rewritten for newcomers. Some details (scopes,
+> hours, home-automation features) come from that first version. For the general picture, see `../README.md` and `../CLAUDE.md`.
 
-Tableau des tâches du matin, avec un agent Claude par tâche, lancé sur ce Mac.
+Overview with diagram (system 1 and system 2, data, costs): `../ARCHITECTURE.md`.
 
-- `server.js` : serveur Node sans dépendance, port 8790, accessible seulement depuis ce Mac et le réseau Tailscale.
-- `public/index.html` : la page.
-- `pwa.js`, `public/sw.js`, `public/icons/` : app installable sur l'écran d'accueil (manifeste, service worker qui garde la page en cache, icônes).
-- `data/tasks.json` : la liste des tâches (remplace la Sheet « Mes actions »). Statuts todo, doing, waiting, done ; notes = historique et preuves.
-- `data/meetings.json`, `data/features.json` : récaps de meetings et features suivies (anciens onglets de la Sheet).
-- `store.js` + `tools/tasks.js` : lecture et écriture de ces fichiers, utilisés par le serveur et par les routines Claude (`node tools/tasks.js` sans argument pour l'aide). Aucune suppression possible.
-- `data/brief.json` : écrit chaque matin par la routine « brief du matin » (journée, focus du jour, statut des métriques, sections).
-- La to-do du dashboard maison (`../data/todos.json`) est lue en direct ; « Réglée » la coche aussi via `/api/todos`.
-- `data/state.json` : historique des lancements d'agents, prompts modifiés des to-do maison. `data/runs/` : journal de chaque agent.
+Morning task board, with one Claude agent per task, launched on this Mac.
+
+- `server.js`: Node server without dependencies, port 8790, reachable only from this Mac and the Tailscale network.
+- `public/index.html`: the page.
+- `pwa.js`, `public/sw.js`, `public/icons/`: app installable on the home screen (manifest, service worker that keeps the page in cache, icons).
+- `data/tasks.json`: the task list (replaces the "My actions" Sheet). Statuses todo, doing, waiting, done; notes = history and proofs.
+- `data/meetings.json`, `data/features.json`: meeting recaps and tracked features (former tabs of the Sheet).
+- `store.js` + `tools/tasks.js`: reading and writing these files, used by the server and by the Claude routines (`node tools/tasks.js` without argument for help). No deletion possible.
+- `data/brief.json`: written every morning by the "morning brief" routine (day, focus of the day, Android status, sections).
+- The home dashboard to-do (`../data/todos.json`) is read live; "Settled" also ticks it through `/api/todos`.
+- `data/state.json`: history of agent runs, edited prompts of the home to-dos. `data/runs/`: log of each agent.
 
 ## Agents
 
-Bouton → `claude -p "<prompt>" --output-format stream-json` (Claude Code, ton compte et tes connecteurs claude.ai).
-Droits (depuis le 19 nov. 2026) : l'agent est aussi libre que Claude sur le bureau, sans confirmation : terminal,
-fichiers du Mac, Chrome (`--chrome`, quatre profils), agenda, Jira, Notion, Drive, tâches planifiées et routines.
-Seule exception : envoyer un message à quelqu'un. Un message Slack revient comme proposition et le bouton « Envoyer »
-lance un second agent qui n'a le droit qu'à `slack_send_message` ; un mail reste un brouillon Gmail.
-Un seul agent à la fois par tâche : un second lancement est refusé tant que le premier travaille.
+Button → `claude -p "<prompt>" --output-format stream-json` (Claude Code, your account and your claude.ai connectors).
+Permissions (since 19 Nov 2026): the agent is as free as Claude on the desktop, without confirmation: terminal,
+files of the Mac, Chrome (`--chrome`, four profiles), calendar, Jira, Notion, Drive, scheduled tasks and routines.
+Only exception: sending a message to someone. A Slack message comes back as a proposal and the "Send" button
+launches a second agent that is only allowed `slack_send_message`; a mail stays a Gmail draft.
+One agent at a time per task: a second launch is refused while the first one is working.
 
-Répondre à un agent : sous un lancement terminé, la zone « Répondre à l'agent » reprend la même conversation
-(`claude --resume <session>`, route `POST /api/runs/<id>/followup`), avec les mêmes règles et les mêmes outils bloqués.
-Le fil des échanges précédents s'affiche au-dessus de la réponse.
+Replying to an agent: under a finished run, the "Reply to the agent" area resumes the same conversation
+(`claude --resume <session>`, route `POST /api/runs/<id>/followup`), with the same rules and the same blocked tools.
+The thread of previous exchanges is shown above the reply.
 
-Vue « Agents » (refaite le 25 nov. 2026, inspirée de T3 Code) : la liste des conversations à gauche, rangée en
-« Attendent ta réponse », « En cours », « Terminés » ; la conversation choisie à droite (sur téléphone : la liste, puis la
-conversation en plein écran). Voir « Code des agents » plus bas pour les onglets Diff et la PR.
+"Agents" view (redone on 25 Nov 2026, inspired by T3 Code): the list of conversations on the left, sorted into
+"Waiting for your reply", "In progress", "Done"; the chosen conversation on the right (on a phone: the list, then the
+conversation full screen). See "Agent code" below for the Diff tabs and the PR.
 
-Tri rapide (`digest.js`) : à la fin de chaque agent, un petit modèle sans aucun outil (`claude --model haiku`,
-variable `BRIEF_FAST_MODEL`) lit la réponse et rend le résumé, dit si l'agent attend une réponse, et propose urgence
-et statut pour la tâche. L'urgence et le statut sont appliqués à la tâche avec une note « Tri automatique » ; « fait »
-n'est jamais appliqué seul, c'est un bouton proposé sur la carte. Les to-do du dashboard maison ne sont pas modifiées.
+Fast triage (`digest.js`): at the end of each agent, a small model with no tools at all (`claude --model haiku`,
+variable `BRIEF_FAST_MODEL`) reads the answer and returns the summary, says whether the agent is waiting for a reply, and
+proposes urgency and status for the task. Urgency and status are applied to the task with a note "Automatic triage";
+"done" is never applied on its own, it is a button offered on the card. The home dashboard to-dos are not modified.
 
-Choix du modèle (`pickModel` dans `digest.js`) : avant chaque lancement, le même petit modèle lit la demande et choisit
-Haiku (action simple), Sonnet (travail courant), Opus (exigeant mais cadré) ou Fable (le plus difficile). La liste est dans `digest.js` (`MODEL_LABELS`) ; ce sont des alias, toujours la dernière version de chaque famille ; l'étape « Modèle choisi » s'affiche dans le suivi.
-Le menu « Modèle » de la zone de prompt permet d'imposer un modèle. Une suite garde le modèle de sa conversation ;
-l'envoi d'un message Slack validé part toujours avec Haiku. Si le choix échoue, c'est Fable.
+Model choice (`pickModel` in `digest.js`): before each launch, the same small model reads the request and picks
+Haiku (simple action), Sonnet (everyday work), Opus (demanding but well-framed) or Fable (the hardest). The list is in `digest.js` (`MODEL_LABELS`); these are aliases, always the latest version of each family; the "Model chosen" step shows in the tracking.
+The "Model" menu of the prompt area lets you force a model. A follow-up keeps the model of its conversation;
+sending a validated Slack message always goes with Haiku. If the choice fails, it is Fable.
 
-Les réponses des agents sont affichées en markdown mis en forme (rendu maison dans `public/index.html`, fonction `md`).
+Agent answers are shown as formatted markdown (home-made rendering in `public/index.html`, function `md`).
 
-Outils bloqués : seulement l'envoi Slack et l'envoi de mails (`DISALLOWED` dans `server.js`).
+Blocked tools: only Slack sending and mail sending (`DISALLOWED` in `server.js`).
 
-## Preuves visuelles et annotation au stylet
+## Visual proof and pen annotation
 
-- Chaque agent reçoit le dossier de sa tâche (`data/files/<tâche>/`) et doit y déposer une capture « preuve-<HHMM>-<sujet>.png », ou un enregistrement `.mp4` pour une animation, avant de rendre la main dès que son travail change quelque chose de visible (règle dans `AGENT_RULES`, `server.js`).
-- Dans le panneau d'une tâche, « Annoter » sur une image ou une vidéo ouvre l'éditeur plein écran (`annotate` dans `public/more.js`). Pour une vidéo : pause sur le bon moment, puis « Annoter cette image ».
-- Stylet (Apple Pencil) : la pression règle l'épaisseur. Dès qu'un stylet a servi, le doigt et la paume ne dessinent plus. Souris et doigt dessinent tant qu'aucun stylet n'a servi.
-- « Enregistrer » range une image « annot-<capture>-<HHhMM>.png » avec la tâche (et le commentaire dans l'historique). « Enregistrer et renvoyer à l'agent » la transmet aussi à l'agent dans la même conversation, avec le commentaire ; l'agent doit traiter chaque marque puis refaire une capture du même écran.
-- Les fichiers sont servis avec la lecture par morceaux (`Range`), indispensable pour lire une vidéo dans Safari sur iPhone et iPad.
+- Each agent receives its task folder (`data/files/<task>/`) and must drop a screenshot "proof-<HHMM>-<subject>.png" there, or an `.mp4` recording for an animation, before handing back whenever its work changes something visible (rule in `AGENT_RULES`, `server.js`).
+- In a task panel, "Annotate" on an image or a video opens the full-screen editor (`annotate` in `public/more.js`). For a video: pause on the right moment, then "Annotate this frame".
+- Pen (Apple Pencil): pressure sets the thickness. As soon as a pen has been used, finger and palm no longer draw. Mouse and finger draw as long as no pen has been used.
+- "Save" stores an image "annot-<capture>-<HHhMM>.png" with the task (and the comment in the history). "Save and send back to the agent" also passes it to the agent in the same conversation, with the comment; the agent must handle each mark, then take a new screenshot of the same screen.
+- Files are served with range reading (`Range`), required to play a video in Safari on iPhone and iPad.
 
-## Chantiers (vue « Chantiers », data/projects.json)
+## Projects (view "Projects", data/projects.json)
 
-Vocabulaire :
-- Dépôt : le code d'une app ou d'un outil (un repo git, permanent).
-- Chantier : un objectif de code dans un ou plusieurs dépôts, sur sa branche et dans sa copie de travail (worktree), qui finit par une PR ou un merge.
-- Tâche : une action ponctuelle, souvent rattachée à un chantier.
+Vocabulary:
+- Repository: the code of an app or a tool (a git repo, permanent).
+- Project: a code objective in one or several repositories, on its branch and in its working copy (worktree), that ends with a PR or a merge.
+- Task: a one-off action, often attached to a project.
 
-Dans le code, les chantiers gardent le nom technique « projects » (`projects.js`, `tools/project.js`, champ `project` des tâches).
+In the code, projects keep the technical name "projects" (`projects.js`, `tools/project.js`, `project` field of tasks).
 
-- Dépôts : recensés sur le Mac (3 niveaux sous `~/Documents`, 1 sous `~`), sans les copies de travail ni les sous-modules.
-  Commande `node tools/project.js repos`, route `GET /api/repos`.
-- Création, au choix :
-  - Un ou plusieurs dépôts existants : une branche `feature/<chantier>` et une copie de travail par dépôt dans `~/Documents/chantiers/<chantier>/<dépôt>`.
-    Le Brief copie `local.properties` et `.env*`, relie `keystores` et `node_modules`, et récupère les sous-modules.
-  - Un seul dépôt en travail direct, sans copie : pour un outil qui tourne en direct, comme le dashboard.
-  - Un nouveau dépôt : `~/Documents/<nom>`, `git init`, README et premier commit, sans GitHub.
-- Premier push : `node tools/project.js push <chantier>` (ou bouton « Pousser », avec une confirmation) pousse les branches.
-  Un dépôt sans GitHub reçoit d'abord un dépôt GitHub privé (`gh repo create --private`), jamais public.
-- Rattachement d'une tâche, dans l'ordre :
-  1. Mots-clés du chantier, automatiquement à chaque ajout, y compris par les routines.
-  2. Tri rapide de la saisie à la volée, en second recours.
-  3. L'agent lui-même, qui reçoit la liste des chantiers actifs (`tools/project.js link`).
-  4. À la main, champ « Chantier » du panneau.
-- Un agent sur une tâche rattachée reçoit `projects.brief()` : ses dossiers, la règle du travail direct, le push privé.
-- Rien n'est supprimé : un chantier fini passe en « Terminé » ; ses copies restent jusqu'à ce que tu les retires (`git worktree remove`).
+- Repositories: listed on the Mac (3 levels under `~/Documents`, 1 under `~`), without working copies or submodules.
+  Command `node tools/project.js repos`, route `GET /api/repos`.
+- Creation, your choice:
+  - One or several existing repositories: a `feature/<project>` branch and a working copy per repository in `~/Documents/chantiers/<project>/<repository>`.
+    The Brief copies `local.properties` and `.env*`, links `keystores` and `node_modules`, and fetches the submodules.
+  - A single repository in direct work, without a copy: for a tool that runs live, like the dashboard.
+  - A new repository: `~/Documents/<name>`, `git init`, README and first commit, without GitHub.
+- First push: `node tools/project.js push <project>` (or the "Push" button, with a confirmation) pushes the branches.
+  A repository without GitHub first gets a private GitHub repository (`gh repo create --private`), never public.
+- Attaching a task, in order:
+  1. Project keywords, automatically on each addition, including by routines.
+  2. Fast triage of the on-the-fly entry, as a second resort.
+  3. The agent itself, which receives the list of active projects (`tools/project.js link`).
+  4. By hand, "Project" field of the panel.
+- An agent on an attached task receives `projects.brief()`: its folders, the direct-work rule, the private push.
+- Nothing is deleted: a finished project goes to "Done"; its copies stay until you remove them (`git worktree remove`).
 
-## Code des agents : diff, PR, surveillance (`code.js`, sans modèle)
+## Agent code: diff, PR, watching (`code.js`, no model)
 
-Idées reprises de T3 Code (t3.codes) pour les tâches rattachées à un chantier.
-- Photos : avant et après chaque lancement d'agent, `code.js` photographie les copies de travail du chantier (un arbre
-  git écrit dans un index temporaire : ni fichiers, ni index, ni branche ne bougent ; environ 0,5 s). Gardées dans `git`
-  de la fiche du lancement. git peut effacer ces photos après deux semaines : le diff d'un vieux lancement disparaît alors.
-- Onglet « Diff » de la conversation : ce que le dernier échange a changé, ou toute la conversation
-  (`GET /api/runs/<id>/diff?scope=turn|conv`). Pendant qu'un agent travaille, « Actualiser » compare avec l'état actuel.
-- « Commit + PR brouillon » : reprend la conversation avec une consigne fixe (`prRequest` dans `server.js`) : commiter ce
-  qui relève de la tâche, pousser, ouvrir une PR en brouillon, ne rien fusionner. Ton clic vaut accord.
-  Les liens de PR trouvés dans une réponse d'agent sont gardés dans `prs` et affichés sur la conversation.
-- Surveillance : une PR créée par ce bouton est suivie d'office ; les autres avec « Surveiller ». Toutes les 5 minutes,
-  un appel `gh` compare avec l'état précédent (`data/watch.json`). CI en échec, relecture, commentaire, fusion ou
-  fermeture : la conversation passe dans « Attendent ta réponse » avec « Demander à l'agent de corriger », et une
-  notification part. Aucun modèle n'est lancé sans ton clic. Une PR fusionnée ou fermée n'est plus suivie.
+Ideas taken from T3 Code (t3.codes) for tasks attached to a project.
+- Snapshots: before and after each agent launch, `code.js` snapshots the project's working copies (a git tree written
+  into a temporary index: no file, index or branch moves; about 0.5 s). Kept in `git` of the run record. git may erase
+  these snapshots after two weeks: the diff of an old run then disappears.
+- "Diff" tab of the conversation: what the last exchange changed, or the whole conversation
+  (`GET /api/runs/<id>/diff?scope=turn|conv`). While an agent is working, "Refresh" compares with the current state.
+- "Commit + draft PR": resumes the conversation with a fixed instruction (`prRequest` in `server.js`): commit what belongs
+  to the task, push, open a draft PR, merge nothing. Your click counts as approval.
+  PR links found in an agent answer are kept in `prs` and shown on the conversation.
+- Watching: a PR created by this button is followed automatically; others with "Watch". Every 5 minutes,
+  a `gh` call compares with the previous state (`data/watch.json`). Failing CI, review, comment, merge or
+  close: the conversation goes into "Waiting for your reply" with "Ask the agent to fix", and a
+  notification is sent. No model is launched without your click. A merged or closed PR is no longer followed.
 
-## Mémoire et apprentissages (memoire.js, sous-onglet Agents → Apprentissages)
+## Memory and learnings (memory.js, sub-tab Agents → Learnings)
 
-Le Brief apprend tes attentes à partir de tes corrections, et rien ne change sans ton accord.
-- Signaux (sans modèle, `data/signals.jsonl`) :
-  - message Slack proposé envoyé tel quel ou retouché (`slack_sent` / `slack_edited`) ;
-  - réponse de « À répondre » envoyée telle quelle ou retouchée (`reply_sent` / `reply_edited`) ;
-  - prompt de tâche réécrit (`prompt_edit`) et suite donnée à un agent (`followup`) ;
-  - tâche tapée à la main (`manual_task`) ;
-  - chantier, urgence, périmètre ou échéance corrigés (`project_fix`, `triage_fix`) ;
-  - modèle imposé (`model_forced`) ;
-  - tâche auto fermée sans agent (`closed_without_agent`) et proposition refusée (`proposal_refused`).
-- Réflexion : chaque jour ouvré à 19 h, seulement s'il y a de nouvelles corrections, ou avec « Réfléchir maintenant ».
-  Sonnet, sans outils, ~0,1 $. Elle propose au plus 4 changements, notifiés sur le téléphone. Tu acceptes ou refuses (avec une raison, qu'elle relit).
-- Fichiers :
-  - `memoire/profil.md` et `ton.md` (racine du Brief) : lus par chaque agent ;
-  - `memoire/tri.md` : lu par « À répondre » et le tri de la saisie rapide ;
-  - `memoire/playbooks/<fiche>.md` : une fiche par type de tâche. Une seule est donnée à un agent, choisie par le même appel Haiku que le modèle ; une suite garde sa fiche.
-- Plafonds durs, vérifiés à l'acceptation :
-  - profil 2 500 caractères, ton 3 500, profil + ton 6 000 (~1 500 tokens par agent) ;
-  - tri 2 500, une fiche 2 000, 12 fiches au plus.
-  Au-delà, la proposition est écartée : la réflexion doit compresser au lieu d'empiler.
-- Annulation : `data/memoire/history.jsonl` garde l'avant et l'après de chaque changement accepté (« Annuler la dernière modification »).
-- Mesures : messages envoyés sans retouche, corrections par tâche, tâches tapées à la main, coût moyen d'un agent, taille de la mémoire.
-- La réflexion ne peut pas donner plus de droits aux agents (envoi, suppression, push) : ces interdits restent dans `AGENT_RULES`.
+The Brief learns what you expect from your corrections, and nothing changes without your approval.
+- Signals (no model, `data/signals.jsonl`):
+  - proposed Slack message sent as is or edited (`slack_sent` / `slack_edited`);
+  - "To reply" answer sent as is or edited (`reply_sent` / `reply_edited`);
+  - task prompt rewritten (`prompt_edit`) and follow-up given to an agent (`followup`);
+  - task typed by hand (`manual_task`);
+  - project, urgency, scope or due date corrected (`project_fix`, `triage_fix`);
+  - forced model (`model_forced`);
+  - auto task closed without an agent (`closed_without_agent`) and proposal refused (`proposal_refused`).
+- Reflection: every working day at 7 pm, only if there are new corrections, or with "Reflect now".
+  Sonnet, no tools, ~$0.1. It proposes at most 4 changes, notified on the phone. You accept or refuse (with a reason, which it rereads).
+- Files:
+  - `memory/profile.md` and `tone.md` (root of the Brief): read by each agent;
+  - `memory/triage.md`: read by "To reply" and the triage of fast entry;
+  - `memory/playbooks/<sheet>.md`: one sheet per task type. Only one is given to an agent, chosen by the same Haiku call as the model; a follow-up keeps its sheet.
+- Hard caps, checked on acceptance:
+  - profile 2,500 characters, tone 3,500, profile + tone 6,000 (~1,500 tokens per agent);
+  - triage 2,500, a sheet 2,000, 12 sheets at most.
+  Beyond that, the proposal is dropped: the reflection must compress instead of piling up.
+- Undo: `data/memory/history.jsonl` keeps the before and after of each accepted change ("Undo the last change").
+- Measures: messages sent without edits, corrections per task, tasks typed by hand, average cost of an agent, memory size.
+- The reflection cannot give agents more rights (sending, deletion, push): these prohibitions stay in `AGENT_RULES`.
 
-## Barre « Demande » (intent.js, search.js, tools/embed.swift)
+## "Request" bar (intent.js, search.js, tools/embed.swift)
 
-La barre du haut remplace « Nouvelle tâche ». Pendant la frappe, la recherche locale s'affiche. Entrée envoie la demande.
-- Aiguillage (`intent.js`), système 1 d'abord.
-  - Préfixes : `?` question, `!` agent, `+` tâche.
-  - Puis la forme de la phrase : point d'interrogation ou mot interrogatif = question ; verbe d'action (« implémente », « corrige »…) = agent ; « penser à », « acheter »… = tâche.
-  - Haiku ne tranche que si les règles hésitent.
-  - Transparent : la page n'affiche qu'une ligne de résultat (« Salon allumé », « Rappel vendredi 9 h »). « pas ça ? » propose les autres types ; ce que la mauvaise demande avait créé est défait. « Annuler » quand c'est réversible.
-  - Les résultats immédiats s'effacent après 12 s. Une question reste jusqu'à ce que tu la fermes (gardé côté serveur, `state.asksClosed`) ou 30 min après sa réponse.
-- **Question** : réponse directe, sans tâche.
-  - Le Mac cherche d'abord dans les données du Brief (`search.js`) : tâches et notes, réponses d'agents, meetings, messages, brief du jour, chantiers, features, questions déjà posées.
-  - Seuls les extraits qui partagent de vrais mots avec la question sont donnés à un agent Sonnet en lecture seule (`ASK_TOOLS`). Il ne fouille Granola, Slack, Gmail, Jira, l'agenda, Notion ou Drive que si c'est nécessaire.
-  - On peut enchaîner (même conversation) ou en faire une tâche. Ordre de grandeur : 15 à 30 s, environ 0,30 $.
-- **Agent** : une tâche est créée avec ta phrase comme prompt, et l'agent part tout de suite. La tâche reçoit un titre propre en parallèle et se rattache à un chantier par mots-clés.
-- **Tâche** : rangée comme avant (titre, périmètre, urgence, prompt).
-- **Maison** (`home.js`, sans modèle) : « allume le salon », « éteins tout », « chauffage à 19 dans la chambre », « mets Netflix sur la télé », « volume du salon à 30 ». Passe par les routes du dashboard maison.
-- **Message** (« dis à Camille que… ») : un agent Sonnet rédige le brouillon Slack avec le bouton Envoyer. La tâche se ferme seule une fois le message parti.
-- **Rappel** (`reminders.js`, sans modèle) : « rappelle-moi vendredi de… », « demain 14h », « dans 2 heures », « tous les lundis ». Vérifié chaque minute : notification et tâche urgente.
-- **Surveillance** (`reminders.js`) : « préviens-moi quand la PR de Camille est mergée » (PR retrouvée via `gh`, suivie par `code.js`, autres PR possibles proposées) ; « quand Inès me répond » (comparé, sans modèle, aux expéditeurs de chaque relevé « À répondre »).
-- **À retenir** (« à l'avenir… ») : appliqué tout de suite dans la mémoire, annulable. Au-delà du budget, reste à valider dans Apprentissages.
-- **Mise à jour** (« la bordure c'est fait », « passe X en urgent ») : tâche retrouvée par la recherche locale, sans modèle ; si deux tâches se valent, la page demande laquelle.
-- **Montrer** (« montre la dernière capture de… ») : fichiers des tâches affichés en vignettes.
-- **Chiffres** (« revenus d'hier ? ») : dernier relevé de métriques s'il a moins de 12 h, sinon une vraie question.
-- Recherche (`search.js`, sans modèle Claude) : BM25 (mots-clés, accents ignorés, petit radical français) et vecteurs de phrases calculés sur le Mac (`tools/embed`, NaturalLanguage d'Apple, mis en cache dans `data/index/vectors.json`).
-  Ces vecteurs départagent mal à eux seuls : ils renforcent les documents trouvés par mots-clés, et ne remontent seuls un document que si les mots-clés n'ont rien trouvé.
-  `tools/embed` est compilé par `install.sh` (`swiftc -O embed.swift -o embed`), il n'est pas versionné.
+The top bar replaces "New task". While typing, the local search is shown. Enter sends the request.
+- Routing (`intent.js`), system 1 first.
+  - Prefixes: `?` question, `!` agent, `+` task.
+  - Then the shape of the sentence: question mark or interrogative word = question; action verb ("implement", "fix"…) = agent; "remember to", "buy"… = task.
+  - Haiku decides only if the rules hesitate.
+  - Transparent: the page shows only one result line ("Living room on", "Reminder Friday 9 am"). "Not this?" offers the other types; what the wrong request had created is undone. "Undo" when reversible.
+  - Immediate results disappear after 12 s. A question stays until you close it (kept server side, `state.asksClosed`) or 30 min after its answer.
+- **Question**: direct answer, no task.
+  - The Mac first searches the Brief data (`search.js`): tasks and notes, agent answers, meetings, messages, brief of the day, projects, features, questions already asked.
+  - Only the excerpts that share real words with the question are given to a read-only Sonnet agent (`ASK_TOOLS`). It searches Granola, Slack, Gmail, Jira, calendar, Notion or Drive only if necessary.
+  - You can chain (same conversation) or turn it into a task. Order of magnitude: 15 to 30 s, about $0.30.
+- **Agent**: a task is created with your sentence as prompt, and the agent starts right away. The task gets a clean title in parallel and is attached to a project by keywords.
+- **Task**: filed as before (title, scope, urgency, prompt).
+- **Home** (`home.js`, no model): "turn on the living room", "turn everything off", "heating at 19 in the bedroom", "put Netflix on the TV", "living room volume to 30". Goes through the home dashboard routes.
+- **Message** ("tell Camille that…"): a Sonnet agent writes the Slack draft with the Send button. The task closes by itself once the message is sent.
+- **Reminder** (`reminders.js`, no model): "remind me Friday to…", "tomorrow 2 pm", "in 2 hours", "every Monday". Checked every minute: notification and urgent task.
+- **Watching** (`reminders.js`): "let me know when Camille's PR is merged" (PR found through `gh`, followed by `code.js`, other PRs possibly offered); "when Inès replies to me" (compared, without a model, with the senders of each "To reply" scan).
+- **To remember** ("in the future…"): applied right away in memory, can be undone. Beyond the budget, stays to be validated in Learnings.
+- **Update** ("the border is done", "set X to urgent"): task found by local search, no model; if two tasks are equal, the page asks which one.
+- **Show** ("show the last screenshot of…"): task files shown as thumbnails.
+- **Numbers** ("Android revenue yesterday?"): latest Android scan if under 12 h old, otherwise a real question.
+- Search (`search.js`, no Claude model): BM25 (keywords, accents ignored, small French stemmer) and sentence vectors computed on the Mac (`tools/embed`, Apple NaturalLanguage, cached in `data/index/vectors.json`).
+  These vectors discriminate poorly on their own: they reinforce documents found by keywords, and bring up a document alone only if keywords found nothing.
+  `tools/embed` is compiled by `install.sh` (`swiftc -O embed.swift -o embed`), it is not versioned.
 
-## Supprimer une tâche
+## Delete a task
 
-« Supprimer la tâche » (bas du panneau) : doublon, inutile ou plus d'actualité. Une tâche du Brief passe au statut `dropped`.
-Elle disparaît de toutes les vues mais reste dans `tasks.json`, avec la raison en note. Une to-do maison est effacée du dashboard.
-La raison est notée pour la mémoire (`task_dropped`) : elle apprend ce qui n'aurait pas dû devenir une tâche.
+"Delete task" (bottom of the panel): duplicate, useless or no longer relevant. A Brief task goes to status `dropped`.
+It disappears from all views but stays in `tasks.json`, with the reason as a note. A home to-do is erased from the dashboard.
+The reason is noted for memory (`task_dropped`): it learns what should not have become a task.
 
 ## Notifications
 
-`push.js` (serveur) + `public/push.js` (bouton de la vue Agents) + `public/sw.js` (affichage) : notification sur chaque
-appareil abonné quand un agent fini demande ton attention : il pose une question (« Attend ta réponse »), un message
-Slack est à valider, ou il a échoué. Rien pour un agent simplement terminé ou arrêté à la main.
+`push.js` (server) + `public/push.js` (button of the Agents view) + `public/sw.js` (display): notification on each
+subscribed device when a finished agent asks for your attention: it asks a question ("Waiting for your reply"), a Slack
+message is to validate, or it failed. Nothing for an agent that simply finished or was stopped by hand.
 
-- Activer : vue Agents → « Activer les notifications », sur chaque appareil (téléphone : depuis l'app installée, en HTTPS).
-- Web Push standard, sans dépendance. Le texte est chiffré pour l'appareil ; le relais Google ou Apple ne le lit pas.
-- `data/push.json` : clés du serveur et appareils abonnés. Le supprimer désabonne tout le monde.
-- Routes : `GET /api/push/key`, `POST /api/push/subscribe`, `/unsubscribe`, `/test`. Déclenchement : `notifyRun` dans `server.js`.
-- `BRIEF_PUSH_CONTACT` : contact transmis au relais (adresse neutre par défaut).
-- La notification arrive même si Tailscale est éteint sur le téléphone ; ouvrir l'app demande Tailscale. Le Mac doit avoir Internet.
-- `notify.js` : simple renvoi vers `push.js`, reste d'une écriture en parallèle ; peut être supprimé.
+- Enable: Agents view → "Enable notifications", on each device (phone: from the installed app, over HTTPS).
+- Standard Web Push, no dependency. The text is encrypted for the device; the Google or Apple relay does not read it.
+- `data/push.json`: server keys and subscribed devices. Deleting it unsubscribes everyone.
+- Routes: `GET /api/push/key`, `POST /api/push/subscribe`, `/unsubscribe`, `/test`. Trigger: `notifyRun` in `server.js`.
+- `BRIEF_PUSH_CONTACT`: contact passed to the relay (neutral address by default).
+- The notification arrives even if Tailscale is off on the phone; opening the app requires Tailscale. The Mac must have Internet.
+- `notify.js`: simple redirect to `push.js`, leftover of a parallel write; can be deleted.
 
 ## Installation
 
-`./install.sh` (une fois) : service launchd `local.brief`, relancé au démarrage.
-Journal : `data/server.log`. Arrêt : `launchctl bootout gui/$(id -u)/local.brief`.
+`./install.sh` (once): launchd service `local.brief`, restarted at boot.
+Log: `data/server.log`. Stop: `launchctl bootout gui/$(id -u)/local.brief`.
 
-## App sur l'écran d'accueil
+## Home screen app
 
-Adresse : `https://<ta-machine>.<ton-tailnet>.ts.net:8443` (HTTPS réservé au réseau Tailscale, posé par
-`tailscale serve --https=8443`, refait par `install.sh`). Tailscale doit être allumé sur le téléphone.
+Address: `https://<your-machine>.<your-tailnet>.ts.net:8443` (HTTPS reserved to the Tailscale network, set by
+`tailscale serve --https=8443`, redone by `install.sh`). Tailscale must be on on the phone.
 
-- Android (Chrome) : menu ⋮ → « Ajouter à l'écran d'accueil » → « Installer ».
-- iPhone (Safari) : Partager → « Sur l'écran d'accueil ».
+- Android (Chrome): ⋮ menu → "Add to Home screen" → "Install".
+- iPhone (Safari): Share → "Add to Home Screen".
 
-L'app s'ouvre sans barre de navigateur et se recharge à chaque retour dessus. Sans réseau, la page s'ouvre depuis
-le cache mais les tâches ne se chargent pas. Retirer l'adresse : `tailscale serve --https=8443 off`.
+The app opens without a browser bar and reloads each time you come back to it. Without network, the page opens from
+the cache but tasks do not load. Remove the address: `tailscale serve --https=8443 off`.
 
-## Suivi en direct et lancements
+## Live tracking and launches
 
-La page ouvre un seul flux de suivi par lancement (`watchRun` dans `public/index.html`), partagé entre les vues et fermé
-quand plus rien ne l'affiche. Ne pas recréer d'`EventSource` ailleurs : le 19 nov. 2026, un flux ouvert à chaque
-rafraîchissement et jamais fermé saturait le navigateur, et les clics en attente partaient ensemble (8 lancements d'un coup).
-Garde-fous : bouton grisé dès le clic, un seul lancement à la fois par tâche côté page et côté serveur (réponse 409).
+The page opens a single tracking stream per launch (`watchRun` in `public/index.html`), shared between views and closed
+when nothing displays it any more. Do not create an `EventSource` elsewhere: on 19 Nov 2026, a stream opened at each
+refresh and never closed saturated the browser, and the pending clicks went off together (8 launches at once).
+Safeguards: button greyed out from the click, a single launch at a time per task on the page side and on the server side (409 response).
 
-## Défilement
+## Scrolling
 
-Règles posées dans le bloc « défilement » du style de `public/index.html` : la page derrière le panneau ne défile pas ;
-pas de défilement latéral de la page ; sur écran tactile, une réponse d'agent ne défile pas dans son cadre (c'est la
-page qui défile) ; les étapes d'un agent terminé sont repliées. La page ne se recharge pas toute seule pendant 4 s
-après un geste de défilement, et garde la position entre deux affichages.
+Rules set in the "scrolling" block of the style of `public/index.html`: the page behind the panel does not scroll;
+no sideways scrolling of the page; on a touch screen, an agent answer does not scroll inside its frame (the page
+scrolls); the steps of a finished agent are folded. The page does not reload by itself for 4 s after a scroll
+gesture, and keeps the position between two displays.
 
-## Mise à jour de l'app ouverte
+## Updating the open app
 
-Le serveur inscrit la version de la page (`data-v`, date de `public/index.html` et `public/push.js`) et la renvoie dans
-`/api/brief`. Une app restée ouverte se recharge seule quand elle diffère, sauf pendant une saisie, et rouvre le panneau
-et la position où tu étais. Une app ouverte avant le 19 nov. 2026 (15 h) doit être fermée et rouverte une fois.
+The server writes the page version (`data-v`, date of `public/index.html` and `public/push.js`) and returns it in
+`/api/brief`. An app left open reloads by itself when it differs, except during typing, and reopens the panel
+and the position you were at. An app opened before 19 Nov 2026 (3 pm) must be closed and reopened once.
 
-## Vues
+## Views
 
-Menu de 6 entrées depuis la refonte du 25 nov. 2026 (avant : 10 vues, avec des doublons) :
-- Aujourd'hui : statistiques (À traiter, Agents, PR, Métriques), « À répondre », « Ce qui t'attend », Brief du jour, agenda.
-- Tâches (tableau), Agents, Métriques (id `android`, seul endroit des « Features suivies »).
-- Code : sous-onglets Chantiers et Pull requests. Journal : sous-onglets Semaine et Meetings.
-- `GROUPS` dans `public/index.html` fixe ces regroupements ; les anciennes adresses (`#inbox`, `#digest`, `#prs`, `#week`…)
-  mènent toujours au bon endroit.
-- Retirés : la vue « Brief du jour » (la carte de l'accueil montre tout), la vue « À répondre » (carte de l'accueil),
-  l'horloge des agents et « Terminé récemment » sur l'accueil, le tableau des lancements de la semaine (remplacé par
-  un tableau par tâche, le détail est dans Agents).
+Menu of 6 entries since the 25 Nov 2026 redesign (before: 10 views, with duplicates):
+- Today: statistics (To process, Agents, PRs, Android), "To reply", "What is waiting for you", Brief of the day, calendar.
+- Tasks (board), Agents, Android (only place of the "Tracked features").
+- Code: sub-tabs Projects and Pull requests. Journal: sub-tabs Week and Meetings.
+- `GROUPS` in `public/index.html` sets these groupings; the old addresses (`#inbox`, `#digest`, `#prs`, `#week`…)
+  still lead to the right place.
+- Removed: the "Brief of the day" view (the home card shows everything), the "To reply" view (home card),
+  the agent clock and "Recently done" on the home, the table of the week's launches (replaced by
+  a per-task table, the detail is in Agents).
 
-- Brief du jour : les `sections` de `data/brief.json`. Sur l'accueil, carte dépliée tant qu'il n'est pas lu (un clic
-  sur un résumé l'affiche en entier, avec ses liens), puis une ligne ; « lu » est gardé dans le navigateur
-  (`briefDigestRead`, date et heure du brief).
-- Métriques : `android` de `data/brief.json` (verdict, summary, metrics, chart, et en option `details` =
-  `[{title, text, links}]`). Le serveur garde une ligne par jour et les revenus quotidiens dans
-  `data/android-history.json` (le brief ne donne que 8 jours) ; la page les affiche sur 8, 30 ou 90 jours.
+- Brief of the day: the `sections` of `data/brief.json`. On the home, card unfolded as long as it is unread (a click
+  on a summary shows it in full, with its links), then one line; "read" is kept in the browser
+  (`briefDigestRead`, date and time of the brief).
+- Android: `android` of `data/brief.json` (verdict, summary, metrics, chart, and optionally `details` =
+  `[{title, text, links}]`). The server keeps one line per day and the daily revenue in
+  `data/android-history.json` (the brief only gives 8 days); the page shows them over 8, 30 or 90 days.
 
-## Assistant : collecteurs, boîte de réponse, agenda, capture, semaine
+## Assistant: collectors, reply box, calendar, capture, week
 
-- `jobs.js` : deux collecteurs en lecture seule (sans terminal, fichiers, Chrome ni envoi), lancés par le serveur en
-  semaine et à la demande (`POST /api/jobs/<nom>/run`). `android` (9 h, 13 h, 17 h) écrit `data/android-live.json` ;
-  `inbox` (9 h, 11 h, 14 h, 16 h, 18 h) écrit `data/inbox.json`. Horaires dans `JOBS`. Ils tournent sur l'abonnement Claude, comme les agents.
-  `BRIEF_NO_JOBS=1` coupe les passages automatiques.
-- Vue « À répondre » : chaque message a une réponse proposée, modifiable. Slack part par un agent qui n'a droit qu'à
-  l'envoi ; un mail devient un brouillon Gmail. Rien ne part sans clic.
-- Agenda : « Accepter » / « Décliner » sur une invitation sans réponse (agenda principal, `calendarLabel` : agent limité à l'agenda ; autres
-  agendas : agent normal par Chrome) ; « Préparer » crée une tâche et lance l'agent de préparation.
-- Journal des actions : `actionsOf` dans `server.js` tire du journal d'un lancement ce que l'agent a fait (commandes,
-  fichiers, agenda, tickets, brouillons, routines, Chrome), gardé dans `actions` du lancement.
-- Capture rapide : `POST /api/tasks/quick` crée la tâche avec le texte tapé, puis `classifyTask` (`digest.js`) la range.
-- `public/more.js` : code de ces vues, chargé avant le script de `index.html`. Recherche globale (⌘K), vue « Semaine ».
+- `jobs.js`: two read-only collectors (no terminal, files, Chrome or sending), launched by the server on
+  weekdays and on demand (`POST /api/jobs/<name>/run`). `android` (9 am, 1 pm, 5 pm) writes `data/android-live.json`;
+  `inbox` (9 am, 11 am, 2 pm, 4 pm, 6 pm) writes `data/inbox.json`. Hours in `JOBS`. They run on the Claude subscription, like the agents.
+  `BRIEF_NO_JOBS=1` turns off the automatic runs.
+- "To reply" view: each message has a proposed, editable answer. Slack goes through an agent that is only allowed
+  to send; a mail becomes a Gmail draft. Nothing goes out without a click.
+- Calendar: "Accept" / "Decline" on an invitation with no answer (main calendar, `calendarLabel`: agent limited to the calendar; other
+  calendars: normal agent through Chrome); "Prepare" creates a task and launches the preparation agent.
+- Action log: `actionsOf` in `server.js` extracts from a run's log what the agent did (commands,
+  files, calendar, tickets, drafts, routines, Chrome), kept in `actions` of the run.
+- Quick capture: `POST /api/tasks/quick` creates the task with the typed text, then `classifyTask` (`digest.js`) files it.
+- `public/more.js`: code of these views, loaded before the script of `index.html`. Global search (⌘K), "Week" view.
 
-## Usage de l'abonnement
+## Subscription usage
 
-Pas de prix affiché : les agents tournent sur l'abonnement Claude. Chaque lancement garde ses `tokens` (envoyés, reçus,
-cache écrit, cache relu) ; la page affiche envoyés + reçus + cache écrit. Claude Code annonce pendant chaque lancement où
-en est le quota (fenêtre de 5 h et semaine) : le dernier état est gardé dans `data/plan.json` et affiché en bas du menu
-et dans la vue « Semaine ». Sans agent en cours, le serveur le redemande au plus toutes les 10 minutes tant que la page est ouverte
-(`probePlan` : un appel Haiku sans outil, environ 2 500 tokens) ; un clic sur le bloc le redemande tout de suite.
+No price shown: agents run on the Claude subscription. Each run keeps its `tokens` (sent, received,
+cache written, cache read); the page shows sent + received + cache written. Claude Code announces during each run where
+the quota stands (5 h window and week): the last state is kept in `data/plan.json` and shown at the bottom of the menu
+and in the "Week" view. With no agent running, the server asks again at most every 10 minutes while the page is open
+(`probePlan`: one Haiku call without tools, about 2,500 tokens); a click on the block asks again right away.
 
-## Fichiers joints
+## Attached files
 
-Photos, vidéos, PDF… se joignent à une tâche depuis son panneau (bouton, glisser-déposer, coller) ou par le trombone
-d'une zone de réponse. Ils sont gardés dans `data/files/<tâche>/` (2 Go par fichier au plus). À chaque lancement, l'agent
-reçoit leurs chemins ; à une réponse, seulement ceux ajoutés depuis le dernier échange. Les noms transmis sont gardés
-dans `attached` du lancement. Routes : `POST /api/tasks/<id>/files` (corps = le fichier, nom dans `X-Filename`),
-`GET` et `DELETE /api/tasks/<id>/files/<nom>`.
+Photos, videos, PDFs… attach to a task from its panel (button, drag and drop, paste) or with the paperclip
+of a reply area. They are kept in `data/files/<task>/` (2 GB per file at most). At each launch, the agent
+receives their paths; on a reply, only those added since the last exchange. The names passed on are kept
+in `attached` of the run. Routes: `POST /api/tasks/<id>/files` (body = the file, name in `X-Filename`),
+`GET` and `DELETE /api/tasks/<id>/files/<name>`.
 
-## Pull requests (vue « PR »)
+## Pull requests ("PR" view)
 
-`github.js` lit GitHub avec le `gh` du Mac (compte déjà connecté), sans modèle : un seul appel GraphQL, gardé 3 minutes, relancé quand la page est ouverte (bouton « Actualiser » pour forcer).
-- **À relire** : PR ouvertes où ta relecture est demandée, plus celles que tu as déjà relues et où l'auteur a poussé des commits depuis. « Préparer la relecture » crée une tâche et lance un agent qui lit la PR et te prépare tes remarques, sans rien publier sur GitHub.
-- **Mes PR** : état de la CI, relecteurs attendus, approbations, changements demandés, discussions ouvertes, « Prête à fusionner ».
-Seules les PR modifiées ces 21 derniers jours apparaissent (`RECENT_DAYS`). Le badge du menu compte les PR à relire.
+`github.js` reads GitHub with the Mac's `gh` (account already signed in), without a model: a single GraphQL call, kept 3 minutes, rerun when the page is open ("Refresh" button to force it).
+- **To review**: open PRs where your review is requested, plus those you already reviewed and where the author has pushed commits since. "Prepare the review" creates a task and launches an agent that reads the PR and prepares your remarks, publishing nothing on GitHub.
+- **My PRs**: CI state, expected reviewers, approvals, changes requested, open discussions, "Ready to merge".
+Only PRs modified in the last 21 days appear (`RECENT_DAYS`). The menu badge counts the PRs to review.

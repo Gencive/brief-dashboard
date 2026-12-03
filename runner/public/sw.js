@@ -1,6 +1,7 @@
-// Service worker de l'app Brief.
-// Garde la page, le manifeste et les icônes en cache pour que l'app s'ouvre même si le Mac ne répond pas
-// (réseau d'abord, cache en secours). Les données (/api/…) ne passent jamais par le cache.
+// Service worker of the Brief app.
+// Keeps the page, the manifest and the icons in cache so the app opens even when the Mac does not answer
+// (network first, cache as a fallback). Data (/api/…) never goes through the cache.
+// No access to t() here: the rare fallback strings stay in plain English.
 const SHELL = 'brief-shell-v1';
 const KEEP = /^\/($|index\.html$|manifest\.webmanifest$|icons\/)/;
 const PRECACHE = ['/', '/manifest.webmanifest', '/icons/brief-192.png'];
@@ -22,12 +23,12 @@ async function shell(request) {
   }
 }
 
-// Notifications envoyées par le Mac (push.js) : un agent pose une question, un message est à valider, un agent a échoué.
+// Notifications sent by the Mac (push.js): an agent asks a question, a message is waiting for approval, an agent failed.
 self.addEventListener('push', (e) => {
   let d = {}; try { d = e.data.json(); } catch {}
   e.waitUntil(self.registration.showNotification(d.title || 'Brief', { body: d.body || '', tag: d.tag || 'brief', renotify: true, icon: '/icons/brief-192.png', data: { url: d.url || '/#agents' } }));
 });
-// Appui sur la notification : ramène l'app déjà ouverte sur la vue Agents, sinon l'ouvre dessus.
+// Tap on the notification: brings the already open app to the Agents view, otherwise opens it there.
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const url = (e.notification.data && e.notification.data.url) || '/#agents';

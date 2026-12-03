@@ -1,10 +1,10 @@
-// Chantiers du Brief (fichier et code nommés « projects » : un chantier = l'ancien « projet »).
-// Vocabulaire : un DÉPÔT est le code d'une app ou d'un outil (repo git, permanent) ; un CHANTIER est un objectif de code
-// dans un ou plusieurs dépôts, sur sa propre branche et dans sa propre copie de travail (worktree), qui finit par une PR
-// ou un merge ; une TÂCHE est une action ponctuelle, qui appartient parfois à un chantier.
-// Aucun modèle ici : recensement des dépôts du Mac, création des copies de travail, état git, rattachement des tâches
-// par mots-clés, premier push vers un dépôt GitHub privé.
-// Utilisé par server.js, store.js et tools/project.js (ligne de commande pour les agents et les routines).
+// Projects of the Brief (a "project" here is a body of work: formerly called "chantier" in French).
+// Vocabulary: a REPOSITORY is the code of an app or a tool (git repo, permanent); a PROJECT is a code goal spanning one or
+// more repositories, on its own branch and in its own working copy (worktree), ending with a PR or a merge; a TASK is a
+// one-off action, which sometimes belongs to a project.
+// No model here: inventory of the Mac's repositories, creation of working copies, git state, attaching tasks by keywords,
+// first push to a private GitHub repository.
+// Used by server.js, store.js and tools/project.js (command line for agents and routines).
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -12,12 +12,13 @@ const { execFileSync } = require('child_process');
 
 const HOME = process.env.HOME;
 const C = require('./config');
-const PC = C.cfg.projects || {}; // réglages des chantiers dans config.json : roots, worktrees, newRepos, defaultRepos
+const { t } = require('./i18n');
+const PC = C.cfg.projects || {}; // project settings in config.json : roots, worktrees, newRepos, defaultRepos
 const DATA = C.DATA, FILE = path.join(DATA, 'projects.json'), LOGS = path.join(DATA, 'projects');
 const exp = (p) => String(p).replace(/^~(?=$|\/)/, HOME);
-const ROOT = exp(PC.worktrees || path.join(HOME, 'Documents', 'chantiers')); // copies de travail : ~/Documents/chantiers/<chantier>/<dépôt>
-const NEW_REPOS = exp(PC.newRepos || path.join(HOME, 'Documents'));           // nouveaux dépôts : ~/Documents/<nom>
-const SCAN = [path.join(HOME, 'Documents'), HOME];       // où chercher les dépôts (3 niveaux sous Documents, 1 sous ~)
+const ROOT = exp(PC.worktrees || path.join(HOME, 'Documents', 'chantiers')); // working copies: ~/Documents/chantiers/<project>/<repository>
+const NEW_REPOS = exp(PC.newRepos || path.join(HOME, 'Documents'));           // new repositories: ~/Documents/<name>
+const SCAN = [path.join(HOME, 'Documents'), HOME];       // where to look for repositories (3 levels under Documents, 1 under ~)
 const STATUSES = ['active', 'paused', 'done'];
 
 const read = () => { try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { return []; } };
@@ -32,20 +33,20 @@ const list = () => read();
 const get = (id) => read().find((p) => p.id === id) || null;
 const active = () => read().filter((p) => p.status === 'active');
 
-// ---------- dépôts du Mac ----------
-// Dépôts git « principaux » (.git est un dossier ; ni copie de travail, ni sous-module, ni dépôt rangé dans un autre).
+// ---------- repositories of the Mac ----------
+// "Main" git repositories (.git is a folder; not a working copy, not a submodule, not a repository stored inside another).
 let repoCache = null;
 function repos(fresh) {
   if (repoCache && !fresh && Date.now() - repoCache.at < 5 * 60000) return repoCache.list;
   const found = [], skip = /^(node_modules|Library|\.Trash|chantiers|projets|build|Pods|DerivedData)$/;
   const walk = (dir, depth) => { let ents; try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
-    if (ents.some((e) => e.name === '.git' && e.isDirectory())) { found.push(dir); return; } // on ne descend pas dans un dépôt
+    if (ents.some((e) => e.name === '.git' && e.isDirectory())) { found.push(dir); return; } // we do not descend into a repository
     if (depth <= 0) return;
     for (const e of ents) if (e.isDirectory() && !e.name.startsWith('.') && !skip.test(e.name)) walk(path.join(dir, e.name), depth - 1); };
   walk(SCAN[0], 3); for (const e of fs.readdirSync(HOME, { withFileTypes: true })) if (e.isDirectory() && !e.name.startsWith('.') && !['Documents', 'Library', 'Applications', 'Desktop', 'Downloads', 'Movies', 'Music', 'Pictures', 'Public'].includes(e.name)) walk(path.join(HOME, e.name), 1);
   const list = [...new Set(found)].map((d) => { const url = tryGit(d, 'remote', 'get-url', 'origin');
     return { name: path.basename(d), path: d, remote: url ? url.replace(/^.*github\.com[:/]/, '').replace(/\.git$/, '') : null,
-      base: defaultBranch(d), group: !d.startsWith(path.join(HOME, 'Documents') + path.sep) ? 'Perso' : path.relative(path.join(HOME, 'Documents'), path.dirname(d)).split(path.sep)[0] || 'Documents' }; })
+      base: defaultBranch(d), group: !d.startsWith(path.join(HOME, 'Documents') + path.sep) ? t('Personal') : path.relative(path.join(HOME, 'Documents'), path.dirname(d)).split(path.sep)[0] || 'Documents' }; })
     .sort((a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name));
   repoCache = { at: Date.now(), list }; return list;
 }
@@ -54,53 +55,53 @@ function defaultBranch(d) { const h = tryGit(d, 'symbolic-ref', '--short', 'refs
   return tryGit(d, 'branch', '--show-current') || 'main'; }
 const hasRemote = (d) => !!tryGit(d, 'remote', 'get-url', 'origin');
 
-// ---------- création ----------
-// opts : { name, description, keywords: [..], repos: [chemin d'un dépôt existant, …], newRepo: 'nom' (crée ~/Documents/<nom>),
-//          direct: bool (un seul dépôt : travailler dans le dépôt lui-même, sans copie à part), base, branch }
+// ---------- creation ----------
+// opts: { name, description, keywords: [..], repos: [path of an existing repository, …], newRepo: 'name' (creates ~/Documents/<name>),
+//          direct: bool (a single repository: work in the repository itself, without a separate copy), base, branch }
 function create(opts) {
-  const name = String(opts.name || '').trim(); if (!name) throw new Error('nom manquant');
-  const all = read(); let id = slug(name) || 'chantier'; while (all.some((p) => p.id === id)) id += '-2';
+  const name = String(opts.name || '').trim(); if (!name) throw new Error(t('Name missing'));
+  const all = read(); let id = slug(name) || 'project'; while (all.some((p) => p.id === id)) id += '-2';
   const branch = String(opts.branch || `feature/${id}`).replace(/[^\w./-]/g, '');
   let paths = (opts.repos || []).map(String);
   if (!paths.length && !opts.newRepo) paths = (PC.defaultRepos || []).map(exp);
-  if (!paths.length && !opts.newRepo) throw new Error('aucun dépôt indiqué (repos), et pas de defaultRepos dans config.json');
+  if (!paths.length && !opts.newRepo) throw new Error(t('No repository given (repos), and no defaultRepos in config.json'));
   const known = new Map(repos(true).map((r) => [r.path, r]));
-  for (const p of paths) if (!known.has(p)) throw new Error(`dépôt inconnu : ${p}`);
-  if (opts.direct && (paths.length !== 1 || opts.newRepo)) throw new Error('le travail direct ne vaut que pour un seul dépôt existant');
+  for (const p of paths) if (!known.has(p)) throw new Error(t('Unknown repository: {path}', { path: p }));
+  if (opts.direct && (paths.length !== 1 || opts.newRepo)) throw new Error(t('Direct work only applies to a single existing repository'));
   const made = [], created = [];
   try {
-    if (opts.newRepo) { // nouveau dépôt : git init, un README, premier commit ; pas de remote tant qu'on n'a pas poussé
+    if (opts.newRepo) { // new repository: git init, a README, first commit; no remote until we have pushed
       const rname = slug(opts.newRepo) || id, dir = path.join(NEW_REPOS, rname);
-      if (fs.existsSync(dir)) throw new Error(`le dossier existe déjà : ${tilde(dir)}`);
+      if (fs.existsSync(dir)) throw new Error(t('The folder already exists: {path}', { path: tilde(dir) }));
       fs.mkdirSync(dir, { recursive: true }); created.push(dir);
       git(dir, 'init', '-q', '-b', 'main');
       fs.writeFileSync(path.join(dir, 'README.md'), `# ${name}\n\n${opts.description || ''}\n`);
       fs.writeFileSync(path.join(dir, '.gitignore'), 'node_modules/\n.DS_Store\n.env\n*.log\n');
-      git(dir, 'add', '-A'); git(dir, 'commit', '-q', '-m', `Création du dépôt ${rname}`);
+      git(dir, 'add', '-A'); git(dir, 'commit', '-q', '-m', `Create repository ${rname}`);
       made.push({ repo: rname, path: dir, main: dir, base: 'main', direct: true, created: true }); repoCache = null;
     }
     for (const main of paths) {
       const r = known.get(main), base = String(opts.base || r.base).replace(/[^\w./-]/g, '');
       if (opts.direct) { made.push({ repo: r.name, path: main, main, base, direct: true }); continue; }
       const dir = path.join(ROOT, id, r.name);
-      if (fs.existsSync(dir)) throw new Error(`le dossier existe déjà : ${tilde(dir)}`);
+      if (fs.existsSync(dir)) throw new Error(t('The folder already exists: {path}', { path: tilde(dir) }));
       const remote = hasRemote(main); if (remote) git(main, 'fetch', '--quiet', 'origin', base);
       const exists = tryGit(main, 'rev-parse', '--verify', '--quiet', `refs/heads/${branch}`) || (remote && tryGit(main, 'ls-remote', '--heads', 'origin', branch));
       fs.mkdirSync(path.dirname(dir), { recursive: true });
-      if (exists) { if (remote) tryGit(main, 'fetch', '--quiet', 'origin', branch); git(main, 'worktree', 'add', dir, branch); } // branche existante : on la reprend
+      if (exists) { if (remote) tryGit(main, 'fetch', '--quiet', 'origin', branch); git(main, 'worktree', 'add', dir, branch); } // existing branch: we pick it up
       else git(main, 'worktree', 'add', '-b', branch, dir, remote ? `origin/${base}` : base);
       made.push({ repo: r.name, path: dir, main, base });
-      // ce que git ne versionne pas mais dont le build a besoin
+      // what git does not version but the build needs
       for (const f of ['local.properties', '.env', '.env.local']) if (fs.existsSync(path.join(main, f)) && !fs.existsSync(path.join(dir, f))) fs.copyFileSync(path.join(main, f), path.join(dir, f));
       if (fs.existsSync(path.join(main, 'keystores'))) for (const f of fs.readdirSync(path.join(main, 'keystores')))
         if (!fs.existsSync(path.join(dir, 'keystores', f))) { fs.mkdirSync(path.join(dir, 'keystores'), { recursive: true }); fs.symlinkSync(path.join(main, 'keystores', f), path.join(dir, 'keystores', f)); }
       if (fs.existsSync(path.join(main, 'node_modules')) && !fs.existsSync(path.join(dir, 'node_modules'))) fs.symlinkSync(path.join(main, 'node_modules'), path.join(dir, 'node_modules'));
       if (fs.existsSync(path.join(dir, '.gitmodules'))) git(dir, 'submodule', 'update', '--init', '--recursive', '--quiet');
     }
-  } catch (e) { // on défait ce qui a été créé pour ne pas laisser un chantier à moitié fait
+  } catch (e) { // undo what was created so as not to leave a half-made project
     for (const m of made) if (!m.direct) tryGit(m.main, 'worktree', 'remove', '--force', m.path);
     for (const d of created) fs.rmSync(d, { recursive: true, force: true });
-    throw new Error(`création impossible : ${String(e.stderr || e.message).trim().split('\n').slice(-2).join(' ')}`);
+    throw new Error(t('Could not create: {why}', { why: String(e.stderr || e.message).trim().split('\n').slice(-2).join(' ') }));
   }
   const words = [...new Set([...(opts.keywords || []), name].map((k) => String(k).trim()).filter(Boolean))].slice(0, 20);
   const p = { id, name, description: String(opts.description || '').slice(0, 2000), keywords: words, status: 'active', branch: made.every((m) => m.direct) ? null : branch,
@@ -108,23 +109,23 @@ function create(opts) {
   all.push(p); write(all); return p;
 }
 
-// ---------- premier push : dépôt GitHub privé ----------
-// Pousse la branche de chaque copie du chantier. Un dépôt sans remote reçoit d'abord un dépôt GitHub PRIVÉ (jamais public),
-// créé avec gh sous le compte connecté. Renvoie ce qui a été fait, dépôt par dépôt.
+// ---------- first push: private GitHub repository ----------
+// Pushes the branch of each copy of the project. A repository without a remote first gets a PRIVATE GitHub repository (never public),
+// created with gh under the connected account. Returns what was done, repository by repository.
 function push(id) {
-  const p = get(id); if (!p) throw new Error('chantier inconnu');
+  const p = get(id); if (!p) throw new Error(t('Unknown project'));
   return p.repos.map((r) => { const main = r.main || r.path, out = { repo: r.repo };
     if (!hasRemote(main)) {
       execFileSync('gh', ['repo', 'create', r.repo, '--private', '--source', main, '--remote', 'origin', '--description', String(p.description || p.name).slice(0, 300)], { encoding: 'utf8', timeout: 120000, stdio: ['ignore', 'pipe', 'pipe'] });
       out.createdRemote = tryGit(main, 'remote', 'get-url', 'origin'); repoCache = null;
-      if (!r.direct) tryGit(main, 'push', '-u', 'origin', r.base); // la branche de base existe aussi sur GitHub, pour les PR
+      if (!r.direct) tryGit(main, 'push', '-u', 'origin', r.base); // the base branch also exists on GitHub, for PRs
     }
-    const br = tryGit(r.path, 'branch', '--show-current'); if (!br) throw new Error(`${r.repo} : pas de branche courante`);
+    const br = tryGit(r.path, 'branch', '--show-current'); if (!br) throw new Error(t('{repo}: no current branch', { repo: r.repo }));
     git(r.path, 'push', '-u', 'origin', br); out.pushed = br; return out; });
 }
 
 function update(id, patch) {
-  const all = read(), i = all.findIndex((p) => p.id === id); if (i < 0) throw new Error('projet inconnu : ' + id);
+  const all = read(), i = all.findIndex((p) => p.id === id); if (i < 0) throw new Error(t('Unknown project: {id}', { id }));
   const p = { ...all[i] };
   if (STATUSES.includes(patch.status)) p.status = patch.status;
   if (typeof patch.description === 'string') p.description = patch.description.slice(0, 2000);
@@ -133,7 +134,7 @@ function update(id, patch) {
   p.updated = now(); all[i] = p; write(all); return p;
 }
 
-// ---------- état git de chaque worktree (rapide, sans réseau) ----------
+// ---------- git state of each worktree (fast, no network) ----------
 function gitState(p) {
   return p.repos.map((r) => { if (!fs.existsSync(r.path)) return { ...r, missing: true };
     const st = tryGit(r.path, 'status', '--porcelain=v1', '-b') || '', lines = st.split('\n'), head = lines[0] || '';
@@ -144,9 +145,9 @@ function gitState(p) {
     return { ...r, base, remote: remote ? tryGit(main, 'remote', 'get-url', 'origin').replace(/^.*github\.com[:/]/, '').replace(/\.git$/, '') : null, branch: tryGit(r.path, 'branch', '--show-current'), changed: lines.slice(1).filter(Boolean).length, ahead, behind, commits: Number(vs || 0), last }; });
 }
 
-// ---------- rattacher une tâche à un projet (système 1 : mots-clés, pas de modèle) ----------
-// Renvoie { id, score, why } si un seul projet actif ressort clairement, sinon null. Un mot-clé de plus de 3 lettres
-// trouvé en entier dans le texte compte 2, un mot du nom 1 ; il faut au moins 2 et une avance nette sur le second.
+// ---------- attach a task to a project (system 1: keywords, no model) ----------
+// Returns { id, score, why } if a single active project clearly stands out, otherwise null. A keyword of more than 3 letters
+// found whole in the text counts 2, a word of the name 1; at least 2 is needed and a clear lead over the second.
 const norm = (s) => ' ' + String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9#-]+/g, ' ') + ' ';
 function match(text) {
   const t = norm(text); if (t.trim().length < 3) return null;
@@ -159,18 +160,18 @@ function match(text) {
   return a;
 }
 
-// ---------- ce qu'on dit à un agent qui travaille dans un chantier ----------
+// ---------- what we tell an agent working in a project ----------
 function brief(p) {
   const cli = `node ${path.join(__dirname, 'tools', 'project.js')}`;
   const copies = p.repos.filter((r) => !r.direct), direct = p.repos.filter((r) => r.direct);
-  const lines = [`Chantier « ${p.name} » (${p.id}) : ${p.description || 'pas de description'}`];
+  const lines = [`Project "${p.name}" (${p.id}): ${p.description || 'no description'}`];
   const mainOf = (r) => r.main || ((repos().find((x) => x.name === r.repo) || {}).path) || '';
-  if (copies.length) lines.push(`Travaille uniquement dans ${copies.length > 1 ? 'ses copies' : 'sa copie'} de travail, jamais dans ${copies.length > 1 ? 'les dépôts principaux' : 'le dépôt principal'} (${copies.map((r) => tilde(mainOf(r))).filter(Boolean).join(', ')}) ni dans la copie d'un autre chantier :`,
-    ...copies.map((r) => `- ${r.repo} : ${r.path} (branche ${p.branch}, partie de ${r.base || p.base})`));
-  if (direct.length) lines.push(`Ce chantier travaille directement dans le dépôt, sans copie à part :`, ...direct.map((r) => `- ${r.repo} : ${r.path} (branche ${r.base || 'main'})`),
-    `Ce dépôt peut faire tourner un service en direct (ex. un dashboard) : vérifie après chaque changement que le service fonctionne encore, et préviens si un redémarrage est nécessaire.`);
-  lines.push(`Pour pousser : \`${cli} push ${p.id}\` (au premier push d'un dépôt qui n'a pas de GitHub, il crée un dépôt GitHub privé). Ne crée jamais de dépôt public, et ne pousse que si la demande le prévoit.`,
-    `Avant de modifier, regarde \`git status\` : un autre agent du même chantier a pu laisser du travail en cours.`);
+  if (copies.length) lines.push(`Work only in ${copies.length > 1 ? 'its working copies' : 'its working copy'}, never in ${copies.length > 1 ? 'the main repositories' : 'the main repository'} (${copies.map((r) => tilde(mainOf(r))).filter(Boolean).join(', ')}) nor in another project's copy:`,
+    ...copies.map((r) => `- ${r.repo}: ${r.path} (branch ${p.branch}, started from ${r.base || p.base})`));
+  if (direct.length) lines.push(`This project works directly in the repository, without a separate copy:`, ...direct.map((r) => `- ${r.repo}: ${r.path} (branch ${r.base || 'main'})`),
+    `This repository may run a live service (e.g. a dashboard): after each change, check that the service still works, and warn if a restart is needed.`);
+  lines.push(`To push: \`${cli} push ${p.id}\` (on the first push of a repository that has no GitHub repository, it creates a private GitHub repository). Never create a public repository, and only push if the request calls for it.`,
+    `Before modifying anything, look at \`git status\`: another agent on the same project may have left work in progress.`);
   return lines.join('\n');
 }
 

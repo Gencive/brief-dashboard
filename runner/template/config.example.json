@@ -1,9 +1,10 @@
 {
   "user": { "name": "", "email": "", "role": "", "company": "" },
+  "lang": "en",
   "port": 8790,
   "scopes": [
-    { "id": "travail", "label": "Travail", "hint": "travail : appli, équipe, release" },
-    { "id": "perso", "label": "Perso", "hint": "perso : maison, famille, achats, santé, ce tableau Brief lui-même" }
+    { "id": "work", "label": "Work", "hint": "work: product, team, releases" },
+    { "id": "personal", "label": "Personal", "hint": "personal: home, family, purchases, health, this Brief itself" }
   ],
   "slackWorkspace": "",
   "calendarLabel": "Google",

@@ -1,7 +1,7 @@
-// Embeddings de phrases sur le Mac, sans réseau ni modèle Claude (framework NaturalLanguage d'Apple).
-// Entrée : une ligne JSON par texte {"id":"…","text":"…"} sur stdin. Sortie : une ligne JSON par texte
-// {"id":"…","v":[…]} (vecteur normé, 640 dimensions en français), ou {"id":"…","v":null} si le texte est vide.
-// Compilation : swiftc -O embed.swift -o embed   (fait par install.sh ; le binaire n'est pas versionné)
+// Sentence embeddings on the Mac, with no network and no Claude model (Apple's NaturalLanguage framework).
+// Input: one JSON line per text {"id":"…","text":"…"} on stdin. Output: one JSON line per text
+// {"id":"…","v":[…]} (normalized vector, 640 dimensions for French), or {"id":"…","v":null} if the text is empty.
+// Compilation: swiftc -O embed.swift -o embed   (done by install.sh; the binary is not versioned)
 import Foundation
 import NaturalLanguage
 

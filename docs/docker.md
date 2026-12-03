@@ -1,39 +1,38 @@
-# Essayer le Brief dans Docker
+# Try the Brief in Docker
 
-Pour voir le Brief sur une machine vierge sans toucher à la sienne. Le conteneur est un Linux : pas de service
-launchd, pas de Tailscale, pas de Chrome piloté. Le reste marche : page, tâches, réflexes, vues, actions, sauvegarde,
-mise à jour, agents Claude une fois connecté.
-
-```sh
-docker compose up -d --build        # construit et lance ; page sur http://localhost:8791
-docker compose logs -f brief        # journal du serveur
-docker compose exec brief claude    # première fois : /login pour connecter Claude (lien à ouvrir dans ton navigateur)
-```
-
-## Jouer l'onboarding comme un nouvel utilisateur
+To see the Brief on a blank machine without touching yours. The container is Linux: no launchd service, no Tailscale,
+no driven Chrome. The rest works: page, tasks, reflexes, views, actions, backup, update, Claude agents once connected.
 
 ```sh
-docker compose exec brief claude    # dans /app, puis écris : installe-moi le Brief
+docker compose up -d --build        # builds and starts; page on http://localhost:8791
+docker compose logs -f brief        # server log
+docker compose exec brief claude    # first time: /login to connect Claude (link to open in your browser)
 ```
 
-Claude lit `CLAUDE.md`, puis déroule le skill `brief-onboarding` (entretien, config, accueil, vues). Dans le conteneur
-il saute l'installation du service et le téléphone. Recharge http://localhost:8791 pour voir le résultat ; une
-modification de `config.json` demande `docker compose restart brief`.
+## Play the onboarding as a new user
 
-## Essayer sans connecter Claude
+```sh
+docker compose exec brief claude    # in /app, then write: install the Brief for me
+```
 
-Copie l'exemple complet (réflexe + écran + tuile + carte + bouton), puis relance :
+Claude reads `CLAUDE.md`, then runs the `brief-onboarding` skill (interview, config, home, views). In the container it
+skips the service installation and the phone setup. Reload http://localhost:8791 to see the result; a change to
+`config.json` needs `docker compose restart brief`.
+
+## Try without connecting Claude
+
+Copy the complete example (reflex + screen + tile + card + button), then restart:
 
 ```sh
 docker compose exec brief sh -c 'cp examples/reflexes/*.js ~/.brief/reflexes/ && cp examples/views/*.js ~/.brief/views/ && cp examples/actions/*.js ~/.brief/actions/'
 docker compose restart brief
 ```
 
-## Repartir de zéro
+## Start from scratch
 
 ```sh
-docker compose down -v              # supprime aussi le volume : données, config et connexion Claude du conteneur
+docker compose down -v              # also deletes the volume: data, config and the container's Claude login
 ```
 
-Ce qui est à la personne vit dans le volume `brief-home` (`/home/brief`), le code dans `/app`. Reconstruire l'image
-(`up -d --build`) met le code à jour sans toucher au volume.
+What belongs to the person lives in the `brief-home` volume (`/home/brief`), the code in `/app`. Rebuilding the image
+(`up -d --build`) updates the code without touching the volume.

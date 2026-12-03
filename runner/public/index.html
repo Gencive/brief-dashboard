@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Brief</title>
 <meta name="theme-color" content="#F9FAF9">
 <script>
-/* Thème avant le premier rendu (pas de flash). Choix gardé sur l'appareil : auto (suit le système), light ou dark. */
+/* Theme before the first paint (no flash). The choice is kept on the device: auto (follows the system), light or dark. */
 (() => {
   const mq = matchMedia('(prefers-color-scheme: dark)');
   const apply = () => {
@@ -39,10 +39,10 @@
   --shadow:0 1px 2px rgba(16,24,16,.04);
   font-family:"Plus Jakarta Sans",-apple-system,"Segoe UI",sans-serif;
 }
-/* Rien de lisible ni d'interactif au-dessus de var(--safe-top) (même règle que le dashboard maison). */
+/* Nothing readable or interactive above var(--safe-top) (same rule as the home dashboard). */
 :root{--safe-top:env(safe-area-inset-top,0px)}
 @media (display-mode:standalone){:root{--safe-top:calc(env(safe-area-inset-top,0px)*1.3)}}
-/* ---------- thème sombre : data-theme posé sur <html> par le script de tête (choix Auto/Clair/Sombre en pied de page) ---------- */
+/* ---------- dark theme: data-theme set on <html> by the head script (Auto/Light/Dark choice in the footer) ---------- */
 :root[data-theme="dark"]{color-scheme:dark;
   --bg:#0B0E0C; --panel:#151916; --card:#1B201C; --ink:#E8ECE9; --soft:#A2AAA4; --mute:#737B75; --line:#2A312C;
   --g700:#2E8F57; --g600:#38A566; --g100:#173524; --amber:#E0A732; --amber-bg:#3A2E12; --red:#EF6B6B; --red-bg:#3D1B1B; --blue:#6E95EC;
@@ -186,7 +186,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .sendbox{border-top:1px solid var(--line);padding:14px;background:#f6fbf8}
 .sendbox textarea{width:100%;min-height:90px;border:1.5px solid #cfe6d8;border-radius:12px;padding:10px;font:13.5px/1.5 inherit;font-family:inherit;margin-top:8px}
 .sendbox .row{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
-/* vue Agents : une carte par conversation, rangée par état */
+/* Agents view: one card per conversation, grouped by state */
 .agsec{margin-bottom:16px}
 .agsec .count{background:var(--panel);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;color:var(--soft)}
 .agsec.needs .count{background:var(--amber-bg);color:#9a6a08}
@@ -205,39 +205,39 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .digest b{font-weight:600}
 .mtabs{overflow-x:auto;max-width:100%;scrollbar-width:none}
 [data-go]{cursor:pointer}
-/* tuiles de l'accueil : une bande compacte, les tâches arrivent plus haut */
+/* home tiles: a compact strip, tasks come higher on the page */
 .stats{gap:12px} .stat{padding:14px 18px} .stat h3{font-size:13px;font-weight:600;color:var(--soft)} .stat.hero h3{color:#d3efdc}
 .stat .n{font-size:30px;margin:4px 0 2px} .stat .arrow{display:none} .stat .sub{font-size:12px}
 #sAndroid{font-size:19px!important;margin:9px 0 7px!important}
 @media (max-width:860px){.stat{padding:12px 14px}.stat .n{font-size:26px}#sAndroid{font-size:17px!important}}
-/* ligne de résumé du dernier agent, sous une tâche */
+/* summary line of the last agent, under a task */
 .tsum{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;margin:10px 0 0 54px;width:calc(100% - 54px);padding:9px 12px;border-radius:12px;background:var(--panel);font-size:13px}
 .tsum:hover{background:#eef3ef} .tsum .st{flex:none} .tsum .txt{flex:1;min-width:0;color:var(--soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .tsum .src{flex:none;white-space:nowrap}
 @media (max-width:860px){.tsum{margin-left:0;width:100%;flex-wrap:wrap}}
-/* capture rapide */
+/* quick capture */
 .capture{display:flex;gap:8px;margin:0 0 6px} .capture input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:999px;padding:10px 16px;font:inherit;font-size:14px;background:#fff;color:var(--ink)} .capture input:focus{outline:0;border-color:var(--g600)}
 @media (max-width:860px){.capture input{font-size:16px}}
-/* recherche globale */
+/* global search */
 #results{margin-bottom:16px} .rgroup{margin-top:6px} .ritem{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:10px} .ritem:hover{background:var(--panel)} .ritem b{font-weight:600} .ritem p{margin:2px 0 0;color:var(--soft);font-size:13px}
-/* journal des actions d'un agent */
+/* log of an agent's actions */
 .didlist{padding:10px 14px;border-top:1px solid var(--line);font-size:12.5px;background:#fbfcfb} .didlist b{font-weight:600} .didlist ul{margin:6px 0 0;padding-left:18px;color:var(--soft)} .didlist li{margin:2px 0;overflow-wrap:anywhere} .didlist li.more{list-style:none;margin-left:-18px}
 .ag>.didlist{border:0;padding:8px 0 0;background:none}
 .funnel{margin:0;padding:0;list-style:none} .funnel li{padding:8px 0;border-top:1px solid var(--line)} .funnel li:first-child{border-top:0} .funnel b{font-weight:600} .funnel span{display:block;color:var(--soft);font-size:12.5px}
-/* à répondre */
+/* to reply */
 .inblist{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:16px;align-items:start} .inb.urgent{box-shadow:0 0 0 1.5px #f3c4c4}
 .inb textarea{width:100%;margin-top:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:13.5px;line-height:1.5;resize:vertical;background:#fff;color:var(--ink)} .inb textarea:focus{outline:0;border-color:var(--g600)}
 .inb .digest{border:0;border-radius:12px;margin-top:10px}
 @media (max-width:860px){.inblist{grid-template-columns:1fr}.inb textarea{font-size:16px}}
-/* agenda actionnable */
+/* actionable agenda */
 .evact{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:5px} .evbtn{font-size:11.5px;font-weight:600;border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--g900);background:#fff}
 .evbtn:hover{border-color:var(--g800)} .evbtn.ghosty{color:var(--soft)} .evbtn.busy::after{border-color:var(--g800);border-top-color:transparent;width:10px;height:10px} .evact .ok{color:var(--g700)}
-/* métriques en direct, semaine */
+/* live metrics, week */
 .livesec{margin-top:16px} .livesec h3{margin:0 0 8px;font-size:14px;font-weight:600}
 .count{background:var(--panel);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;color:var(--soft)}
 .wgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start} @media (max-width:1180px){.wgrid{grid-template-columns:1fr}}
 .wrow{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)} .wrow:first-of-type{border-top:0} .wrow .tasklink{font-size:14px;flex:1;min-width:0} .wrow .src{white-space:nowrap}
 .wrow .mini{width:24px;height:24px;border-radius:7px;flex:none;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:700}
-/* Brief du jour sur l'accueil : carte en haut de la colonne de droite tant qu'il n'est pas lu, une ligne ensuite */
+/* Brief of the day on the home page: a card at the top of the right column until it is read, one line afterwards */
 #navDigest{padding:0;width:9px;height:9px;border-radius:50%;background:var(--amber);font-size:0;flex:none}
 .digestcard h2{display:flex;align-items:center;gap:8px}
 .digestcard .dot{width:8px;height:8px;border-radius:50%;background:var(--amber);flex:none}
@@ -250,7 +250,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .digestpill{display:none;width:100%;text-align:left;margin:0 0 14px;padding:11px 16px;border-radius:14px;background:var(--amber-bg);color:#7a5406;font-weight:600;font-size:13.5px}
 @media (max-width:1180px){.digestpill:not([hidden]){display:block}}
 .digestcard .item.full p{-webkit-line-clamp:unset;display:block} .digestcard .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-/* ---------- refonte du 25 nov. 2026 : sous-onglets, accueil, vue Agents façon T3 Code ---------- */
+/* ---------- redesign of 25 Nov 2026: sub-tabs, home, Agents view in the style of T3 Code ---------- */
 .subtabs:not([hidden]){display:flex;width:max-content;max-width:100%;margin:0 0 18px;background:var(--panel);border-radius:999px;padding:4px;gap:2px}
 .subtabs button{border-radius:999px;padding:7px 16px;font-weight:600;font-size:13px;color:var(--soft);display:inline-flex;gap:6px;align-items:center}
 .subtabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
@@ -289,7 +289,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 @media (max-width:1100px){.agwrap{grid-template-columns:minmax(240px,290px) minmax(0,1fr)}}
 @media (max-width:860px){.agwrap{grid-template-columns:1fr}.aglist{position:static;max-height:none}.agwrap.sel .aglist{display:none}.agwrap:not(.sel) .agdetail{display:none}.agdetail{padding:16px}.pralert{padding-left:0}.subtabs:not([hidden]){width:100%}.subtabs button{flex:1;justify-content:center}}
 .sec.fresh{box-shadow:0 0 0 1.5px #f2d9a0}
-/* page Métriques (id « android ») */
+/* Metrics page (id "android") */
 .chip.verdict{font-size:14px;padding:9px 18px} .chip.verdict.bad{background:var(--red-bg);border-color:#f3c4c4;color:#b33a3a} .chip.verdict.warn{background:var(--amber-bg);border-color:#f2d9a0;color:#9a6a08} .chip.verdict.ok{background:var(--g100);border-color:#bfe3cc;color:var(--g800)}
 .metrics.big{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:0} .metrics.big .metric{background:var(--card);box-shadow:var(--shadow);padding:16px 18px;border-radius:var(--r-lg)} .metrics.big .metric b{font-size:26px;margin:6px 0 2px}
 .bars.tall{height:240px;gap:6px} .bars.tall .bar em{font-size:10px;padding:0 3px;border:0;background:none}
@@ -299,27 +299,27 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .donebar{display:flex;justify-content:flex-end;padding-top:4px}
 .donebar .pill svg{width:16px;height:16px}
 @media (max-width:860px){.donebar .pill{flex:1;justify-content:center}}
-/* ---------- défilement ----------
-   1. Panneau ouvert : la page derrière ne défile plus.
-   2. Pas de défilement latéral de la page ; un tableau ou un bloc de code large défile dans son cadre, sans entraîner le reste.
-   3. Au doigt : plus de zone qui défile à l'intérieur d'une autre (réponse, fil), c'est la page qui défile. */
+/* ---------- scrolling ----------
+   1. Panel open: the page behind no longer scrolls.
+   2. No sideways scrolling of the page; a wide table or code block scrolls inside its own frame, without dragging the rest.
+   3. With a finger: no more area scrolling inside another one (answer, thread), the page itself scrolls. */
 html:has(#drawer.on){overflow:hidden}
 body{overflow-x:clip}
 .dbody{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .steps,.result,.past{overflow-x:hidden;overflow-y:auto}
 .steps{overscroll-behavior:contain}
 .md pre,.md .tw,.board,.mtabs{overscroll-behavior-x:contain}
-.ag .digest{display:none} /* le résumé est déjà sur la carte */
+.ag .digest{display:none} /* the summary is already on the card */
 .stepsmore{display:block;padding:8px 14px;font-size:12.5px;font-weight:600;color:var(--soft)}
 @media (pointer:coarse),(max-width:860px){.result,.past{max-height:none;overflow:visible}}
-/* bouton en cours d'envoi : grisé, avec un indicateur qui tourne */
+/* button while sending: greyed out, with a spinner */
 .busy{position:relative;pointer-events:none;opacity:.75}
 .busy>*{visibility:hidden} .pill.busy{color:transparent!important}
 .busy::after{content:"";position:absolute;inset:0;margin:auto;width:14px;height:14px;border-radius:50%;border:2px solid #fff;border-top-color:transparent;animation:spin .7s linear infinite}
 .pill.outline.busy::after{border-color:var(--g800);border-top-color:transparent}
 @keyframes spin{to{transform:rotate(360deg)}}
 button[disabled]{cursor:default}
-/* réponses des agents : markdown mis en forme */
+/* agents' answers: rendered markdown */
 .md{white-space:normal;overflow-wrap:anywhere}
 .md>:first-child{margin-top:0} .md>:last-child{margin-bottom:0}
 .md p{margin:0 0 9px} .md h3{font-size:15.5px;font-weight:600;margin:14px 0 6px} .md h4{font-size:14px;font-weight:600;margin:12px 0 5px}
@@ -331,7 +331,7 @@ button[disabled]{cursor:default}
 .md hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 .md .tw{overflow-x:auto;margin:0 0 9px} .md table{border-collapse:collapse;font-size:12.5px} .md th,.md td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top} .md th{background:var(--panel);font-weight:600}
 .modelsel{font:inherit;font-size:13px;font-weight:600;color:var(--soft);border:1.5px solid var(--line);border-radius:999px;padding:7px 10px;background:#fff;max-width:100%}
-/* suite donnée à un agent : fil des échanges précédents + zone de réponse */
+/* follow-up to an agent: thread of the previous exchanges + reply box */
 .past{padding:12px 14px;border-top:1px solid var(--line);font-size:13px;line-height:1.55;max-height:170px;overflow:auto;color:var(--soft)}
 .ask{border-top:1px solid var(--line);padding:10px 14px;display:flex;justify-content:flex-end}
 .ask span{background:var(--g100);color:var(--g900);border-radius:14px 14px 4px 14px;padding:8px 13px;white-space:pre-wrap;font-size:13.5px;max-width:88%;overflow-wrap:anywhere}
@@ -385,7 +385,7 @@ button[disabled]{cursor:default}
 @media (max-width:1180px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:860px){body{padding:0}.shell{grid-template-columns:1fr;border-radius:0;padding:10px;padding-top:max(10px,var(--safe-top));padding-bottom:max(10px,env(safe-area-inset-bottom));min-height:100vh;min-height:100dvh}.side{display:none}.content{padding:18px}.head h1{font-size:30px}.me div{display:none}.stat .n{font-size:40px}.prompt,.run,.runs-more{margin-left:0}.cardh{flex-wrap:wrap}.cardh .right{margin-left:0}#sAndroid{font-size:24px!important}.trow{grid-template-columns:40px minmax(0,1fr)}.tact{grid-column:1/-1;justify-content:flex-end}}
 
-/* ---------- vues ---------- */
+/* ---------- views ---------- */
 .view[hidden]{display:none!important}
 .nav a{cursor:pointer}
 .seg{display:inline-flex;background:var(--panel);border-radius:999px;padding:4px;gap:2px}
@@ -393,7 +393,7 @@ button[disabled]{cursor:default}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .tasklink{background:none;border:0;padding:0;font:inherit;font-weight:600;font-size:15.5px;color:var(--ink);text-align:left;cursor:pointer}
 .tasklink:hover{text-decoration:underline}
-/* ---------- tableau ---------- */
+/* ---------- board ---------- */
 .boardbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .boardbar .spacer{flex:1}
 .board{display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:16px;align-items:start;overflow-x:auto;padding-bottom:6px}
@@ -420,7 +420,7 @@ button[disabled]{cursor:default}
 .kcard.done b{color:var(--soft)}
 .addcard{width:100%;border:1.5px dashed #cfd6d0;border-radius:14px;padding:10px;color:var(--soft);font-weight:600;font-size:13px}
 .addcard:hover{border-color:var(--g800);color:var(--g900)}
-/* ---------- panneau de détail ---------- */
+/* ---------- detail panel ---------- */
 .scrim{position:fixed;inset:0;background:rgba(14,30,20,.28);opacity:0;pointer-events:none;transition:.2s;z-index:20}
 .scrim.on{opacity:1;pointer-events:auto}
 .drawer{position:fixed;top:max(12px,var(--safe-top));right:12px;bottom:max(12px,env(safe-area-inset-bottom));width:min(620px,calc(100vw - 24px));background:#fff;border-radius:28px;box-shadow:0 20px 60px rgba(10,30,20,.18);transform:translateX(110%);transition:transform .25s cubic-bezier(.2,.8,.2,1);z-index:21;display:flex;flex-direction:column;overflow:hidden}
@@ -455,9 +455,9 @@ button[disabled]{cursor:default}
 @media (max-width:860px){.board{grid-template-columns:repeat(4,82vw);scroll-snap-type:x mandatory}.col4{scroll-snap-align:start}.fields{grid-template-columns:1fr}.mcard{grid-template-columns:1fr}.mdate{display:flex;gap:8px;align-items:baseline;width:max-content;padding:6px 12px}.mdate b{font-size:18px}
 .mtabs{display:flex}}
 .mtabs{display:none;gap:6px;margin-bottom:4px}
-@media (max-width:860px){.mtabs{display:flex}.mtabs button{padding:7px 10px;flex:1;white-space:nowrap}} /* les onglets du téléphone étaient masqués par une règle placée après */
-/* Téléphone : rien ne dépasse la largeur de l'écran (19/11). Mots longs coupés, colonnes qui ne s'élargissent plus
-   avec leur contenu, bouton d'agent sur deux lignes si besoin, champs en 16px (sinon iOS zoome à la saisie). */
+@media (max-width:860px){.mtabs{display:flex}.mtabs button{padding:7px 10px;flex:1;white-space:nowrap}} /* the phone tabs were hidden by a rule placed further down */
+/* Phone: nothing wider than the screen (19 Nov). Long words are broken, columns no longer grow
+   with their content, agent button on two lines if needed, 16px fields (otherwise iOS zooms when typing). */
 @media (max-width:860px){
   .content,.drawer{overflow-wrap:anywhere}
   .grid>*,.col>*,.stats>*,.sections>*{min-width:0}
@@ -470,10 +470,10 @@ button[disabled]{cursor:default}
   .drawer textarea{font-size:16px!important}
   .kbd{display:none}
 }
-/* ---------- revue des espacements (toutes les vues, ordinateur et téléphone) ---------- */
-.stat .n{margin:7px 0 9px!important;line-height:1.05} .stat .sub{line-height:1.35}            /* le chiffre ne colle plus à sa légende */
-.drawer .fields select,.drawer .fields input{height:44px}                                        /* champs du panneau à la même hauteur */
-.bars.tall{margin-top:52px}                                                                      /* les valeurs ne touchent plus les boutons 8 j / 30 j */
+/* ---------- spacing review (every view, desktop and phone) ---------- */
+.stat .n{margin:7px 0 9px!important;line-height:1.05} .stat .sub{line-height:1.35}            /* the number no longer sticks to its caption */
+.drawer .fields select,.drawer .fields input{height:44px}                                        /* panel fields at the same height */
+.bars.tall{margin-top:52px}                                                                      /* values no longer touch the 8 d / 30 d buttons */
 .cardh+.item{border-top:0!important}
 #pushBox{margin-top:10px;max-width:340px;text-align:right;font-size:12.5px;line-height:1.45}
 .agsec .cardh{margin-bottom:4px} .ag{padding:16px} .ag .agsum{margin-top:10px} .ag .agact{margin-top:12px}
@@ -483,24 +483,24 @@ button[disabled]{cursor:default}
 .head{row-gap:12px} .head .actions{align-items:center}
 #weekBody .metrics.big .metric span.d{display:block;margin-top:2px}
 @media (max-width:860px){
-  .ag .agh{display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px 10px;align-items:center}                 /* l'icône reste à côté du titre */
+  .ag .agh{display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px 10px;align-items:center}                 /* the icon stays next to the title */
   .ag .agh .st{grid-column:2;justify-self:start} .ag .agh .when{grid-column:2;margin-left:0;white-space:normal}
-  .tsum .txt{flex-basis:100%;order:3}                                                           /* résumé sur toute la largeur, sous l'étiquette */
+  .tsum .txt{flex-basis:100%;order:3}                                                           /* summary on the full width, under the label */
   .head .actions{margin-left:0;width:100%} .head .actions .pill{flex:1;justify-content:center} #pushBox{text-align:left;max-width:none;margin-top:0}
   .chip.verdict{align-self:flex-start} .metrics.big{grid-template-columns:1fr 1fr;gap:10px} .metrics.big .metric{padding:14px}
   .capture{margin-bottom:10px} .trow{row-gap:10px} .task{padding:18px 0}
   #liveBox .cardh{flex-wrap:wrap;row-gap:8px} .wrow{flex-wrap:wrap} .wrow .src{margin-left:34px}
 }
-.card.empty{padding:22px}                                                                        /* message « rien pour l'instant » : même marge qu'une carte */
+.card.empty{padding:22px}                                                                        /* "nothing for now" message: same margin as a card */
 .inblist>.empty:not(.card){padding:22px;background:var(--card);border-radius:var(--r-lg)}
-/* quota de l'abonnement, en bas du menu */
+/* subscription quota, at the bottom of the menu */
 .plan{cursor:pointer;margin:28px 18px 0;padding:14px 16px;border-radius:var(--r-lg);background:#fff;font-size:12px;color:var(--soft)}
 #weekBody .metrics.big{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .plan .qt{display:block;color:var(--ink);font-weight:600;font-size:13px;margin-bottom:8px} .quota{margin-bottom:9px}
 .quota .ql{display:flex;justify-content:space-between} .quota .ql b{color:var(--ink);font-weight:600}
 .quota .qb{height:6px;border-radius:99px;background:var(--panel);overflow:hidden;margin:4px 0 3px} .quota .qb i{display:block;height:100%;border-radius:99px;background:var(--g600)}
 .quota.warn .qb i{background:var(--amber)} .quota.bad .qb i{background:var(--red)} .plan .qr{font-size:11px;color:var(--mute)}
-/* fichiers joints */
+/* attached files */
 .filesbox{margin-top:14px} .frow{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)} .frow:first-of-type{border-top:0}
 .frow img,.frow .fico{width:38px;height:38px;border-radius:9px;object-fit:cover;flex:none;background:var(--panel);display:grid;place-items:center;font-size:10px;font-weight:700;color:var(--soft)}
 .frow a{flex:1;min-width:0;font-weight:600;font-size:13.5px;overflow-wrap:anywhere;text-decoration:none} .frow a:hover{text-decoration:underline} .frow .src{white-space:nowrap}
@@ -511,7 +511,7 @@ button[disabled]{cursor:default}
 .follow .clip{flex:none;width:40px;height:40px} .freshfiles{padding:8px 14px 0;font-size:12px;color:var(--soft);overflow-wrap:anywhere} .ag>div>.freshfiles{padding-left:0}
 @media (max-width:860px){.frow{flex-wrap:wrap} .frow a{flex-basis:calc(100% - 50px)}}
 
-/* ---- vue PR ---- */
+/* ---- PR view ---- */
 .pr{padding:14px 0;border-top:1px solid var(--line)} .pr:first-child{border-top:0;padding-top:4px} .pr:last-child{padding-bottom:0}
 .pr .prt{font-weight:600;font-size:14.5px;color:var(--ink);text-decoration:none} .pr .prt:hover{text-decoration:underline}
 .pr .prm{margin:4px 0 0;font-size:12.5px;color:var(--soft)}
@@ -520,7 +520,7 @@ button[disabled]{cursor:default}
 .prc.ok{background:#e3f4e8;color:#1d6b39} .prc.bad{background:#fbe4e4;color:#a32020} .prc.wait{background:#fdf1d8;color:#8a5a00} .prc.mute{background:#f0f0ee;color:var(--soft)}
 .pr .prs .linkbtn{margin-left:auto}
 
-/* annotation au stylet (more.js, annotate) */
+/* pen annotation (more.js, annotate) */
 .annot{position:fixed;inset:0;z-index:300;background:#111412;color:#fff;display:flex;flex-direction:column;padding:max(10px,var(--safe-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 body.annot-open{overflow:hidden}
 .annot-bar{display:flex;align-items:center;gap:12px;padding-bottom:10px} .annot-bar .ghost{color:#fff;background:#2a2f2b;border:1px solid #4a504b;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
@@ -534,7 +534,7 @@ body.annot-open{overflow:hidden}
 .annot-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end} .annot-btns .pill.outline{color:#fff;border-color:#4a504b;background:transparent}
 @media (max-width:640px){.annot-foot{flex-direction:column;align-items:stretch}}
 
-/* projets (more.js, renderProjects) */
+/* projects (more.js, renderProjects) */
 .projlist{display:grid;gap:14px} .proj .cardh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .proj .kw{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px} .proj .kw span{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--soft)}
 .wt{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:13px} .wt code{font-size:12px;color:var(--soft);overflow-wrap:anywhere}
@@ -546,7 +546,7 @@ body.annot-open{overflow:hidden}
 .pform .row{display:flex;gap:10px;flex-wrap:wrap} .pform .row>*{flex:1;min-width:180px} .pform label.chk{display:flex;gap:8px;align-items:center}
 .pchip{font-size:11.5px;padding:1px 8px;border-radius:99px;background:#EEF2FB;color:var(--blue);border:1px solid #d5def5;white-space:nowrap}
 
-/* vignettes des fichiers dans la conversation (more.js, mediaStrip) */
+/* file thumbnails in the conversation (more.js, mediaStrip) */
 .media{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:flex-start} .media.mine{justify-content:flex-end}
 .media .cap{flex-basis:100%;font-size:12px;color:var(--soft)} .media.mine .cap{text-align:right}
 .media .th{position:relative;border:0;padding:0;background:#0f120f;border-radius:10px;overflow:hidden;height:150px;max-width:240px;cursor:zoom-in;box-shadow:var(--shadow)}
@@ -567,7 +567,7 @@ body.annot-open{overflow:hidden}
 .pform .repos small{color:var(--mute)} .pform .hint{font-size:12.5px;color:var(--soft)} .pform .hint.warn{color:#9a6a08}
 .wt .gh{font-size:11.5px;color:var(--soft)}
 
-/* apprentissages (more.js, renderLearn) */
+/* learnings (more.js, renderLearn) */
 .lmetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px} .lmetrics .metric{background:var(--card);border-radius:var(--r-lg);padding:14px 16px;box-shadow:var(--shadow)}
 .lmetrics .metric b{display:block;font-size:24px;font-weight:600;margin:4px 0 2px} .lmetrics .metric span{font-size:12px;color:var(--soft)}
 .prop{margin-bottom:14px} .prop .cardh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap} .prop .file{font-size:12px;color:var(--soft)}
@@ -578,7 +578,7 @@ body.annot-open{overflow:hidden}
 .gauge{width:120px;height:6px;border-radius:9px;background:var(--line);overflow:hidden} .gauge i{display:block;height:100%;background:var(--g600)} .gauge.warn i{background:var(--amber)}
 .memfile pre{white-space:pre-wrap;font:inherit;font-size:13px;color:var(--soft);margin:8px 0 0;max-height:320px;overflow:auto}
 
-/* conversation dans le panneau d'une tâche, envoi raté, suppression, zones de texte qui grandissent */
+/* conversation in a task's panel, failed send, deletion, text areas that grow */
 .agembed{margin-top:12px} .agembed .agdh{padding:0;margin-bottom:6px}
 .sendfail{display:flex;flex-direction:column;gap:6px;width:100%} .sendfail b{color:#b33a3a}
 .dropzone2{display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin-top:10px} .linkbtn.danger{color:#b33a3a}
@@ -586,7 +586,7 @@ body.annot-open{overflow:hidden}
 .follow textarea{max-height:60vh!important;overflow-y:auto} .follow textarea.big{min-height:45vh!important}
 .growbtn{flex:none;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--soft);display:grid;place-items:center}
 
-/* barre « Demande » (more.js) */
+/* "Request" bar (more.js) */
 #demande .dmh{display:flex;gap:10px;align-items:center;flex-wrap:wrap} #demande .dmh b{font-size:15px} #demande .chipmode{font-size:12px;padding:2px 10px;border-radius:99px;background:var(--g100);color:var(--g800);border:1px solid #bfe3cc}
 #demande .alt{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto} #demande .hits{font-size:12px;color:var(--soft);margin:6px 0 0} #demande .older{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
 #demande .older button{display:block;text-align:left;padding:4px 0}
@@ -600,137 +600,137 @@ body.annot-open{overflow:hidden}
 <div class="shell">
   <aside class="side">
     <div class="logo"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#1C6B3E" stroke-width="4"/><circle cx="18" cy="18" r="7" fill="none" stroke="#5DBB86" stroke-width="4"/></svg>Brief</div>
-    <div class="navh">MENU</div>
+    <div class="navh" data-t>MENU</div>
     <nav class="nav" id="nav">
-      <a data-view="today"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>Aujourd'hui<span class="badge" id="navInbox" hidden title="Messages à répondre">0</span></a>
-      <a data-view="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/></svg>Tâches<span class="badge" id="navCount">0</span></a>
-      <a data-view="agents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4M9 13v2M15 13v2"/><circle cx="12" cy="3.5" r="1"/></svg>Agents<span class="badge" id="navAgents" hidden>0</span></a>
-      <a data-view="code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11c0 4-6 3-12 6"/></svg>Code<span class="badge" id="navPrs" hidden title="PR à relire">0</span></a>
-      <a data-view="android"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Métriques<span class="badge" id="navAndroid" hidden>!</span></a>
-      <a data-view="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Journal</a>
+      <a data-view="today"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span data-t>Today</span><span class="badge" id="navInbox" hidden title="Messages to reply to" data-t-title="Messages to reply to">0</span></a>
+      <a data-view="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/></svg><span data-t>Tasks</span><span class="badge" id="navCount">0</span></a>
+      <a data-view="agents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4M9 13v2M15 13v2"/><circle cx="12" cy="3.5" r="1"/></svg><span data-t>Agents</span><span class="badge" id="navAgents" hidden>0</span></a>
+      <a data-view="code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11c0 4-6 3-12 6"/></svg><span data-t>Code</span><span class="badge" id="navPrs" hidden title="PRs to review" data-t-title="PRs to review">0</span></a>
+      <a data-view="android"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span data-t>Metrics</span><span class="badge" id="navAndroid" hidden>!</span></a>
+      <a data-view="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-t>Journal</span></a>
     </nav>
     <span id="navDigest" hidden></span>
-    <div class="navh">GÉNÉRAL</div>
+    <div class="navh" data-t>GENERAL</div>
     <nav class="nav">
-      <a id="maisonLink" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Maison</a>
+      <a id="maisonLink" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg><span data-t>Home dashboard</span></a>
     </nav>
     <div class="plan" id="planBox" hidden></div>
-    <div class="promo"><b>Routine du matin</b><p id="genAt">—</p><a class="btnp" href="#" id="refreshSide">Rafraîchir</a></div>
+    <div class="promo"><b data-t>Morning routine</b><p id="genAt">—</p><a class="btnp" href="#" id="refreshSide" data-t>Refresh</a></div>
   </aside>
 
   <main class="main">
     <div class="top">
-      <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Demande : question, tâche, rappel…" autocomplete="off" enterkeyhint="send"><span class="kbd">⌘ F</span></label>
-      <div class="me"><div class="avatar">?</div><div><b>Mon Brief</b><span></span></div></div>
+      <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Request: question, task, reminder…" data-t-placeholder="Request: question, task, reminder…" autocomplete="off" enterkeyhint="send"><span class="kbd">⌘ F</span></label>
+      <div class="me"><div class="avatar">?</div><div><b>My Brief</b><span></span></div></div>
     </div>
 
     <section class="content">
       <div class="card" id="demande" hidden></div>
       <div class="card" id="results" hidden></div>
-      <div class="mtabs seg" id="mtabs"><button data-view="today">Aujourd'hui</button><button data-view="board">Tâches</button><button data-view="agents">Agents</button><button data-view="code">Code</button><button data-view="android">Métriques</button><button data-view="journal">Journal</button></div>
+      <div class="mtabs seg" id="mtabs"><button data-view="today" data-t>Today</button><button data-view="board" data-t>Tasks</button><button data-view="agents" data-t>Agents</button><button data-view="code" data-t>Code</button><button data-view="android" data-t>Metrics</button><button data-view="journal" data-t>Journal</button></div>
       <div class="subtabs" id="subtabs" hidden></div>
 
       <div id="updateBar" hidden></div>
-      <!-- ===== Aujourd'hui ===== -->
+      <!-- ===== Today ===== -->
       <div class="view" id="v-today">
         <div class="head" style="margin-bottom:16px">
-          <div><h1 id="title">Aujourd'hui</h1><p id="headline">Chargement…</p></div>
-          <div class="actions"><button class="pill outline" data-ask>Demander</button></div>
+          <div><h1 id="title" data-t>Today</h1><p id="headline" data-t>Loading…</p></div>
+          <div class="actions"><button class="pill outline" data-ask data-t>Ask</button></div>
         </div>
         <button class="digestpill" id="digestPill" data-go="digest" hidden></button>
         <div class="stats" style="margin-bottom:16px">
-          <div class="stat hero" data-go="board"><h3>À traiter</h3><span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12L12 4M5 4h7v7"/></svg></span><div class="n" id="sOpen">0</div><div class="sub"><span class="tag" id="sUrgent">0</span>urgentes ou en retard</div></div>
-          <div class="stat" data-go="agents"><h3>Agents en cours</h3><span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12L12 4M5 4h7v7"/></svg></span><div class="n" id="sRun">0</div><div class="sub"><span class="tag" id="sNeeds">0</span>attendent ta réponse</div></div>
-          <div class="stat" data-go="prs"><h3>Pull requests</h3><span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12L12 4M5 4h7v7"/></svg></span><div class="n" id="sPrs">0</div><div class="sub"><span class="tag" id="sPrsReview">0</span>à relire</div></div>
-          <div class="stat" data-go="android"><h3>Métriques</h3><span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12L12 4M5 4h7v7"/></svg></span><div class="n" id="sAndroid" style="font-size:30px;margin:34px 0 20px">—</div><div class="sub" id="sAndroidSub" style="color:var(--soft)">—</div></div>
+          <div class="stat hero" data-go="board"><h3 data-t>To do</h3><span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12L12 4M5 4h7v7"/></svg></span><div class="n" id="sOpen">0</div><div class="sub"><span class="tag" id="sUrgent">0</span><span data-t>urgent or overdue</span></div></div>
+          <div class="stat" data-go="agents"><h3 data-t>Agents running</h3><span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12L12 4M5 4h7v7"/></svg></span><div class="n" id="sRun">0</div><div class="sub"><span class="tag" id="sNeeds">0</span><span data-t>waiting for your reply</span></div></div>
+          <div class="stat" data-go="prs"><h3 data-t>Pull requests</h3><span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12L12 4M5 4h7v7"/></svg></span><div class="n" id="sPrs">0</div><div class="sub"><span class="tag" id="sPrsReview">0</span><span data-t>to review</span></div></div>
+          <div class="stat" data-go="android"><h3 data-t>Metrics</h3><span class="arrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12L12 4M5 4h7v7"/></svg></span><div class="n" id="sAndroid" style="font-size:30px;margin:34px 0 20px">—</div><div class="sub" id="sAndroidSub" style="color:var(--soft)">—</div></div>
         </div>
         <div class="grid">
           <div class="col">
-          <!-- À répondre : messages Slack et mails qui attendent, avec une réponse proposée (renderInbox dans more.js) -->
-          <div class="card inboxcard" id="inboxCard" data-block="inbox"><div class="cardh"><h2>À répondre</h2><span class="count" id="inboxN">0</span><div class="right"><span class="src" id="inboxMeta">—</span><button class="pill outline sm" id="inboxRefresh">Actualiser</button></div></div><div class="inblist" id="inboxList"></div></div>
+          <!-- To reply: Slack messages and emails that are waiting, with a suggested reply (renderInbox in more.js) -->
+          <div class="card inboxcard" id="inboxCard" data-block="inbox"><div class="cardh"><h2 data-t>To reply</h2><span class="count" id="inboxN">0</span><div class="right"><span class="src" id="inboxMeta">—</span><button class="pill outline sm" id="inboxRefresh" data-t>Refresh</button></div></div><div class="inblist" id="inboxList"></div></div>
           <div class="card" data-block="focus">
-            <div class="cardh"><h2>Ce qui t'attend</h2>
-              <div class="right" id="filters"><button class="chip on" data-f="all">Tout</button></div>
+            <div class="cardh"><h2 data-t>What's waiting for you</h2>
+              <div class="right" id="filters"><button class="chip on" data-f="all" data-t>All</button><button class="chip" data-f="work" data-t>Work</button><button class="chip" data-f="personal" data-t>Personal</button></div>
             </div>
-            <form class="capture" id="capture"><input id="captureInput" placeholder="Une question, une tâche ou « implémente… » : Entrée, et le Brief choisit" autocomplete="off"><button class="pill primary sm" id="captureBtn">Ajouter</button></form>
+            <form class="capture" id="capture"><input id="captureInput" placeholder="A question, a task or &quot;implement…&quot;: press Enter and the Brief decides" data-t-placeholder="A question, a task or &quot;implement…&quot;: press Enter and the Brief decides" autocomplete="off"><button class="pill primary sm" id="captureBtn" data-t>Add</button></form>
             <div id="tasks"></div>
           </div>
           </div>
           <div class="col">
             <div class="card digestcard" id="digestCard" data-block="digest" hidden></div>
-            <div class="card" data-block="agenda"><div class="cardh"><h2>Ta journée</h2></div><div id="events"></div></div>
+            <div class="card" data-block="agenda"><div class="cardh"><h2 data-t>Your day</h2></div><div id="events"></div></div>
           </div>
         </div>
       </div>
 
-      <!-- ===== Tâches ===== -->
+      <!-- ===== Tasks (board) ===== -->
       <div class="view" id="v-board" hidden>
         <div class="head" style="margin-bottom:16px">
-          <div><h1>Tâches</h1><p>Glisse une carte pour changer son statut. Clique pour voir le détail, le prompt et l'agent.</p></div>
-          <div class="actions"><button class="pill primary" data-ask>Demander</button></div>
+          <div><h1 data-t>Tasks</h1><p data-t>Drag a card to change its status. Click to see the detail, the prompt and the agent.</p></div>
+          <div class="actions"><button class="pill primary" data-ask data-t>Ask</button></div>
         </div>
         <div class="boardbar" style="margin-bottom:14px">
-          <div class="seg" id="scopeSeg"><button class="on" data-s="all">Tout</button></div>
+          <div class="seg" id="scopeSeg"><button class="on" data-s="all" data-t>All</button><button data-s="work" data-t>Work</button><button data-s="personal" data-t>Personal</button></div>
         </div>
         <div class="board" id="board"></div>
       </div>
 
-      <!-- ===== Agents : liste des conversations à gauche, la conversation choisie à droite avec son diff et sa PR (façon T3 Code) ===== -->
+      <!-- ===== Agents: list of conversations on the left, the chosen conversation on the right with its diff and its PR (in the style of T3 Code) ===== -->
       <div class="view" id="v-agents" hidden>
-        <div class="head" style="margin-bottom:16px"><div><h1>Agents</h1><p>Une conversation par ligne. À droite : la réponse, ce qu'il a changé dans le code, et sa PR.</p></div><div class="actions" id="pushBox" style="align-items:center"></div></div>
+        <div class="head" style="margin-bottom:16px"><div><h1 data-t>Agents</h1><p data-t>One conversation per line. On the right: the answer, what it changed in the code, and its PR.</p></div><div class="actions" id="pushBox" style="align-items:center"></div></div>
         <div class="agwrap" id="agWrap">
           <div class="card aglist" id="agList"></div>
           <div class="card agdetail" id="agDetail"></div>
         </div>
       </div>
 
-      <!-- ===== PR : celles qu'on me demande de relire, et l'état des miennes (github.js, sans modèle) ===== -->
+      <!-- ===== PRs: the ones I am asked to review, and the state of mine (github.js, no model) ===== -->
       <div class="view" id="v-prs" hidden>
-        <div class="head" style="margin-bottom:16px"><div><h1>Pull requests</h1><p id="prsMeta">—</p></div><div class="actions"><button class="pill outline" id="prsRefresh">Actualiser</button></div></div>
+        <div class="head" style="margin-bottom:16px"><div><h1 data-t>Pull requests</h1><p id="prsMeta">—</p></div><div class="actions"><button class="pill outline" id="prsRefresh" data-t>Refresh</button></div></div>
         <div style="display:flex;flex-direction:column;gap:16px">
-          <div class="card"><div class="cardh"><h2>À relire</h2><span class="count" id="prsReviewN">0</span></div><div id="prsReview"></div></div>
-          <div class="card"><div class="cardh"><h2>Mes PR</h2><span class="count" id="prsMineN">0</span></div><div id="prsMine"></div></div>
+          <div class="card"><div class="cardh"><h2 data-t>To review</h2><span class="count" id="prsReviewN">0</span></div><div id="prsReview"></div></div>
+          <div class="card"><div class="cardh"><h2 data-t>My PRs</h2><span class="count" id="prsMineN">0</span></div><div id="prsMine"></div></div>
         </div>
       </div>
 
-      <!-- ===== Semaine : ce qui a été terminé, ce qui traîne, ce que les agents ont fait et coûté ===== -->
+      <!-- ===== Week: what was finished, what is dragging on, what the agents did and cost ===== -->
       <div class="view" id="v-week" hidden>
-        <div class="head" style="margin-bottom:16px"><div><h1>Semaine</h1><p id="weekMeta">—</p></div><div class="actions"><div class="seg" id="weekSeg"><button data-w="0" class="on">Cette semaine</button><button data-w="-1">La précédente</button></div></div></div>
+        <div class="head" style="margin-bottom:16px"><div><h1 data-t>Week</h1><p id="weekMeta">—</p></div><div class="actions"><div class="seg" id="weekSeg"><button data-w="0" class="on" data-t>This week</button><button data-w="-1" data-t>Last week</button></div></div></div>
         <div id="weekBody" style="display:flex;flex-direction:column;gap:16px"></div>
       </div>
 
-      <!-- ===== Métriques (id « android ») : statut complet, historique, features ===== -->
+      <!-- ===== Metrics (id "android"): full status, history, features ===== -->
       <div class="view" id="v-android" hidden>
-        <div class="head" style="margin-bottom:16px"><div><h1>Métriques</h1><p id="androidSummary"></p></div><div class="actions"><span class="chip verdict" id="verdict">—</span></div></div>
+        <div class="head" style="margin-bottom:16px"><div><h1 data-t>Metrics</h1><p id="androidSummary"></p></div><div class="actions"><span class="chip verdict" id="verdict">—</span></div></div>
         <div class="metrics big" id="metrics"></div>
         <div class="card" id="liveBox" style="margin-top:16px"></div>
-        <div class="card" style="margin-top:16px"><div class="cardh"><h2>Revenus Play Store</h2><div class="right seg" id="revSeg"><button data-n="8" class="on">8 j</button><button data-n="30">30 j</button><button data-n="90">90 j</button></div></div>
+        <div class="card" style="margin-top:16px"><div class="cardh"><h2 data-t>Play Store revenue</h2><div class="right seg" id="revSeg"><button data-n="8" class="on" data-t>8 d</button><button data-n="30" data-t>30 d</button><button data-n="90" data-t>90 d</button></div></div>
           <div class="bars tall" id="bars"></div><div class="foot" id="androidFoot"></div></div>
-        <div class="card" style="margin-top:16px" id="androidDetailsCard" hidden><div class="cardh"><h2>À regarder</h2></div><div id="androidDetails"></div></div>
-        <div class="card" style="margin-top:16px"><div class="cardh"><h2>Jour après jour</h2></div><div style="overflow-x:auto"><table class="ftable" id="ahist"></table></div><div class="foot">Une ligne par brief, gardée sur le Mac. L'historique se remplit avec le temps.</div></div>
-        <div class="card" style="margin-top:16px"><div class="cardh"><h2>Features suivies</h2></div><div style="overflow-x:auto"><table class="ftable" id="ftable2"></table></div></div>
+        <div class="card" style="margin-top:16px" id="androidDetailsCard" hidden><div class="cardh"><h2 data-t>To watch</h2></div><div id="androidDetails"></div></div>
+        <div class="card" style="margin-top:16px"><div class="cardh"><h2 data-t>Day by day</h2></div><div style="overflow-x:auto"><table class="ftable" id="ahist"></table></div><div class="foot" data-t>One line per brief, kept on the Mac. The history fills up over time.</div></div>
+        <div class="card" style="margin-top:16px"><div class="cardh"><h2 data-t>Tracked features</h2></div><div style="overflow-x:auto"><table class="ftable" id="ftable2"></table></div></div>
       </div>
 
-      <!-- ===== Chantiers (data/projects.json) : objectif de code dans un ou plusieurs dépôts, rendu par renderProjects dans more.js ===== -->
+      <!-- ===== Projects (data/projects.json): a code goal across one or more repositories, rendered by renderProjects in more.js ===== -->
       <div class="view" id="v-projects" hidden>
-        <div class="head" style="margin-bottom:16px"><div><h1>Chantiers</h1><p><b>Dépôt</b> = le code d’une app ou d’un outil. <b>Chantier</b> = un objectif de code dans un ou plusieurs dépôts, sur sa branche et dans sa copie de travail. <b>Tâche</b> = une action, souvent rattachée à un chantier.</p></div><div class="actions"><button class="pill primary" id="projNew">Nouveau chantier</button></div></div>
+        <div class="head" style="margin-bottom:16px"><div><h1 data-t>Projects</h1><p><b data-t>Repository</b> <span data-t>= the code of an app or a tool.</span> <b data-t>Project</b> <span data-t>= a code goal across one or more repositories, on its own branch and in its own working copy.</span> <b data-t>Task</b> <span data-t>= an action, often attached to a project.</span></p></div><div class="actions"><button class="pill primary" id="projNew" data-t>New project</button></div></div>
         <div id="projForm"></div>
         <div class="projlist" id="projList"></div>
       </div>
 
-      <!-- ===== Apprentissages (memoire.js) : ce que le système a compris de tes corrections, à valider. Rendu par renderLearn dans more.js ===== -->
+      <!-- ===== Learnings (memory.js): what the system understood from your corrections, to be approved. Rendered by renderLearn in more.js ===== -->
       <div class="view" id="v-learn" hidden>
-        <div class="head" style="margin-bottom:16px"><div><h1>Apprentissages</h1><p>Le Brief note tes corrections (messages retouchés, prompts réécrits, suites données aux agents). Chaque soir, il propose ce qu’il en a compris. Rien ne change sans ton accord.</p></div><div class="actions"><button class="pill outline" id="learnReflect">Réfléchir maintenant</button></div></div>
+        <div class="head" style="margin-bottom:16px"><div><h1 data-t>Learnings</h1><p data-t>The Brief notes your corrections (edited messages, rewritten prompts, follow-ups given to agents). Every evening, it proposes what it understood from them. Nothing changes without your approval.</p></div><div class="actions"><button class="pill outline" id="learnReflect" data-t>Reflect now</button></div></div>
         <div id="learnBody"></div>
       </div>
 
       <!-- ===== Meetings ===== -->
       <div class="view" id="v-meetings" hidden>
-        <div class="head" style="margin-bottom:16px"><div><h1>Meetings</h1><p>Récaps rédigés au fil de la journée à partir de Granola.</p></div></div>
+        <div class="head" style="margin-bottom:16px"><div><h1 data-t>Meetings</h1><p data-t>Recaps written through the day from Granola.</p></div></div>
         <div class="mlist" id="mlist"></div>
       </div>
     </section>
-    <footer class="themefoot"><span>Apparence</span><span class="tseg" role="group" aria-label="Apparence"><button data-theme-set="auto" onclick="setTheme('auto')">Auto</button><button data-theme-set="light" onclick="setTheme('light')">Clair</button><button data-theme-set="dark" onclick="setTheme('dark')">Sombre</button></span></footer>
+    <footer class="themefoot"><span data-t>Appearance</span><span class="tseg" role="group" aria-label="Appearance" data-t-aria-label="Appearance"><button data-theme-set="auto" onclick="setTheme('auto')" data-t>Auto</button><button data-theme-set="light" onclick="setTheme('light')" data-t>Light</button><button data-theme-set="dark" onclick="setTheme('dark')" data-t>Dark</button></span></footer>
   </main>
 </div>
 
@@ -755,25 +755,25 @@ const ICON = { chev: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor"
   check: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8.5l3.2 3L13 4.5"/></svg>',
   play: '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l7.5-4.5z"/></svg>',
   close: '<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4l8 8M12 4l-8 8"/></svg>' };
-// Config de la personne, injectée par le serveur (config.js → pageCfg) : périmètres, nom, vues à elle.
-const CFG = window.BRIEF_CFG || { scopes: [{ id: 'travail', label: 'Travail' }, { id: 'perso', label: 'Perso' }], user: {}, defaultScope: 'travail', views: [] };
+// The person's config, injected by the server (config.js → pageCfg): scopes, name, their own views.
+const CFG = window.BRIEF_CFG || { scopes: [{ id: 'work', label: t('Work') }, { id: 'personal', label: t('Personal') }], user: {}, defaultScope: 'work', views: [] };
 const SCOPE = Object.fromEntries(CFG.scopes.map((s) => [s.id, [s.label.slice(0, 2), s.label]]));
 const DEF_SCOPE = CFG.defaultScope;
-(() => { // pastilles de couleur par périmètre, boutons de filtre, carte d'identité
+(() => { // colour dots per scope, filter buttons, identity card
   const pal = ['#2f8a56,#14532f', '#4a7ae0,#2b4fa8', '#f0b23c,#d9822b', '#c05fd0,#7b2f9a', '#e0604a,#a8322b', '#3cb3c0,#21747d'];
   const st = document.createElement('style'); st.textContent = CFG.scopes.map((s, i) => `.s-${s.id}{background:linear-gradient(135deg,${pal[i % pal.length]})}`).join(' '); document.head.appendChild(st);
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  document.getElementById('filters').innerHTML = '<button class="chip on" data-f="all">Tout</button>' + CFG.scopes.map((s) => `<button class="chip" data-f="${esc(s.id)}">${esc(s.label)}</button>`).join('');
-  document.getElementById('scopeSeg').innerHTML = '<button class="on" data-s="all">Tout</button>' + CFG.scopes.map((s) => `<button data-s="${esc(s.id)}">${esc(s.label)}</button>`).join('');
+  document.getElementById('filters').innerHTML = `<button class="chip on" data-f="all">${esc(t('All'))}</button>` + CFG.scopes.map((s) => `<button class="chip" data-f="${esc(s.id)}">${esc(s.label)}</button>`).join('');
+  document.getElementById('scopeSeg').innerHTML = `<button class="on" data-s="all">${esc(t('All'))}</button>` + CFG.scopes.map((s) => `<button data-s="${esc(s.id)}">${esc(s.label)}</button>`).join('');
   const u = CFG.user || {}, me = document.querySelector('.me');
-  if (me) { me.querySelector('.avatar').textContent = (u.name || '?').split(/[\s-]+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase(); me.querySelector('b').textContent = u.name || 'Mon Brief'; me.querySelector('span').textContent = [u.role, u.company].filter(Boolean).join(' · '); }
+  if (me) { me.querySelector('.avatar').textContent = (u.name || '?').split(/[\s-]+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase(); me.querySelector('b').textContent = u.name || t('My Brief'); me.querySelector('span').textContent = [u.role, u.company].filter(Boolean).join(' · '); }
   if (!CFG.maison) { const m = document.getElementById('maisonLink'); if (m) m.closest('nav').previousElementSibling.style.display = m.closest('nav').style.display = 'none'; }
   if (!CFG.android) document.querySelectorAll('[data-view="android"], [data-go="android"]').forEach((n) => { n.style.display = 'none'; });
   else { const t = document.querySelector('#v-android h1'); if (t) t.textContent = CFG.android; document.querySelectorAll('[data-view="android"]').forEach((n) => { for (const c of n.childNodes) if (c.nodeType === 3 && c.textContent.trim()) c.textContent = CFG.android; }); }
 })();
-const STATUS = [['todo', 'À faire'], ['doing', 'En cours'], ['waiting', 'J’attends quelqu’un'], ['done', 'Terminé']];
+const STATUS = [['todo', t('To do')], ['doing', t('In progress')], ['waiting', t('Waiting for someone')], ['done', t('Done')]];
 const today = () => new Date().toLocaleDateString('sv-SE');
-const fmtDay = (d) => new Date(d + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+const fmtDay = (d) => new Date(d + 'T12:00').toLocaleDateString(BRIEF_LOCALE, { day: 'numeric', month: 'short' });
 
 let data = { tasks: [] }, view = 'today', filter = 'all', scopeB = 'all', query = '', openId = null;
 const openPrompt = new Set(), streams = new Map();
@@ -782,19 +782,19 @@ const running = (t) => (t.runs || []).some((r) => r.running);
 const dueState = (t) => !t.due || t.status === 'done' ? null : t.due < today() ? 'late' : t.due === today() ? 'today' : 'later';
 const match = (t) => !query || (t.title + ' ' + (t.context || '')).toLowerCase().includes(query);
 
-let lastTouch = 0; // dernier geste de défilement : on ne reconstruit pas la page sous ton doigt
+let lastTouch = 0; // last scroll gesture: the page is not rebuilt under your finger
 for (const ev of ['scroll', 'touchmove', 'wheel']) window.addEventListener(ev, () => { lastTouch = Date.now(); }, { passive: true, capture: true });
 const idle = () => !document.querySelector('textarea:focus, input:focus, select:focus') && Date.now() - lastTouch > 4000;
-// Position des zones qui défilent, gardée d'un affichage à l'autre.
+// Position of the scrolling areas, kept from one render to the next.
 const scrollKeys = () => [...document.querySelectorAll('.run .result')].map((el) => [el, (el.closest('.view, #drawer') || {}).id + '|' + ((el.closest('.run') || {}).dataset || {}).run + '|' + el.className]);
 async function load() {
-  try { data = await api('/api/brief'); } catch (e) { $('#headline').textContent = 'Serveur injoignable : ' + e.message; return; }
+  try { data = await api('/api/brief'); } catch (e) { $('#headline').textContent = t('Server unreachable: {error}', { error: e.message }); return; }
   if (data.models) Object.assign(MODEL_FR, data.models);
-  // La page a changé sur le Mac : l'app restée ouverte (téléphone surtout) se recharge, sauf si tu es en train d'écrire.
+  // The page changed on the Mac: the app left open (mostly on the phone) reloads, unless you are typing.
   const mine = document.documentElement.dataset.v;
   if (mine && data.v && data.v !== mine && !openPrompt.size && ![...drafts.values()].some((v) => v.trim()) && !document.querySelector('.busy, textarea:focus, input:focus')) {
     let again = false; try { again = sessionStorage.getItem('briefReloaded') === data.v; sessionStorage.setItem('briefReloaded', data.v); } catch {}
-    if (again) return render(); // déjà rechargé pour cette version (page servie depuis le cache) : on n'insiste pas
+    if (again) return render(); // already reloaded for this version (page served from the cache): no second try
     try { sessionStorage.setItem('briefOpen', openId || ''); sessionStorage.setItem('briefY', String(window.scrollY)); } catch {}
     return location.reload(); }
   render();
@@ -804,42 +804,42 @@ async function load() {
 function render() {
   const keep = new Map(scrollKeys().filter(([el]) => el.scrollTop).map(([el, k]) => [k, el.scrollTop])), pageY = window.scrollY;
   const d = data, open = d.tasks.filter((t) => t.status !== 'done');
-  $('#title').textContent = d.date ? new Date(d.date + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase()) : "Aujourd'hui";
-  $('#headline').textContent = d.headline || 'Pas encore de brief pour aujourd’hui.';
-  $('#genAt').textContent = d.generatedAt ? 'Mis à jour ' + new Date(d.generatedAt).toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : 'Pas encore lancée';
+  $('#title').textContent = d.date ? new Date(d.date + 'T12:00').toLocaleDateString(BRIEF_LOCALE, { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase()) : t('Today');
+  $('#headline').textContent = d.headline || t('No brief for today yet.');
+  $('#genAt').textContent = d.generatedAt ? t('Updated {when}', { when: new Date(d.generatedAt).toLocaleString(BRIEF_LOCALE, { weekday: 'short', hour: '2-digit', minute: '2-digit' }) }) : t('Not run yet');
   $('#navCount').textContent = open.length; $('#sOpen').textContent = open.length;
   $('#sUrgent').textContent = open.filter((t) => t.urgency === 1 || dueState(t) === 'late').length;
   const gh = d.github || {}; $('#sPrs').textContent = (gh.mine || []).length; $('#sPrsReview').textContent = (gh.toReview || []).length;
   const runs = d.tasks.flatMap((t) => t.runs || []);
-  $('#sRun').textContent = runs.filter((r) => r.running).length; clearTimeout(render.t); if (runs.some((r) => r.digestPending) || d.tasks.some((t) => t.sorting) || (typeof morePending === 'function' && morePending())) render.t = setTimeout(() => { if (idle()) load(); }, 3000); // résumé en cours d'écriture
+  $('#sRun').textContent = runs.filter((r) => r.running).length; clearTimeout(render.t); if (runs.some((r) => r.digestPending) || d.tasks.some((t) => t.sorting) || (typeof morePending === 'function' && morePending())) render.t = setTimeout(() => { if (idle()) load(); }, 3000); // summary being written
   const a = d.android || {}; $('#sAndroid').textContent = a.verdict || '—'; $('#sAndroidSub').textContent = a.short || '';
   renderUpdate(); renderUserHome(); renderToday(); renderBoard(); renderAgents(); renderMeetings(); renderEvents(); renderAndroid(); renderDigestCard(); if (typeof renderMore === 'function') renderMore();
   if (openId) { const t = byId(openId); if (t && !document.activeElement.closest('#drawer')) drawer(t); }
   for (const [el, k] of scrollKeys()) if (keep.has(k)) el.scrollTop = keep.get(k);
   if (Math.abs(window.scrollY - pageY) > 2) window.scrollTo(0, pageY);
 }
-// Menu (refonte du 25 nov. 2026) : 6 entrées. « Code » = Chantiers + PR, « Journal » = Semaine + Meetings (sous-onglets).
-// « À répondre » et « Brief du jour » vivent dans l'accueil ; leurs anciennes adresses (#inbox, #digest) y mènent.
+// Menu (redesign of 25 Nov 2026): 6 entries. "Code" = Projects + PRs, "Journal" = Week + Meetings (sub-tabs).
+// "To reply" and "Brief of the day" live on the home page; their former addresses (#inbox, #digest) lead there.
 const GROUPS = { today: ['today'], board: ['board'], agents: ['agents', 'learn'], code: ['projects', 'prs'], android: ['android'], journal: ['week', 'meetings'] };
-// Vues personnelles (BRIEF_HOME/views/*.js) : chacune appelle Brief.view({ id, label, icon, render(el, ctx) }).
-// ctx.data = données du Brief, ctx.me(nom) = données d'un réflexe (GET /api/me/<nom>), ctx.h = fabrique d'éléments.
+// Personal views (BRIEF_HOME/views/*.js): each one calls Brief.view({ id, label, icon, render(el, ctx) }).
+// ctx.data = the Brief's data, ctx.me(name) = data of a reflex (GET /api/me/<name>), ctx.h = element factory.
 const USER_VIEWS = (window.BriefViews || []).filter((v) => v && /^[a-z0-9][a-z0-9_-]{0,40}$/i.test(v.id) && typeof v.render === 'function' && !GROUPS[v.id]);
 for (const v of USER_VIEWS) {
   GROUPS[v.id] = [v.id];
   const a = document.createElement('a'); a.dataset.view = v.id; a.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/></svg>`; a.append(v.label || v.id); document.getElementById('nav').appendChild(a);
   const box = document.createElement('div'); box.className = 'view'; box.id = 'v-' + v.id; box.hidden = true; document.getElementById('v-today').parentNode.appendChild(box);
 }
-// Menu de la personne (config.json → ui.menu) : seules ces entrées sont affichées, dans cet ordre. Les autres vues
-// restent joignables par leur adresse ; rien n'est retiré du code.
+// The person's menu (config.json → ui.menu): only these entries are shown, in this order. The other views
+// stay reachable by their address; nothing is removed from the code.
 function groupOf2(v) { return Object.keys(GROUPS).find((g) => GROUPS[g].includes(v)) || v; }
 if (CFG.ui && Array.isArray(CFG.ui.menu) && CFG.ui.menu.length) { const nav = document.getElementById('nav'), keep = CFG.ui.menu.filter((id) => GROUPS[id]);
   document.querySelectorAll('[data-view]').forEach((n) => { if (!keep.includes(n.dataset.view)) n.style.display = 'none'; });
   for (const id of keep) { const a = nav.querySelector(`[data-view="${id}"]`); if (a) nav.appendChild(a); } }
 const HOME_VIEW = CFG.ui && GROUPS[CFG.ui.home] ? CFG.ui.home : 'today';
-// ---------- Accueil composé pour la personne ----------
-// Ses tuiles (Brief.stat({ id, label, go, value(ctx) → { n, sub } })) et ses cartes (Brief.card({ id, label, side,
-// render(el, ctx) })) viennent de BRIEF_HOME/views/*.js. config.json → ui.stats et ui.today choisissent et ordonnent,
-// en mélangeant les blocs du cœur et les siens. Sans réglage : les blocs du cœur de son menu, puis les siens.
+// ---------- Home page composed for the person ----------
+// Their tiles (Brief.stat({ id, label, go, value(ctx) → { n, sub } })) and their cards (Brief.card({ id, label, side,
+// render(el, ctx) })) come from BRIEF_HOME/views/*.js. config.json → ui.stats and ui.today pick and order them,
+// mixing the core blocks and their own. Without settings: the core blocks of their menu, then their own.
 const okId = (x) => x && /^[a-z0-9][a-z0-9_-]{0,40}$/i.test(x.id);
 const USER_STATS = (window.BriefStats || []).filter((s) => okId(s) && typeof s.value === 'function');
 const USER_CARDS = (window.BriefCards || []).filter((c) => okId(c) && typeof c.render === 'function');
@@ -854,7 +854,7 @@ const userCtx = () => ({ data, h, api, go: setView, me: (n) => fetch('/api/me/' 
   const wantStats = Array.isArray(ui.stats) ? ui.stats : tiles.map(statId).filter((id) => USER_STATS.some((s) => s.id === id) || shown(id));
   for (const n of tiles) n.classList.toggle('off', !wantStats.includes(statId(n)));
   for (const id of wantStats) { const n = tiles.find((x) => statId(x) === id); if (n) statsBox.appendChild(n); }
-  const first = statsBox.querySelector('.stat:not(.off)'); tiles.forEach((n) => n.classList.toggle('hero', n === first)); // la première tuile porte l'accent
+  const first = statsBox.querySelector('.stat:not(.off)'); tiles.forEach((n) => n.classList.toggle('hero', n === first)); // the first tile carries the accent
   const nStats = tiles.filter((n) => !n.classList.contains('off') && n.style.display !== 'none').length; statsBox.classList.toggle('off', !nStats);
   if (nStats && nStats < 4 && matchMedia('(min-width: 900px)').matches) statsBox.style.gridTemplateColumns = `repeat(${nStats},1fr)`;
   const blocks = [...document.querySelectorAll('#v-today [data-block]')];
@@ -864,36 +864,36 @@ const userCtx = () => ({ data, h, api, go: setView, me: (n) => fetch('/api/me/' 
 })();
 let userBitsAt = 0;
 function renderUserHome() {
-  if (Date.now() - userBitsAt < 20000) return; userBitsAt = Date.now(); const ctx = userCtx(); // au plus un passage toutes les 20 s
+  if (Date.now() - userBitsAt < 20000) return; userBitsAt = Date.now(); const ctx = userCtx(); // at most one pass every 20 s
   for (const s of USER_STATS) { const el = document.querySelector(`[data-stat="${s.id}"]`); if (!el || el.classList.contains('off')) continue;
     Promise.resolve().then(() => s.value(ctx)).then((r) => { r = r || {}; const n = el.querySelector('.n'); n.textContent = r.n === undefined || r.n === null ? '—' : r.n; n.classList.toggle('txt', typeof r.n === 'string' && r.n.length > 4); el.querySelector('.sub').textContent = r.sub || ''; },
-      (e) => { el.querySelector('.sub').textContent = 'Erreur : ' + e.message; }); }
+      (e) => { el.querySelector('.sub').textContent = t('Error: {error}', { error: e.message }); }); }
   for (const c of USER_CARDS) { const el = document.querySelector(`#v-today [data-block="${c.id}"]`); if (!el || el.classList.contains('off')) continue;
-    Promise.resolve().then(() => c.render(el.querySelector('.body'), ctx)).catch((e) => { el.querySelector('.body').textContent = 'Carte « ' + c.id + ' » en erreur : ' + e.message; }); }
+    Promise.resolve().then(() => c.render(el.querySelector('.body'), ctx)).catch((e) => { el.querySelector('.body').textContent = t('Card "{id}" failed: {error}', { id: c.id, error: e.message }); }); }
 }
-// Bandeau « mise à jour » : absent tant que le dépôt principal n'a rien de nouveau (update.js, comparaison sans modèle).
+// "Update" banner: absent as long as the main repository has nothing new (update.js, comparison without a model).
 let updating = false, updateMsg = '';
 function renderUpdate() {
   const u = data.update || {}, box = $('#updateBar'); box.hidden = !(u.behind || updating || updateMsg);
   if (box.hidden) return;
   const what = (u.incoming || []).slice(0, 3).join(' · ');
-  box.replaceChildren(h('div', { class: 'txt' }, h('b', {}, updating ? 'Mise à jour en cours…' : updateMsg || `Mise à jour du Brief disponible (${u.behind} nouveauté${u.behind > 1 ? 's' : ''})`),
-      h('span', {}, updating ? 'Sauvegarde, fusion avec tes adaptations, puis essai avant de relancer.' : updateMsg ? '' : what + (u.local ? ' — tes adaptations seront gardées' : ''))),
-    updating || updateMsg ? null : h('button', { class: 'pill primary sm', onclick: doUpdate }, 'Mettre à jour'));
+  box.replaceChildren(h('div', { class: 'txt' }, h('b', {}, updating ? t('Updating…') : updateMsg || tn(u.behind, 'Brief update available ({n} new change)', 'Brief update available ({n} new changes)')),
+      h('span', {}, updating ? t('Backup, merge with your adaptations, then a trial run before restarting.') : updateMsg ? '' : u.local ? t('{what} — your adaptations will be kept', { what }) : what)),
+    updating || updateMsg ? null : h('button', { class: 'pill primary sm', onclick: doUpdate }, t('Update')));
 }
 async function doUpdate() {
   updating = true; renderUpdate(); let r;
   try { r = await api('/api/update', { method: 'POST' }); } catch (e) { r = { error: e.message }; }
   updating = false;
-  updateMsg = r.ok ? 'Brief mis à jour. La page se recharge quand le service a redémarré.' : r.needsAgent ? 'Pas faisable automatiquement : un agent s\'en occupe (voir la tâche « Mettre à jour le Brief »). Rien n\'a été cassé.' : 'Mise à jour impossible : ' + (r.error || 'erreur inconnue');
+  updateMsg = r.ok ? t('Brief updated. The page reloads once the service has restarted.') : r.needsAgent ? t('Cannot be done automatically: an agent is taking care of it (see the task "Update the Brief"). Nothing was broken.') : t('Update failed: {error}', { error: r.error || t('unknown error') });
   renderUpdate(); setTimeout(() => { updateMsg = ''; load(); }, r.ok ? 6000 : 15000);
 }
 async function renderUserView(id) {
   const v = USER_VIEWS.find((x) => x.id === id); if (!v) return;
   try { await v.render(document.getElementById('v-' + id), userCtx()); }
-  catch (e) { document.getElementById('v-' + id).textContent = 'Vue « ' + id + ' » en erreur : ' + e.message; }
+  catch (e) { document.getElementById('v-' + id).textContent = t('View "{id}" failed: {error}', { id, error: e.message }); }
 }
-const SUB_FR = { agents: 'Agents', learn: 'Apprentissages', projects: 'Chantiers', prs: 'Pull requests', week: 'Semaine', meetings: 'Meetings' };
+const SUB_FR = { agents: t('Agents'), learn: t('Learnings'), projects: t('Projects'), prs: t('Pull requests'), week: t('Week'), meetings: t('Meetings') };
 const ALIAS = { inbox: 'today', digest: 'today' };
 const VIEWS = Object.values(GROUPS).flat(), lastSub = {};
 const groupOf = (v) => Object.keys(GROUPS).find((g) => GROUPS[g].includes(v));
@@ -916,7 +916,7 @@ function renderSubtabs() {
   box.replaceChildren(...(subs.length < 2 ? [] : subs.map((x) => h('button', { class: x === view ? 'on' : '', onclick: () => setView(x) }, SUB_FR[x], x === 'prs' && n ? h('span', { class: 'badge' }, n) : null, x === 'learn' && typeof learn !== 'undefined' && learn && learn.proposals.length ? h('span', { class: 'badge' }, learn.proposals.length) : null))));
 }
 
-// ---------- Aujourd'hui ----------
+// ---------- Today ----------
 function focusList() {
   const focus = data.focus || [];
   return data.tasks.filter((t) => t.status !== 'done' && match(t) && (filter === 'all' || t.scope === filter)
@@ -926,63 +926,63 @@ function focusList() {
 }
 function renderToday() {
   const box = $('#tasks'); box.replaceChildren(); const list = focusList();
-  if (!list.length) box.append(h('div', { class: 'empty' }, 'Rien ne presse aujourd’hui.'));
+  if (!list.length) box.append(h('div', { class: 'empty' }, t('Nothing urgent today.')));
   for (const t of list) box.append(taskRow(t));
   const rest = data.tasks.filter((t) => t.status !== 'done').length - list.length;
-  if (rest > 0) box.append(h('div', { class: 'runs-more', style: 'margin-left:0' }, h('button', { onclick: () => setView('board') }, `${rest} autre${rest > 1 ? 's' : ''} tâche${rest > 1 ? 's' : ''} dans le tableau`)));
+  if (rest > 0) box.append(h('div', { class: 'runs-more', style: 'margin-left:0' }, h('button', { onclick: () => setView('board') }, tn(rest, '{n} other task on the board', '{n} other tasks on the board'))));
 }
-function statusChip(t) { const ds = dueState(t);
-  return t.status === 'done' ? h('span', { class: 'st done' }, 'Terminée') : running(t) ? h('span', { class: 'st run' }, 'Agent en cours')
-    : ds === 'late' ? h('span', { class: 'st urgent' }, 'En retard · ' + fmtDay(t.due)) : t.urgency === 1 ? h('span', { class: 'st urgent' }, 'Urgent')
-    : ds === 'today' ? h('span', { class: 'st today' }, "Aujourd'hui") : t.status === 'waiting' ? h('span', { class: 'st today' }, 'J’attends quelqu’un') : null; }
-function taskRow(t) {
-  const [ab] = SCOPE[t.scope] || ['··'];
-  const el = h('div', { class: 'task' + (t.status === 'done' ? ' done' : '') },
+function statusChip(tk) { const ds = dueState(tk);
+  return tk.status === 'done' ? h('span', { class: 'st done' }, t('Done')) : running(tk) ? h('span', { class: 'st run' }, t('Agent running'))
+    : ds === 'late' ? h('span', { class: 'st urgent' }, t('Overdue · {date}', { date: fmtDay(tk.due) })) : tk.urgency === 1 ? h('span', { class: 'st urgent' }, t('Urgent'))
+    : ds === 'today' ? h('span', { class: 'st today' }, t('Today')) : tk.status === 'waiting' ? h('span', { class: 'st today' }, t('Waiting for someone')) : null; }
+function taskRow(tk) {
+  const [ab] = SCOPE[tk.scope] || ['··'];
+  const el = h('div', { class: 'task' + (tk.status === 'done' ? ' done' : '') },
     h('div', { class: 'trow' },
-      h('div', { class: 'ticon s-' + t.scope }, ab),
+      h('div', { class: 'ticon s-' + tk.scope }, ab),
       h('div', {},
-        h('div', { class: 'ttitle' }, h('button', { class: 'tasklink', onclick: () => drawer(t) }, t.title), t.sorting ? h('span', { class: 'st run' }, 'Rangement…') : statusChip(t)),
-        h('div', { class: 'tctx' }, t.context || ''),
-        h('div', { class: 'meta' }, h('span', { class: 'src' }, (SCOPE[t.scope] || [, ''])[1], t.source && t.source.label ? ' · ' : '', t.source && t.source.label ? ext(t.source.url, t.source.label) : ''), t.edited ? h('span', { class: 'src' }, '· prompt modifié') : null)),
+        h('div', { class: 'ttitle' }, h('button', { class: 'tasklink', onclick: () => drawer(tk) }, tk.title), tk.sorting ? h('span', { class: 'st run' }, t('Sorting…')) : statusChip(tk)),
+        h('div', { class: 'tctx' }, tk.context || ''),
+        h('div', { class: 'meta' }, h('span', { class: 'src' }, (SCOPE[tk.scope] || [, ''])[1], tk.source && tk.source.label ? ' · ' : '', tk.source && tk.source.label ? ext(tk.source.url, tk.source.label) : ''), tk.edited ? h('span', { class: 'src' }, t('· prompt edited')) : null)),
       h('div', { class: 'tact' },
-        h('button', { class: 'pill primary sm', disabled: running(t) || launching.has(t.id) || null, onclick: (e) => run(t, undefined, undefined, e.currentTarget) }, svgEl(ICON.play), t.label || 'Lancer l’agent'),
-        h('button', { class: 'ghost' + (openPrompt.has(t.id) ? ' on' : ''), title: 'Voir et modifier le prompt', onclick: () => { openPrompt.has(t.id) ? openPrompt.delete(t.id) : openPrompt.add(t.id); renderToday(); } }, svgEl(ICON.chev)),
-        h('button', { class: 'ghost', title: 'Marquer comme terminée', onclick: () => setStatus(t, 'done') }, svgEl(ICON.check)))));
-  if (openPrompt.has(t.id)) el.append(promptBox(t));
-  // Une ligne sur le dernier agent ; la réponse complète, le fil et la zone de réponse sont dans le panneau de la tâche.
-  const last = (t.runs || []).filter((r) => r.kind === 'agent').slice(-1)[0];
+        h('button', { class: 'pill primary sm', disabled: running(tk) || launching.has(tk.id) || null, onclick: (e) => run(tk, undefined, undefined, e.currentTarget) }, svgEl(ICON.play), tk.label || t('Run the agent')),
+        h('button', { class: 'ghost' + (openPrompt.has(tk.id) ? ' on' : ''), title: t('View and edit the prompt'), onclick: () => { openPrompt.has(tk.id) ? openPrompt.delete(tk.id) : openPrompt.add(tk.id); renderToday(); } }, svgEl(ICON.chev)),
+        h('button', { class: 'ghost', title: t('Mark as done'), onclick: () => setStatus(tk, 'done') }, svgEl(ICON.check)))));
+  if (openPrompt.has(tk.id)) el.append(promptBox(tk));
+  // One line about the last agent; the full answer, the thread and the reply box are in the task's panel.
+  const last = (tk.runs || []).filter((r) => r.kind === 'agent').slice(-1)[0];
   if (last) { const d = last.digest || {}, first = (last.result || '').replace(/```action[\s\S]*?```/g, '').trim().split('\n').find((l) => l.trim()) || '';
-    const state = last.running ? ['run', 'Agent en cours'] : last.status !== 'done' ? ['urgent', last.status === 'stopped' ? 'Agent arrêté' : 'Agent en erreur'] : last.action && !last.approved ? ['today', 'Message à valider'] : d.state === 'waiting' ? ['today', 'Attend ta réponse'] : ['done', 'Agent terminé'];
-    el.append(h('button', { class: 'tsum', onclick: () => drawer(t) }, h('span', { class: 'st ' + state[0] }, state[1]),
-      h('span', { class: 'txt' }, last.running ? 'Ouvre la tâche pour suivre son travail.' : (d.state === 'waiting' && d.question) || d.summary || (last.digestPending ? 'Résumé en cours d’écriture…' : first.replace(/[*#`]/g, '').slice(0, 220))),
-      (last.actions || []).length ? h('span', { class: 'src' }, `${last.actions.length} action${last.actions.length > 1 ? 's' : ''}`) : null)); }
+    const state = last.running ? ['run', t('Agent running')] : last.status !== 'done' ? ['urgent', last.status === 'stopped' ? t('Agent stopped') : t('Agent failed')] : last.action && !last.approved ? ['today', t('Message to approve')] : d.state === 'waiting' ? ['today', t('Waiting for your reply')] : ['done', t('Agent done')];
+    el.append(h('button', { class: 'tsum', onclick: () => drawer(tk) }, h('span', { class: 'st ' + state[0] }, state[1]),
+      h('span', { class: 'txt' }, last.running ? t('Open the task to follow its work.') : (d.state === 'waiting' && d.question) || d.summary || (last.digestPending ? t('Summary being written…') : first.replace(/[*#`]/g, '').slice(0, 220))),
+      (last.actions || []).length ? h('span', { class: 'src' }, tn(last.actions.length, '{n} action', '{n} actions')) : null)); }
   return el;
 }
-const MODEL_FR = {}; // rempli par le serveur (liste dans digest.js)
-function promptBox(t) {
-  const ta = h('textarea', { spellcheck: 'false' }); ta.value = t.prompt || '';
-  const model = h('select', { class: 'modelsel', title: 'Modèle de l’agent' }, h('option', { value: '' }, 'Modèle : automatique'), ...Object.entries(MODEL_FR).map(([v, l]) => h('option', { value: v }, l)));
+const MODEL_FR = {}; // filled by the server (list in digest.js)
+function promptBox(tk) {
+  const ta = h('textarea', { spellcheck: 'false' }); ta.value = tk.prompt || '';
+  const model = h('select', { class: 'modelsel', title: t('Agent model') }, h('option', { value: '' }, t('Model: automatic')), ...Object.entries(MODEL_FR).map(([v, l]) => h('option', { value: v }, l)));
   return h('div', { class: 'prompt' },
-    h('label', {}, 'Prompt de l’agent', t.edited ? h('span', { class: 'st today' }, 'modifié') : null), ta,
+    h('label', {}, t('Agent prompt'), tk.edited ? h('span', { class: 'st today' }, t('edited')) : null), ta,
     h('div', { class: 'row' },
-      t.edited ? h('button', { class: 'linkbtn', onclick: async () => { await patch(t, { resetPrompt: true }); toast('Prompt d’origine remis'); } }, 'Remettre l’original') : null,
-      h('button', { class: 'pill outline sm', onclick: async () => { await patch(t, { prompt: ta.value }); toast('Prompt enregistré'); } }, 'Enregistrer'),
-      model, h('button', { class: 'pill primary sm', onclick: (e) => run(t, ta.value, model.value, e.currentTarget) }, svgEl(ICON.play), 'Lancer avec ce prompt')));
+      tk.edited ? h('button', { class: 'linkbtn', onclick: async () => { await patch(tk, { resetPrompt: true }); toast(t('Original prompt restored')); } }, t('Restore the original')) : null,
+      h('button', { class: 'pill outline sm', onclick: async () => { await patch(tk, { prompt: ta.value }); toast(t('Prompt saved')); } }, t('Save')),
+      model, h('button', { class: 'pill primary sm', onclick: (e) => run(tk, ta.value, model.value, e.currentTarget) }, svgEl(ICON.play), t('Run with this prompt'))));
 }
 async function patch(t, p) { await api(`/api/tasks/${encodeURIComponent(t.id)}`, { method: 'PATCH', body: p }); await load(); }
-async function setStatus(t, s) { await patch(t, { status: s }); toast(s === 'done' ? 'Tâche terminée' : 'Statut : ' + STATUS.find((x) => x[0] === s)[1]); }
-const launching = new Set(); // tâches dont le lancement est parti et pas encore confirmé
-async function run(t, prompt, model, btn) {
-  if (launching.has(t.id) || running(t)) return toast('Un agent travaille déjà sur cette tâche');
-  launching.add(t.id); if (btn) { btn.disabled = true; btn.classList.add('busy'); }
-  try { await api(`/api/tasks/${encodeURIComponent(t.id)}/run`, { method: 'POST', body: { ...(prompt ? { prompt } : {}), ...(model ? { model } : {}) } }); toast('Agent lancé'); openPrompt.delete(t.id);
-    if (btn && btn.closest('#drawer')) { if (document.activeElement) document.activeElement.blur(); const b = $('#drawer .dbody'); if (b) b.scrollTop = b.scrollHeight; } // le panneau suit le nouvel agent
+async function setStatus(tk, s) { await patch(tk, { status: s }); toast(s === 'done' ? t('Task done') : t('Status: {status}', { status: STATUS.find((x) => x[0] === s)[1] })); }
+const launching = new Set(); // tasks whose launch was sent and is not confirmed yet
+async function run(tk, prompt, model, btn) {
+  if (launching.has(tk.id) || running(tk)) return toast(t('An agent is already working on this task'));
+  launching.add(tk.id); if (btn) { btn.disabled = true; btn.classList.add('busy'); }
+  try { await api(`/api/tasks/${encodeURIComponent(tk.id)}/run`, { method: 'POST', body: { ...(prompt ? { prompt } : {}), ...(model ? { model } : {}) } }); toast(t('Agent started')); openPrompt.delete(tk.id);
+    if (btn && btn.closest('#drawer')) { if (document.activeElement) document.activeElement.blur(); const b = $('#drawer .dbody'); if (b) b.scrollTop = b.scrollHeight; } // the panel follows the new agent
     await load(); }
-  catch (e) { toast('Échec : ' + e.message); if (btn && btn.isConnected) { btn.disabled = false; btn.classList.remove('busy'); } }
-  finally { launching.delete(t.id); }
+  catch (e) { toast(t('Failed: {error}', { error: e.message })); if (btn && btn.isConnected) { btn.disabled = false; btn.classList.remove('busy'); } }
+  finally { launching.delete(tk.id); }
 }
 
-// ---------- Tableau ----------
+// ---------- Board ----------
 let showAllDone = false;
 function renderBoard() {
   const board = $('#board'); board.replaceChildren();
@@ -994,127 +994,127 @@ function renderBoard() {
     const col = h('div', { class: 'col4', 'data-s': s },
       h('h3', {}, h('span', { class: 'bullet b-' + s }), label, h('span', { class: 'cnt' }, list.length)),
       (s === 'done' && !showAllDone ? list.slice(0, 8) : list).map(card),
-      s === 'done' && list.length > 8 ? h('button', { class: 'morebtn', onclick: () => { showAllDone = !showAllDone; renderBoard(); } }, showAllDone ? 'Replier' : `Voir les ${list.length - 8} autres`) : null,
-      s === 'todo' ? h('button', { class: 'addcard', onclick: () => newTask() }, '+ Ajouter une tâche') : null);
+      s === 'done' && list.length > 8 ? h('button', { class: 'morebtn', onclick: () => { showAllDone = !showAllDone; renderBoard(); } }, showAllDone ? t('Collapse') : t('Show the {n} others', { n: list.length - 8 })) : null,
+      s === 'todo' ? h('button', { class: 'addcard', onclick: () => newTask() }, t('+ Add a task')) : null);
     col.addEventListener('dragover', (e) => { e.preventDefault(); col.classList.add('drop'); });
     col.addEventListener('dragleave', () => col.classList.remove('drop'));
     col.addEventListener('drop', (e) => { e.preventDefault(); col.classList.remove('drop'); const t = byId(e.dataTransfer.getData('text/plain')); if (t && t.status !== s) setStatus(t, s); });
     board.append(col);
   }
 }
-function card(t) {
-  const ds = dueState(t);
-  const c = h('div', { class: 'kcard' + (t.status === 'done' ? ' done' : ''), draggable: 'true', onclick: (e) => { if (!e.target.closest('.play')) drawer(t); } },
-    h('div', { class: 'k1' }, h('span', { class: 'mini s-' + t.scope }, (SCOPE[t.scope] || ['··'])[0]), h('b', {}, t.title)),
+function card(tk) {
+  const ds = dueState(tk);
+  const c = h('div', { class: 'kcard' + (tk.status === 'done' ? ' done' : ''), draggable: 'true', onclick: (e) => { if (!e.target.closest('.play')) drawer(tk); } },
+    h('div', { class: 'k1' }, h('span', { class: 'mini s-' + tk.scope }, (SCOPE[tk.scope] || ['··'])[0]), h('b', {}, tk.title)),
     h('div', { class: 'k2' },
-      t.due ? h('span', { class: 'due' + (ds === 'late' ? ' late' : ds === 'today' ? ' today' : '') }, ds === 'late' ? 'En retard · ' + fmtDay(t.due) : ds === 'today' ? "Aujourd'hui" : fmtDay(t.due)) : null,
-      t.urgency === 1 && t.status !== 'done' ? h('span', { class: 'due late' }, 'Urgent') : null,
-      t.project ? h('span', { class: 'pchip', title: 'Chantier' + (t.projectWhy ? ' (' + t.projectWhy + ')' : '') }, ((data.projects || []).find((p) => p.id === t.project) || { name: t.project }).name) : null,
-      running(t) ? h('span', { class: 'agent' }, h('span', { class: 'dot running' }), 'Agent') : (t.runs || []).length ? h('span', { class: 'due' }, `${t.runs.length} lancement${t.runs.length > 1 ? 's' : ''}`) : null,
-      t.status !== 'done' ? h('button', { class: 'play', title: t.label || 'Lancer l’agent', disabled: running(t) || launching.has(t.id) || null, onclick: (e) => run(t, undefined, undefined, e.currentTarget) }, svgEl(ICON.play)) : null));
-  c.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', t.id); c.classList.add('dragging'); });
+      tk.due ? h('span', { class: 'due' + (ds === 'late' ? ' late' : ds === 'today' ? ' today' : '') }, ds === 'late' ? t('Overdue · {date}', { date: fmtDay(tk.due) }) : ds === 'today' ? t('Today') : fmtDay(tk.due)) : null,
+      tk.urgency === 1 && tk.status !== 'done' ? h('span', { class: 'due late' }, t('Urgent')) : null,
+      tk.project ? h('span', { class: 'pchip', title: tk.projectWhy ? t('Project ({why})', { why: tk.projectWhy }) : t('Project') }, ((data.projects || []).find((p) => p.id === tk.project) || { name: tk.project }).name) : null,
+      running(tk) ? h('span', { class: 'agent' }, h('span', { class: 'dot running' }), t('Agent')) : (tk.runs || []).length ? h('span', { class: 'due' }, tn(tk.runs.length, '{n} run', '{n} runs')) : null,
+      tk.status !== 'done' ? h('button', { class: 'play', title: tk.label || t('Run the agent'), disabled: running(tk) || launching.has(tk.id) || null, onclick: (e) => run(tk, undefined, undefined, e.currentTarget) }, svgEl(ICON.play)) : null));
+  c.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', tk.id); c.classList.add('dragging'); });
   c.addEventListener('dragend', () => c.classList.remove('dragging'));
   return c;
 }
 
-// ---------- Panneau de détail ----------
+// ---------- Detail panel ----------
 function closeDrawer() { openId = null; $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); }
-// Garde une zone calée en bas (dernier échange visible) tant que son contenu arrive ; s'arrête dès que tu la fais défiler.
+// Keeps an area pinned to the bottom (last exchange visible) while its content arrives; stops as soon as you scroll it.
 function stickBottom(el) {
   const go = () => { el.scrollTop = el.scrollHeight; }; go();
   const mo = new MutationObserver(go); mo.observe(el, { childList: true, subtree: true, characterData: true });
   const off = () => mo.disconnect();
   for (const ev of ['wheel', 'touchstart', 'keydown']) el.addEventListener(ev, off, { once: true, passive: true });
 }
-function drawer(t) {
+function drawer(tk) {
   const d = $('#drawer'), old = d.querySelector('.dbody');
-  // Ouverture : on arrive en bas, sur la dernière réponse et la zone pour écrire. Réaffichage de la même tâche : on ne bouge pas,
-  // sauf si tu étais déjà en bas (tu viens d'écrire à l'agent), auquel cas on suit la suite.
-  const same = openId === t.id && d.classList.contains('on') && old, prevTop = old ? old.scrollTop : 0;
+  // Opening: we land at the bottom, on the last answer and the box to write in. Re-render of the same task: we do not move,
+  // unless you were already at the bottom (you just wrote to the agent), in which case we follow what comes next.
+  const same = openId === tk.id && d.classList.contains('on') && old, prevTop = old ? old.scrollTop : 0;
   const atBottom = !same || old.scrollHeight - old.scrollTop - old.clientHeight < 140;
-  openId = t.id; d.replaceChildren();
-  const isTodo = t.kind === 'todo';
-  const sel = h('select', { onchange: (e) => setStatus(t, e.target.value) }, (isTodo ? STATUS.filter((s) => ['todo', 'done'].includes(s[0]) || s[0] === t.status) : STATUS).map(([v, l]) => h('option', { value: v, selected: t.status === v || null }, l)));
-  const scope = h('select', { disabled: isTodo || null, onchange: (e) => patch(t, { scope: e.target.value }) }, Object.entries(SCOPE).map(([v, [, l]]) => h('option', { value: v, selected: t.scope === v || null }, l)));
-  const due = h('input', { type: 'date', value: t.due || '', disabled: isTodo || null, onchange: (e) => patch(t, e.target.value ? { due: e.target.value } : { due: null }) });
-  const urg = h('select', { disabled: isTodo || null, onchange: (e) => patch(t, { urgency: Number(e.target.value) }) }, [[1, 'Urgent'], [2, 'Cette semaine'], [3, 'Plus tard']].map(([v, l]) => h('option', { value: v, selected: (t.urgency || 3) === v || null }, l)));
-  const note = h('input', { placeholder: 'Ajouter une note ou une preuve…' });
-  // Tout en bas du panneau : terminer la tâche (ou la rouvrir) sans remonter au menu « Statut ».
-  const doneBar = h('div', { class: 'donebar' }, t.status === 'done'
-    ? h('button', { class: 'pill outline', onclick: async (e) => { e.currentTarget.classList.add('busy'); await setStatus(t, isTodo ? 'todo' : 'doing'); } }, 'Rouvrir la tâche')
-    : h('button', { class: 'pill primary', onclick: async (e) => { e.currentTarget.classList.add('busy'); await setStatus(t, 'done'); closeDrawer(); } }, svgEl(ICON.check), 'Marquer la tâche terminée'));
-  // Supprimer : doublon ou inutile. La tâche disparaît des vues ; la raison sert à la mémoire (ce qui ne devait pas devenir une tâche).
-  const dropRow = h('div', { class: 'droprow', hidden: true }, h('span', { class: 'src' }, 'Pourquoi ?'),
-    ...[['doublon', 'Doublon'], ['inutile', 'Inutile'], ['plus d’actualité', 'Plus d’actualité']].map(([v, l]) => h('button', { class: 'pill outline sm', onclick: (e) => busy(e.currentTarget, async () => {
-      await api(`/api/tasks/${encodeURIComponent(t.id)}/drop`, { method: 'POST', body: { reason: v } }); toast('Tâche supprimée'); closeDrawer(); await load(); }) }, l)));
-  const dropBtn = h('button', { class: 'linkbtn danger', onclick: () => { dropRow.hidden = !dropRow.hidden; } }, 'Supprimer la tâche');
-  const addNote = async () => { if (!note.value.trim()) return; await patch(t, { note: note.value.trim() }); toast('Note ajoutée'); };
+  openId = tk.id; d.replaceChildren();
+  const isTodo = tk.kind === 'todo';
+  const sel = h('select', { onchange: (e) => setStatus(tk, e.target.value) }, (isTodo ? STATUS.filter((s) => ['todo', 'done'].includes(s[0]) || s[0] === tk.status) : STATUS).map(([v, l]) => h('option', { value: v, selected: tk.status === v || null }, l)));
+  const scope = h('select', { disabled: isTodo || null, onchange: (e) => patch(tk, { scope: e.target.value }) }, Object.entries(SCOPE).map(([v, [, l]]) => h('option', { value: v, selected: tk.scope === v || null }, l)));
+  const due = h('input', { type: 'date', value: tk.due || '', disabled: isTodo || null, onchange: (e) => patch(tk, e.target.value ? { due: e.target.value } : { due: null }) });
+  const urg = h('select', { disabled: isTodo || null, onchange: (e) => patch(tk, { urgency: Number(e.target.value) }) }, [[1, t('Urgent')], [2, t('This week')], [3, t('Later')]].map(([v, l]) => h('option', { value: v, selected: (tk.urgency || 3) === v || null }, l)));
+  const note = h('input', { placeholder: t('Add a note or a proof…') });
+  // At the very bottom of the panel: finish the task (or reopen it) without going back up to the "Status" menu.
+  const doneBar = h('div', { class: 'donebar' }, tk.status === 'done'
+    ? h('button', { class: 'pill outline', onclick: async (e) => { e.currentTarget.classList.add('busy'); await setStatus(tk, isTodo ? 'todo' : 'doing'); } }, t('Reopen the task'))
+    : h('button', { class: 'pill primary', onclick: async (e) => { e.currentTarget.classList.add('busy'); await setStatus(tk, 'done'); closeDrawer(); } }, svgEl(ICON.check), t('Mark the task as done')));
+  // Delete: duplicate or useless. The task disappears from the views; the reason feeds the memory (what should not have become a task).
+  const dropRow = h('div', { class: 'droprow', hidden: true }, h('span', { class: 'src' }, t('Why?')),
+    ...[['duplicate', t('Duplicate')], ['useless', t('Useless')], ['no longer relevant', t('No longer relevant')]].map(([v, l]) => h('button', { class: 'pill outline sm', onclick: (e) => busy(e.currentTarget, async () => {
+      await api(`/api/tasks/${encodeURIComponent(tk.id)}/drop`, { method: 'POST', body: { reason: v } }); toast(t('Task deleted')); closeDrawer(); await load(); }) }, l)));
+  const dropBtn = h('button', { class: 'linkbtn danger', onclick: () => { dropRow.hidden = !dropRow.hidden; } }, t('Delete the task'));
+  const addNote = async () => { if (!note.value.trim()) return; await patch(tk, { note: note.value.trim() }); toast(t('Note added')); };
   note.addEventListener('keydown', (e) => { if (e.key === 'Enter') addNote(); });
   const dropZone = h('div', { class: 'dropzone2' }, dropBtn, dropRow);
   d.append(
-    h('div', { class: 'dhead' }, h('div', { class: 'ticon s-' + t.scope }, (SCOPE[t.scope] || ['··'])[0]), h('h2', {}, t.title), h('button', { class: 'ghost', title: 'Fermer', onclick: closeDrawer }, svgEl(ICON.close))),
+    h('div', { class: 'dhead' }, h('div', { class: 'ticon s-' + tk.scope }, (SCOPE[tk.scope] || ['··'])[0]), h('h2', {}, tk.title), h('button', { class: 'ghost', title: t('Close'), onclick: closeDrawer }, svgEl(ICON.close))),
     h('div', { class: 'dbody' },
-      h('div', {}, h('div', { class: 'tctx', style: 'font-size:14.5px;color:var(--ink)' }, t.context || ''), t.source && t.source.label ? h('div', { class: 'src', style: 'margin-top:6px' }, 'Source : ', ext(t.source.url, t.source.label)) : null),
+      h('div', {}, h('div', { class: 'tctx', style: 'font-size:14.5px;color:var(--ink)' }, tk.context || ''), tk.source && tk.source.label ? h('div', { class: 'src', style: 'margin-top:6px' }, t('Source:') + ' ', ext(tk.source.url, tk.source.label)) : null),
       h('div', { class: 'fields' },
-        h('label', {}, h('div', { class: 'dlabel' }, 'Statut'), sel), h('label', {}, h('div', { class: 'dlabel' }, 'Périmètre'), scope),
-        h('label', {}, h('div', { class: 'dlabel' }, 'Pour quand'), due), h('label', {}, h('div', { class: 'dlabel' }, 'Priorité'), urg),
-        typeof projectField === 'function' && !isTodo ? projectField(t) : null),
-      h('div', {}, h('div', { class: 'dlabel' }, 'Agent'),
-        h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, h('button', { class: 'pill primary sm', disabled: running(t) || launching.has(t.id) || null, onclick: (e) => run(t, undefined, undefined, e.currentTarget) }, svgEl(ICON.play), t.label || 'Lancer l’agent')),
-        promptBox(t), typeof filesBox === 'function' ? filesBox(t) : null, ...taskConversation(t),
-        (t.runs || []).length > 1 ? h('div', { class: 'runs-more' }, 'Précédents : ', ...(t.runs || []).slice(0, -1).reverse().slice(0, 5).map((r) => h('button', { onclick: (e) => { const box = d.querySelector('.run'); box.replaceWith(runEl(t, r.id)); } }, new Date(r.started).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' '))) : null),
-      isTodo ? null : h('div', {}, h('div', { class: 'dlabel' }, 'Historique'),
-        h('ul', { class: 'notes' }, h('li', {}, h('time', {}, new Date(t.created).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })), 'Créée' + (t.origin ? ` (${({ brief: 'brief du matin', meeting: 'meeting', slack: 'Slack', gmail: 'Gmail', jira: 'Jira', manuel: 'à la main', sheet: 'ancienne Sheet' })[t.origin] || t.origin})` : '')),
-          (t.notes || []).map((n) => h('li', {}, h('time', {}, new Date(n.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })), n.text)),
-          t.doneAt ? h('li', {}, h('time', {}, new Date(t.doneAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })), 'Terminée') : null),
-        h('div', { class: 'noteadd' }, note, h('button', { class: 'pill outline sm', onclick: addNote }, 'Ajouter'))),
+        h('label', {}, h('div', { class: 'dlabel' }, t('Status')), sel), h('label', {}, h('div', { class: 'dlabel' }, t('Scope')), scope),
+        h('label', {}, h('div', { class: 'dlabel' }, t('Due date')), due), h('label', {}, h('div', { class: 'dlabel' }, t('Priority')), urg),
+        typeof projectField === 'function' && !isTodo ? projectField(tk) : null),
+      h('div', {}, h('div', { class: 'dlabel' }, t('Agent')),
+        h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, h('button', { class: 'pill primary sm', disabled: running(tk) || launching.has(tk.id) || null, onclick: (e) => run(tk, undefined, undefined, e.currentTarget) }, svgEl(ICON.play), tk.label || t('Run the agent'))),
+        promptBox(tk), typeof filesBox === 'function' ? filesBox(tk) : null, ...taskConversation(tk),
+        (tk.runs || []).length > 1 ? h('div', { class: 'runs-more' }, t('Previous:') + ' ', ...(tk.runs || []).slice(0, -1).reverse().slice(0, 5).map((r) => h('button', { onclick: (e) => { const box = d.querySelector('.run'); box.replaceWith(runEl(tk, r.id)); } }, new Date(r.started).toLocaleString(BRIEF_LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' '))) : null),
+      isTodo ? null : h('div', {}, h('div', { class: 'dlabel' }, t('History')),
+        h('ul', { class: 'notes' }, h('li', {}, h('time', {}, new Date(tk.created).toLocaleDateString(BRIEF_LOCALE, { day: 'numeric', month: 'long' })), tk.origin ? t('Created ({origin})', { origin: ({ brief: t('morning brief'), meeting: t('meeting'), slack: 'Slack', gmail: 'Gmail', jira: 'Jira', manuel: t('by hand'), sheet: t('former Sheet') })[tk.origin] || tk.origin }) : t('Created')),
+          (tk.notes || []).map((n) => h('li', {}, h('time', {}, new Date(n.at).toLocaleDateString(BRIEF_LOCALE, { day: 'numeric', month: 'long' })), n.text)),
+          tk.doneAt ? h('li', {}, h('time', {}, new Date(tk.doneAt).toLocaleDateString(BRIEF_LOCALE, { day: 'numeric', month: 'long' })), t('Done')) : null),
+        h('div', { class: 'noteadd' }, note, h('button', { class: 'pill outline sm', onclick: addNote }, t('Add')))),
       doneBar, dropZone));
   d.classList.add('on'); $('#scrim').classList.add('on');
   const body = d.querySelector('.dbody'); if (atBottom) stickBottom(body); else body.scrollTop = prevTop;
 }
-// La conversation d'une tâche, dans son panneau : exactement la même que dans la vue Agents (onglets Conversation et Diff,
-// PR, envoi), pour la conversation la plus récente de la tâche. Un envoi Slack raté n'en est plus le « dernier lancement ».
+// A task's conversation, in its panel: exactly the same as in the Agents view (Conversation and Diff tabs,
+// PR, sending), for the most recent conversation of the task. A failed Slack send is no longer its "last run".
 function taskConversation(t) {
   const c = conversations().find((x) => x.task.id === t.id);
   if (c) return [h('div', { class: 'agembed' }, ...agDetail(c, () => { if (openId === t.id) drawer(byId(t.id)); }, true))];
-  const last = (t.runs || []).slice(-1)[0]; return last ? [runEl(t, last.id)] : []; // agenda, envoi seul : l'ancien affichage
+  const last = (t.runs || []).slice(-1)[0]; return last ? [runEl(t, last.id)] : []; // agenda, send only: the former display
 }
 function newTask() {
   openId = null; const d = $('#drawer'); d.replaceChildren();
-  const title = h('input', { class: 'title', placeholder: 'Nouvelle tâche…' });
+  const title = h('input', { class: 'title', placeholder: t('New task…') });
   const scope = h('select', {}, Object.entries(SCOPE).map(([v, [, l]]) => h('option', { value: v }, l)));
   const due = h('input', { type: 'date' });
-  const urg = h('select', {}, [[2, 'Cette semaine'], [1, 'Urgent'], [3, 'Plus tard']].map(([v, l]) => h('option', { value: v }, l)));
-  const ctx = h('textarea', { placeholder: 'Contexte (facultatif) : qui, quoi, pourquoi', style: 'width:100%;min-height:90px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit' });
+  const urg = h('select', {}, [[2, t('This week')], [1, t('Urgent')], [3, t('Later')]].map(([v, l]) => h('option', { value: v }, l)));
+  const ctx = h('textarea', { placeholder: t('Context (optional): who, what, why'), style: 'width:100%;min-height:90px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit' });
   const save = async () => { if (!title.value.trim()) return title.focus();
-    const t = await api('/api/tasks', { method: 'POST', body: { title: title.value.trim(), scope: scope.value, due: due.value || undefined, urgency: Number(urg.value), context: ctx.value.trim() } });
-    toast('Tâche créée'); await load(); drawer(byId(t.id)); };
+    const tk = await api('/api/tasks', { method: 'POST', body: { title: title.value.trim(), scope: scope.value, due: due.value || undefined, urgency: Number(urg.value), context: ctx.value.trim() } });
+    toast(t('Task created')); await load(); drawer(byId(tk.id)); };
   title.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
   d.append(h('div', { class: 'dhead' }, title, h('button', { class: 'ghost', onclick: closeDrawer }, svgEl(ICON.close))),
     h('div', { class: 'dbody' }, h('div', { class: 'fields' },
-      h('label', {}, h('div', { class: 'dlabel' }, 'Périmètre'), scope), h('label', {}, h('div', { class: 'dlabel' }, 'Priorité'), urg),
-      h('label', {}, h('div', { class: 'dlabel' }, 'Pour quand'), due)), ctx,
-      h('div', { class: 'src' }, 'Sans prompt, l’agent proposera d’abord un plan. La routine du matin ajoutera un prompt sur mesure.'),
-      h('div', {}, h('button', { class: 'pill primary', onclick: save }, 'Créer la tâche'))));
+      h('label', {}, h('div', { class: 'dlabel' }, t('Scope')), scope), h('label', {}, h('div', { class: 'dlabel' }, t('Priority')), urg),
+      h('label', {}, h('div', { class: 'dlabel' }, t('Due date')), due)), ctx,
+      h('div', { class: 'src' }, t('Without a prompt, the agent will first propose a plan. The morning routine will add a tailored prompt.')),
+      h('div', {}, h('button', { class: 'pill primary', onclick: save }, t('Create the task')))));
   d.classList.add('on'); $('#scrim').classList.add('on'); setTimeout(() => title.focus(), 200);
 }
 
-// ---------- Suivi d'un agent (flux SSE) ----------
+// ---------- Following an agent (SSE stream) ----------
 const TOOL_FR = (name, input = {}) => { const n = name.replace(/^mcp__.*?__/, '');
-  const m = { WebSearch: `Recherche web : ${input.query || ''}`, WebFetch: `Lecture d’une page : ${input.url || ''}`, Read: `Lecture : ${input.file_path || ''}`, Write: `Écriture : ${input.file_path || ''}`, TodoWrite: 'Plan de travail mis à jour' };
+  const m = { WebSearch: t('Web search: {query}', { query: input.query || '' }), WebFetch: t('Reading a page: {url}', { url: input.url || '' }), Read: t('Reading: {path}', { path: input.file_path || '' }), Write: t('Writing: {path}', { path: input.file_path || '' }), TodoWrite: t('Work plan updated') };
   if (m[name]) return m[name];
-  if (/slack_search/.test(n)) return 'Recherche Slack' + (input.keywords ? ' : ' + [].concat(input.keywords).join(' ') : '');
-  if (/slack_read/.test(n)) return 'Lecture d’un fil Slack';
-  if (/search_threads|get_thread/.test(n)) return 'Lecture Gmail';
-  if (/create_draft/.test(n)) return 'Brouillon Gmail créé';
-  if (/slack_send_message/.test(n)) return 'Envoi du message Slack';
-  if (/jira/i.test(n)) return 'Lecture Jira';
-  if (/meeting|granola/i.test(name)) return 'Lecture des notes de réunion';
-  if (/amplitude|amp_/i.test(name)) return 'Requête Amplitude';
-  if (/RevenueCat/.test(name)) return 'Requête RevenueCat';
+  if (/slack_search/.test(n)) return input.keywords ? t('Slack search: {query}', { query: [].concat(input.keywords).join(' ') }) : t('Slack search');
+  if (/slack_read/.test(n)) return t('Reading a Slack thread');
+  if (/search_threads|get_thread/.test(n)) return t('Reading Gmail');
+  if (/create_draft/.test(n)) return t('Gmail draft created');
+  if (/slack_send_message/.test(n)) return t('Sending the Slack message');
+  if (/jira/i.test(n)) return t('Reading Jira');
+  if (/meeting|granola/i.test(name)) return t('Reading meeting notes');
+  if (/amplitude|amp_/i.test(name)) return t('Amplitude query');
+  if (/RevenueCat/.test(name)) return t('RevenueCat query');
   return n.replace(/_/g, ' '); };
-// ---------- markdown des réponses d'agents ----------
-// Petit rendu sans dépendance. Le texte est échappé avant toute mise en forme ; seuls les liens https deviennent cliquables.
+// ---------- markdown of the agents' answers ----------
+// Small renderer without dependency. The text is escaped before any formatting; only https links become clickable.
 const escH = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 function mdInline(raw) {
   const keep = []; const hold = (html) => { keep.push(html); return `\u0001${keep.length - 1}\u0001`; };
@@ -1148,7 +1148,7 @@ function md(text) {
         const ind = m[1].replace(/\t/g, '  ').length, tag = /\d/.test(m[2]) ? 'ol' : 'ul';
         while (stack.length && ind < stack[stack.length - 1].ind) html += `</li></${stack.pop().tag}>`;
         if (!stack.length || ind > stack[stack.length - 1].ind) { stack.push({ ind, tag }); html += `<${tag}><li>`; }
-        else if (stack[stack.length - 1].tag !== tag) { html += `</li></${stack[stack.length - 1].tag}><${tag}><li>`; stack[stack.length - 1].tag = tag; } // puces puis numéros au même niveau : deux listes
+        else if (stack[stack.length - 1].tag !== tag) { html += `</li></${stack[stack.length - 1].tag}><${tag}><li>`; stack[stack.length - 1].tag = tag; } // bullets then numbers at the same level: two lists
         else html += '</li><li>';
         html += mdInline(m[3]); i++; }
       while (stack.length) html += `</li></${stack.pop().tag}>`; out.push(html); continue; }
@@ -1157,37 +1157,37 @@ function md(text) {
   const box = h('div', { class: 'md' }); box.innerHTML = out.join(''); return box;
 }
 
-const drafts = new Map(); // réponse en cours de saisie, par lancement (survit aux rechargements de la page)
-// Répondre à un agent qui a fini : la conversation reprend là où elle s'est arrêtée.
+const drafts = new Map(); // reply being typed, per run (survives page reloads)
+// Replying to an agent that has finished: the conversation resumes where it stopped.
 function followBox(runId) {
-  const ta = h('textarea', { placeholder: 'Ta réponse…', rows: '1' }); ta.value = drafts.get(runId) || '';
+  const ta = h('textarea', { placeholder: t('Your reply…'), rows: '1' }); ta.value = drafts.get(runId) || '';
   ta.addEventListener('input', () => drafts.set(runId, ta.value));
   const go = async () => { const text = ta.value.trim(); if (!text) return ta.focus(); btn.disabled = true; btn.classList.add('busy');
-    try { const r = await api(`/api/runs/${runId}/followup`, { method: 'POST', body: { text } }); drafts.delete(runId); ta.value = ''; ta.blur(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); toast('Réponse envoyée à l’agent');
-      const inDrawer = !!btn.closest('#drawer'); if (inDrawer) { const b = $('#drawer .dbody'); if (b) b.scrollTop = b.scrollHeight; } // en bas avant le réaffichage : le panneau suivra la suite
+    try { const r = await api(`/api/runs/${runId}/followup`, { method: 'POST', body: { text } }); drafts.delete(runId); ta.value = ''; ta.blur(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); toast(t('Reply sent to the agent'));
+      const inDrawer = !!btn.closest('#drawer'); if (inDrawer) { const b = $('#drawer .dbody'); if (b) b.scrollTop = b.scrollHeight; } // at the bottom before the re-render: the panel will follow what comes next
       await load();
       if (!inDrawer) { const el = document.querySelector(`.view:not([hidden]) .run[data-run="${r.runId}"]`); if (el) el.scrollIntoView({ block: 'nearest' }); } }
-    catch (e) { btn.disabled = false; btn.classList.remove('busy'); toast('Échec : ' + e.message); } };
-  const btn = h('button', { class: 'pill primary sm', onclick: go }, 'Répondre');
+    catch (e) { btn.disabled = false; btn.classList.remove('busy'); toast(t('Failed: {error}', { error: e.message })); } };
+  const btn = h('button', { class: 'pill primary sm', onclick: go }, t('Reply'));
   ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); go(); } });
-  // trombone : joindre des fichiers à la tâche ; ceux ajoutés depuis le dernier échange partent avec la réponse
+  // paperclip: attach files to the task; the ones added since the last exchange go with the reply
   const task = data.tasks.find((x) => (x.runs || []).some((r) => r.id === runId)), run = task && task.runs.find((r) => r.id === runId);
-  const fresh = task && run ? (task.files || []).filter((f) => f.at > (run.ended || run.started)) : []; // ce que tu as ajouté depuis la fin de l'échange, pas les captures de l'agent
-  const grow = h('button', { class: 'growbtn', type: 'button', title: 'Agrandir la zone de texte', onclick: () => { ta.classList.toggle('big'); ta.focus(); } }, '⤢');
+  const fresh = task && run ? (task.files || []).filter((f) => f.at > (run.ended || run.started)) : []; // what you added since the end of the exchange, not the agent's screenshots
+  const grow = h('button', { class: 'growbtn', type: 'button', title: t('Enlarge the text area'), onclick: () => { ta.classList.toggle('big'); ta.focus(); } }, '⤢');
   const row = h('div', { class: 'follow' }, task && typeof attachBtn === 'function' ? attachBtn(task) : null, ta, grow, btn);
   if (!fresh.length) return row;
-  return h('div', {}, typeof mediaStrip === 'function' ? mediaStrip(task, fresh.map((f) => f.name), 'mine', 'Part avec ta réponse') : h('div', { class: 'freshfiles' }, `Part avec ta réponse : ${fresh.map((f) => f.name).join(', ')}`), row);
+  return h('div', {}, typeof mediaStrip === 'function' ? mediaStrip(task, fresh.map((f) => f.name), 'mine', t('Goes with your reply')) : h('div', { class: 'freshfiles' }, t('Goes with your reply: {files}', { files: fresh.map((f) => f.name).join(', ') })), row);
 }
-const digestEl = (d) => h('div', { class: 'digest' }, h('b', {}, 'Résumé : '), d.summary, d.next ? h('div', { class: 'src', style: 'margin-top:4px' }, 'Reste à faire : ' + d.next) : null);
+const digestEl = (d) => h('div', { class: 'digest' }, h('b', {}, t('Summary:') + ' '), d.summary, d.next ? h('div', { class: 'src', style: 'margin-top:4px' }, t('Left to do: {next}', { next: d.next })) : null);
 
-// ---------- vue Agents (refonte façon T3 Code, 25 nov. 2026) ----------
-// À gauche, toutes les conversations rangées en « Attendent ta réponse », « En cours », « Terminés » ; à droite, celle
-// qu'on a choisie : sa réponse et ses échanges, ce qu'elle a changé dans le code (onglet Diff, photos prises par code.js
-// avant et après chaque lancement d'une tâche de chantier), sa PR (bouton « Commit + PR brouillon ») et la surveillance de
-// cette PR (alerte quand la CI échoue ou qu'un relecteur répond). Sur téléphone : la liste, puis la conversation en plein écran.
+// ---------- Agents view (redesign in the style of T3 Code, 25 Nov 2026) ----------
+// On the left, every conversation grouped into "Waiting for your reply", "In progress", "Done"; on the right, the one
+// that was chosen: its answer and its exchanges, what it changed in the code (Diff tab, snapshots taken by code.js
+// before and after each run of a project task), its PR ("Commit + draft PR" button) and the monitoring of
+// that PR (alert when CI fails or a reviewer answers). On the phone: the list, then the conversation full screen.
 const ago = (iso) => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
-  return m < 1 ? 'à l’instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.floor(m / 60)} h` : new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); };
-// Une conversation = un premier lancement et ses suites ; son état est celui du dernier échange.
+  return m < 1 ? t('just now') : m < 60 ? t('{n} min ago', { n: m }) : m < 1440 ? t('{n} h ago', { n: Math.floor(m / 60) }) : new Date(iso).toLocaleDateString(BRIEF_LOCALE, { day: 'numeric', month: 'short' }); };
+// A conversation = a first run and its follow-ups; its state is the one of the last exchange.
 function conversations() {
   const map = new Map(), lastOfTask = new Map(), watch = data.watch || [];
   for (const t of data.tasks) for (const r of t.runs || []) { if (r.kind !== 'agent') continue; const k = r.root || r.id, c = map.get(k);
@@ -1201,65 +1201,65 @@ function conversations() {
     return c; }).sort((a, b) => (b.run.ended || b.run.started).localeCompare(a.run.ended || a.run.started));
 }
 let agSel = null, agTab = 'conv', agScope = 'chantier', agDoneMax = 30; const diffCache = new Map(), diffOpen = new Set();
-const AG_CHIP = { running: ['run', 'En cours'], waiting: ['today', 'Attend ta réponse'], approve: ['today', 'Message à valider'], pr: ['today', 'PR à regarder'], done: ['done', 'Terminé'], failed: ['urgent', 'Erreur'] };
-const chipOf = (c) => c.state === 'failed' && c.run.status === 'stopped' ? ['urgent', 'Arrêté'] : AG_CHIP[c.state];
+const AG_CHIP = { running: ['run', t('In progress')], waiting: ['today', t('Waiting for your reply')], approve: ['today', t('Message to approve')], pr: ['today', t('PR to check')], done: ['done', t('Done')], failed: ['urgent', t('Error')] };
+const chipOf = (c) => c.state === 'failed' && c.run.status === 'stopped' ? ['urgent', t('Stopped')] : AG_CHIP[c.state];
 const narrow = () => matchMedia('(max-width:860px)').matches;
 function renderAgents() {
-  const all = conversations(), groups = [['Attendent ta réponse', all.filter((c) => ['waiting', 'approve', 'pr'].includes(c.state)), 'needs', 'Personne ne t’attend.'],
-    ['En cours', all.filter((c) => c.state === 'running'), 'run', 'Aucun agent en cours.'], ['Terminés', all.filter((c) => c.state === 'done' || c.state === 'failed'), 'done', 'Rien pour l’instant.']];
+  const all = conversations(), groups = [[t('Waiting for your reply'), all.filter((c) => ['waiting', 'approve', 'pr'].includes(c.state)), 'needs', t('Nobody is waiting for you.')],
+    [t('In progress'), all.filter((c) => c.state === 'running'), 'run', t('No agent running.')], [t('Done'), all.filter((c) => c.state === 'done' || c.state === 'failed'), 'done', t('Nothing for now.')]];
   const needs = groups[0][1].length, badge = $('#navAgents'); badge.textContent = needs; badge.hidden = !needs; $('#sNeeds').textContent = needs;
-  if (view !== 'agents') return; // le reste n'est construit que si la vue est affichée
+  if (view !== 'agents') return; // the rest is only built when the view is shown
   if (agSel && !all.some((c) => c.key === agSel)) agSel = null;
   if (!agSel && !narrow()) agSel = ((groups.find((g) => g[1].length) || [])[1] || [])[0]?.key || null;
   $('#agList').replaceChildren(...groups.map(([name, list, cls, empty]) => h('div', { class: 'aggrp g-' + cls },
     h('div', { class: 'agg' }, name, h('span', { class: 'count' }, list.length)),
     list.length ? list.slice(0, cls === 'done' ? agDoneMax : 60).map(agItem) : h('div', { class: 'agempty' }, empty),
-    cls === 'done' && list.length > agDoneMax ? h('button', { class: 'linkbtn', onclick: () => { agDoneMax += 30; renderAgents(); } }, `Voir ${Math.min(30, list.length - agDoneMax)} de plus`) : null)));
+    cls === 'done' && list.length > agDoneMax ? h('button', { class: 'linkbtn', onclick: () => { agDoneMax += 30; renderAgents(); } }, t('Show {n} more', { n: Math.min(30, list.length - agDoneMax) })) : null)));
   $('#agWrap').classList.toggle('sel', !!agSel);
   const c = all.find((x) => x.key === agSel);
-  $('#agDetail').replaceChildren(...(c ? agDetail(c) : [h('div', { class: 'empty' }, all.length ? 'Choisis une conversation.' : 'Aucun agent lancé pour l’instant.')]));
+  $('#agDetail').replaceChildren(...(c ? agDetail(c) : [h('div', { class: 'empty' }, all.length ? t('Pick a conversation.') : t('No agent started yet.'))]));
 }
 function agItem(c) {
-  const t = c.task, r = c.run, d = r.digest || {}, [cls, label] = chipOf(c);
-  const line = c.state === 'pr' ? c.alert.a.text : c.state === 'waiting' ? d.question || d.summary || '' : c.state === 'approve' ? 'Message Slack à valider' : c.state === 'running' ? 'Lancé ' + ago(r.started) : d.summary || '';
+  const tk = c.task, r = c.run, d = r.digest || {}, [cls, label] = chipOf(c);
+  const line = c.state === 'pr' ? c.alert.a.text : c.state === 'waiting' ? d.question || d.summary || '' : c.state === 'approve' ? t('Slack message to approve') : c.state === 'running' ? t('Started {when}', { when: ago(r.started) }) : d.summary || '';
   return h('button', { class: 'agitem' + (c.key === agSel ? ' on' : ''), onclick: () => { if (agSel !== c.key) { agSel = c.key; agTab = 'conv'; agScope = 'chantier'; } renderAgents(); if (narrow()) window.scrollTo(0, 0); } },
-    h('div', { class: 'ticon s-' + t.scope }, (SCOPE[t.scope] || ['··'])[0]),
-    h('div', { class: 'agit' }, h('b', {}, t.title), line ? h('span', { class: 'agline' }, line) : null),
+    h('div', { class: 'ticon s-' + tk.scope }, (SCOPE[tk.scope] || ['··'])[0]),
+    h('div', { class: 'agit' }, h('b', {}, tk.title), line ? h('span', { class: 'agline' }, line) : null),
     h('div', { class: 'agside' }, h('span', { class: 'when' }, ago(r.ended || r.started)), h('span', { class: 'st ' + cls }, label), c.prs.length ? h('span', { class: 'prc mute' }, 'PR') : null));
 }
-let diffRr = () => renderAgents(); // qui réafficher quand un diff arrive (vue Agents ou panneau d'une tâche)
+let diffRr = () => renderAgents(); // what to re-render when a diff arrives (Agents view or a task's panel)
 const scopeOf = (c) => agScope === 'chantier' && !c.task.project ? 'turn' : agScope;
 function agDetail(c, rr = renderAgents, embedded = false) {
   diffRr = rr;
-  const t = c.task, r = c.run, d = r.digest || {}, [cls, label] = chipOf(c), proj = t.project && (data.projects || []).find((p) => p.id === t.project);
-  // En-tête compact (annotation du 25 nov. : trop gros) : titre, puis une seule ligne d'état.
+  const tk = c.task, r = c.run, d = r.digest || {}, [cls, label] = chipOf(c), proj = tk.project && (data.projects || []).find((p) => p.id === tk.project);
+  // Compact header (annotation of 25 Nov: too big): title, then a single status line.
   const out = [h('div', { class: 'agdh' },
-    !embedded && narrow() ? h('button', { class: 'linkbtn back', onclick: () => { agSel = null; rr(); window.scrollTo(0, 0); } }, '← Toutes les conversations') : null,
-    embedded ? null : h('button', { class: 'tasklink agtitle', title: 'Ouvrir la tâche', onclick: () => drawer(t) }, t.title),
+    !embedded && narrow() ? h('button', { class: 'linkbtn back', onclick: () => { agSel = null; rr(); window.scrollTo(0, 0); } }, t('← All conversations')) : null,
+    embedded ? null : h('button', { class: 'tasklink agtitle', title: t('Open the task'), onclick: () => drawer(tk) }, tk.title),
     h('div', { class: 'agmeta' }, h('span', { class: 'st ' + cls }, label),
-      h('span', { class: 'when' }, [proj ? proj.name + (proj.branch ? ' · ' + proj.branch : '') : null, (c.state === 'running' ? 'lancé ' : '') + ago(c.state === 'running' ? r.started : r.ended || r.started),
-        c.turns > 1 ? `${c.turns} échanges` : null, typeof costText === 'function' && costText(r) ? costText(r) : null].filter(Boolean).join(' · '))))];
+      h('span', { class: 'when' }, [proj ? proj.name + (proj.branch ? ' · ' + proj.branch : '') : null, c.state === 'running' ? t('started {when}', { when: ago(r.started) }) : ago(r.ended || r.started),
+        c.turns > 1 ? tn(c.turns, '{n} exchange', '{n} exchanges') : null, typeof costText === 'function' && costText(r) ? costText(r) : null].filter(Boolean).join(' · '))))];
   if (c.prs.length) out.push(prBar(c));
-  // Onglets + bouton de PR sur la même ligne
+  // Tabs + PR button on the same line
   const can = proj && c.state !== 'running' && c.run.canFollow !== false;
-  const make = proj ? h('button', { class: 'pill outline sm', disabled: !can || null, title: can ? (c.prs.length ? 'L’agent commite les nouveaux changements et pousse sur la même PR. Ton clic vaut accord.' : 'L’agent commite, pousse la branche et ouvre une PR en brouillon. Ton clic vaut accord.') : 'L’agent travaille encore',
-    onclick: (e) => busy(e.currentTarget, async () => { await api(`/api/runs/${c.run.id}/pr`, { method: 'POST' }); agTab = 'conv'; toast('PR en préparation'); await load(); }) }, c.prs.length ? 'Commiter et pousser' : 'Commit + PR brouillon') : null;
+  const make = proj ? h('button', { class: 'pill outline sm', disabled: !can || null, title: can ? (c.prs.length ? t('The agent commits the new changes and pushes to the same PR. Your click counts as approval.') : t('The agent commits, pushes the branch and opens a draft PR. Your click counts as approval.')) : t('The agent is still working'),
+    onclick: (e) => busy(e.currentTarget, async () => { await api(`/api/runs/${c.run.id}/pr`, { method: 'POST' }); agTab = 'conv'; toast(t('PR being prepared')); await load(); }) }, c.prs.length ? t('Commit and push') : t('Commit + draft PR')) : null;
   let tabs = null;
   if (c.code) { const sc = scopeOf(c), e = diffCache.get(diffKey(r, sc)), n = e && e.d ? e.d.repos.reduce((s, x) => s + x.files.length, 0) : null;
-    if (!e) getDiff(r, sc); // en fond, pour afficher le nombre de fichiers sur l'onglet
-    tabs = h('div', { class: 'seg' }, h('button', { class: agTab === 'conv' ? 'on' : '', onclick: () => { agTab = 'conv'; rr(); } }, 'Conversation'),
-      h('button', { class: agTab === 'diff' ? 'on' : '', onclick: () => { agTab = 'diff'; rr(); } }, n == null ? 'Diff' : `Diff · ${n} fichier${n > 1 ? 's' : ''}`)); }
+    if (!e) getDiff(r, sc); // in the background, to show the number of files on the tab
+    tabs = h('div', { class: 'seg' }, h('button', { class: agTab === 'conv' ? 'on' : '', onclick: () => { agTab = 'conv'; rr(); } }, t('Conversation')),
+      h('button', { class: agTab === 'diff' ? 'on' : '', onclick: () => { agTab = 'diff'; rr(); } }, n == null ? t('Diff') : tn(n, 'Diff · {n} file', 'Diff · {n} files'))); }
   if (tabs || make) out.push(h('div', { class: 'agtabs' }, tabs, make));
   if (c.code && agTab === 'diff') out.push(diffPane(c, rr));
-  else { if (d.applied && d.applied.length) out.push(h('p', { class: 'agnext' }, 'Tâche mise à jour : ' + d.applied.join(', ') + (d.reason ? ` (${d.reason})` : '')));
-    out.push(runEl(t, r.id));
+  else { if (d.applied && d.applied.length) out.push(h('p', { class: 'agnext' }, d.reason ? t('Task updated: {changes} ({reason})', { changes: d.applied.join(', '), reason: d.reason }) : t('Task updated: {changes}', { changes: d.applied.join(', ') })));
+    out.push(runEl(tk, r.id));
     const act = h('div', { class: 'agact' },
-      c.state === 'waiting' ? h('button', { class: 'linkbtn', style: 'padding-left:0', title: 'Ne plus attendre de réponse pour cet agent', onclick: async () => { await api(`/api/runs/${r.id}/ack`, { method: 'POST' }); toast('Classé dans les terminés'); load(); } }, 'Classer sans répondre') : null,
-      d.taskStatus === 'done' && t.status !== 'done' ? h('button', { class: 'pill outline sm', style: 'margin-left:auto', onclick: () => setStatus(t, 'done') }, 'Marquer la tâche terminée') : null);
+      c.state === 'waiting' ? h('button', { class: 'linkbtn', style: 'padding-left:0', title: t('Stop waiting for a reply for this agent'), onclick: async () => { await api(`/api/runs/${r.id}/ack`, { method: 'POST' }); toast(t('Filed under done')); load(); } }, t('File without replying')) : null,
+      d.taskStatus === 'done' && tk.status !== 'done' ? h('button', { class: 'pill outline sm', style: 'margin-left:auto', onclick: () => setStatus(tk, 'done') }, t('Mark the task as done')) : null);
     if (act.children.length) out.push(act); }
   return out;
 }
-// ----- PR de la conversation : une ligne par PR ; l'alerte de surveillance s'y ajoute en dessous, sans bloc à part -----
+// ----- PRs of the conversation: one line per PR; the watch alert is added below it, without a separate block -----
 const prNum = (u) => { const m = /github\.com\/[^/]+\/([^/]+)\/pull\/(\d+)/.exec(u); return m ? `${m[1]} #${m[2]}` : u; };
 function prBar(c) {
   const gh = data.github || {};
@@ -1267,22 +1267,23 @@ function prBar(c) {
     const p = [...(gh.mine || []), ...(gh.toReview || [])].find((x) => x.url === u), w = (data.watch || []).find((x) => x.url === u), l = (w && w.last) || {};
     const ci = l.ci || (p && p.ci), st = l.state, ended = st === 'MERGED' || st === 'CLOSED', chip = (k, t) => h('span', { class: 'prc ' + k }, t);
     const alert = c.alert && c.alert.w.url === u ? c.alert.a : null;
-    // L'état CI n'est affiché qu'une fois : par l'alerte si elle en parle, sinon par la pastille.
-    const ciChip = ended || (alert && /CI/.test(alert.text)) ? null : ci === 'SUCCESS' ? chip('ok', 'CI OK') : ci === 'FAILURE' || ci === 'ERROR' ? chip('bad', 'CI en échec') : ci ? chip('wait', 'CI en cours') : null;
+    // The CI state is shown only once: by the alert if it mentions it, otherwise by the chip.
+    const ciChip = ended || (alert && /CI/.test(alert.text)) ? null : ci === 'SUCCESS' ? chip('ok', t('CI OK')) : ci === 'FAILURE' || ci === 'ERROR' ? chip('bad', t('CI failing')) : ci ? chip('wait', t('CI running')) : null;
     const seen = () => api('/api/watch', { method: 'POST', body: { op: 'seen', url: u } });
     return h('div', { class: 'prrow' },
       h('div', { class: 'prline' }, h('span', { class: 'prk' }, 'PR'), h('a', { class: 'prt', href: u, target: '_blank', rel: 'noopener', title: l.title || (p && p.title) || '' }, prNum(u)),
-        st === 'MERGED' ? chip('ok', 'Fusionnée') : st === 'CLOSED' ? chip('mute', 'Fermée') : (l.draft || (p && p.draft)) ? chip('mute', 'Brouillon') : null, ciChip,
-        w && w.active ? h('button', { class: 'linkbtn watch', title: 'Vérifiée toutes les 5 min, sans modèle. Clic : arrêter.', onclick: (e) => busy(e.currentTarget, async () => { await api('/api/watch', { method: 'POST', body: { op: 'stop', url: u } }); toast('Surveillance arrêtée'); await load(); }) }, '● Surveillée')
-          : ended ? null : h('button', { class: 'linkbtn', title: 'Vérifie la PR toutes les 5 minutes, sans modèle, et te prévient si la CI échoue ou si quelqu’un répond', onclick: (e) => busy(e.currentTarget, async () => { await api('/api/watch', { method: 'POST', body: { url: u, root: c.key, taskId: c.task.id } }); toast('PR surveillée'); await load(); }) }, 'Surveiller')),
+        st === 'MERGED' ? chip('ok', t('Merged')) : st === 'CLOSED' ? chip('mute', t('Closed')) : (l.draft || (p && p.draft)) ? chip('mute', t('Draft')) : null, ciChip,
+        w && w.active ? h('button', { class: 'linkbtn watch', title: t('Checked every 5 min, without a model. Click: stop.'), onclick: (e) => busy(e.currentTarget, async () => { await api('/api/watch', { method: 'POST', body: { op: 'stop', url: u } }); toast(t('Monitoring stopped')); await load(); }) }, t('● Watched'))
+          : ended ? null : h('button', { class: 'linkbtn', title: t('Checks the PR every 5 minutes, without a model, and warns you if CI fails or someone replies'), onclick: (e) => busy(e.currentTarget, async () => { await api('/api/watch', { method: 'POST', body: { url: u, root: c.key, taskId: c.task.id } }); toast(t('PR watched')); await load(); }) }, t('Watch'))),
       alert ? h('div', { class: 'pralert' }, h('b', {}, alert.text), h('span', { class: 'src' }, ago(alert.at)),
-        /fusionnée|fermée/.test(alert.text) && !/échoué|changements|commentaire/.test(alert.text) || c.run.canFollow === false ? null : h('button', { class: 'linkbtn', onclick: (e) => busy(e.currentTarget, async () => {
-          await api(`/api/runs/${c.run.id}/followup`, { method: 'POST', body: { text: `Sur la PR ${u} : ${alert.text}. Regarde avec gh (gh pr checks, gh pr view --comments) et corrige dans la copie de travail du chantier, puis commite et pousse sur la même branche. Ne publie aucun commentaire sur GitHub : propose-moi les réponses aux relecteurs.` } });
-          await seen(); agTab = 'conv'; toast('Agent relancé sur la PR'); await load(); }) }, 'Corriger avec l’agent'),
-        h('button', { class: 'linkbtn', onclick: (e) => busy(e.currentTarget, async () => { await seen(); await load(); }) }, 'Vu')) : null);
+        // Nothing left to fix once the PR is merged or closed (alert.done; the French words match alerts stored before the move to English).
+        (alert.done || /fusionnée|fermée/.test(alert.text)) && !/failed|changes|comment|échoué|changements|commentaire/i.test(alert.text) || c.run.canFollow === false ? null : h('button', { class: 'linkbtn', onclick: (e) => busy(e.currentTarget, async () => {
+          await api(`/api/runs/${c.run.id}/followup`, { method: 'POST', body: { text: `On the PR ${u}: ${alert.text}. Look at it with gh (gh pr checks, gh pr view --comments) and fix it in the project's working copy, then commit and push to the same branch. Do not post any comment on GitHub: propose the replies to the reviewers to me.` } });
+          await seen(); agTab = 'conv'; toast(t('Agent restarted on the PR')); await load(); }) }, t('Fix with the agent')),
+        h('button', { class: 'linkbtn', onclick: (e) => busy(e.currentTarget, async () => { await seen(); await load(); }) }, t('Seen'))) : null);
   }));
 }
-// ----- onglet Diff -----
+// ----- Diff tab -----
 const diffKey = (r, scope) => `${r.id}|${scope}|${r.ended || 'live'}`;
 function getDiff(r, scope, force) { const k = diffKey(r, scope); let e = diffCache.get(k);
   if (!e || force) { e = { loading: true }; diffCache.set(k, e);
@@ -1292,33 +1293,33 @@ function diffPane(c, rr = renderAgents) {
   const r = c.run, sc = scopeOf(c), e = getDiff(r, sc), box = h('div', { class: 'diff' });
   const tot = e.d ? e.d.repos.reduce((s, x) => { for (const f of x.files) { s.f++; s.a += f.add || 0; s.d += f.del || 0; } return s; }, { f: 0, a: 0, d: 0 }) : null;
   box.append(h('div', { class: 'diffbar' },
-    h('div', { class: 'seg' }, [...(c.task.project ? [['chantier', 'Tout le chantier']] : []), ...(c.turns > 1 ? [['conv', 'Toute la conversation']] : []), ['turn', 'Dernier échange']].map(([k, l]) => h('button', { class: sc === k ? 'on' : '', title: k === 'chantier' ? 'Tout ce que la branche du chantier a changé depuis sa base, non commité compris : le contenu de la future PR' : '', onclick: () => { agScope = k; rr(); } }, l))),
-    tot ? h('span', { class: 'src' }, `${tot.f} fichier${tot.f > 1 ? 's' : ''} · `, h('span', { class: 'dadd' }, '+' + tot.a), ' ', h('span', { class: 'ddel' }, '−' + tot.d)) : null,
-    h('button', { class: 'linkbtn', style: 'margin-left:auto', onclick: () => { getDiff(r, sc, true); rr(); } }, r.running ? 'Actualiser (agent en cours)' : 'Actualiser')));
-  if (e.loading) { box.append(h('p', { class: 'src' }, 'Lecture du diff…')); return box; }
-  if (e.error) { box.append(h('p', { class: 'src' }, 'Diff illisible : ' + e.error)); return box; }
-  if (e.d.none || !e.d.repos.length) { box.append(h('p', { class: 'src' }, sc === 'chantier' ? 'Le chantier n’a encore rien changé.' : 'Pas de photo du code pour cet échange (lancé avant le 25 nov. 2026, avant le rattachement au chantier, ou tâche sans chantier). Essaie « Tout le chantier ».')); return box; }
-  if (!tot.f) box.append(h('p', { class: 'src' }, r.running ? 'Rien de modifié pour l’instant.' : 'Aucun changement dans le code pendant cet échange.'));
+    h('div', { class: 'seg' }, [...(c.task.project ? [['chantier', t('Whole project')]] : []), ...(c.turns > 1 ? [['conv', t('Whole conversation')]] : []), ['turn', t('Last exchange')]].map(([k, l]) => h('button', { class: sc === k ? 'on' : '', title: k === 'chantier' ? t('Everything the project branch changed since its base, uncommitted work included: the content of the future PR') : '', onclick: () => { agScope = k; rr(); } }, l))),
+    tot ? h('span', { class: 'src' }, tn(tot.f, '{n} file', '{n} files') + ' · ', h('span', { class: 'dadd' }, '+' + tot.a), ' ', h('span', { class: 'ddel' }, '−' + tot.d)) : null,
+    h('button', { class: 'linkbtn', style: 'margin-left:auto', onclick: () => { getDiff(r, sc, true); rr(); } }, r.running ? t('Refresh (agent running)') : t('Refresh'))));
+  if (e.loading) { box.append(h('p', { class: 'src' }, t('Reading the diff…'))); return box; }
+  if (e.error) { box.append(h('p', { class: 'src' }, t('Diff unreadable: {error}', { error: e.error }))); return box; }
+  if (e.d.none || !e.d.repos.length) { box.append(h('p', { class: 'src' }, sc === 'chantier' ? t('The project has not changed anything yet.') : t('No snapshot of the code for this exchange (started before 25 Nov 2026, before it was attached to the project, or a task without a project). Try "Whole project".'))); return box; }
+  if (!tot.f) box.append(h('p', { class: 'src' }, r.running ? t('Nothing changed for now.') : t('No change in the code during this exchange.')));
   for (const repo of e.d.repos) { if (!repo.files.length && !repo.error) continue;
-    box.append(h('div', { class: 'drh' }, h('b', {}, repo.repo), repo.branch ? h('span', { class: 'src' }, repo.branch) : null, repo.commits ? h('span', { class: 'src' }, `${repo.commits} commit${repo.commits > 1 ? 's' : ''}`) : null, repo.error ? h('span', { class: 'src', style: 'color:var(--red)' }, repo.error) : null));
+    box.append(h('div', { class: 'drh' }, h('b', {}, repo.repo), repo.branch ? h('span', { class: 'src' }, repo.branch) : null, repo.commits ? h('span', { class: 'src' }, tn(repo.commits, '{n} commit', '{n} commits')) : null, repo.error ? h('span', { class: 'src', style: 'color:var(--red)' }, repo.error) : null));
     const chunks = repo.patch.split(/^(?=diff --git )/m).filter((x) => x.startsWith('diff --git'));
     for (const ch of chunks) { const lines = ch.split('\n'), name = (/^diff --git a\/(.*?) b\/(.*)$/.exec(lines[0]) || [])[2] || lines[0], key = repo.path + '|' + name;
       const body = lines.slice(lines.findIndex((l) => l.startsWith('@@')) >>> 0), add = body.filter((l) => l[0] === '+').length, del = body.filter((l) => l[0] === '-').length;
       const det = h('details', { class: 'dfile', open: diffOpen.has(key) || (tot.f <= 3 && !diffOpen.has('!' + key)) || null },
-        h('summary', {}, h('span', { class: 'p' }, name), /^Binary files/m.test(ch) ? h('span', { class: 'src' }, 'binaire') : null, add ? h('span', { class: 'dadd' }, '+' + add) : null, del ? h('span', { class: 'ddel' }, '−' + del) : null));
+        h('summary', {}, h('span', { class: 'p' }, name), /^Binary files/m.test(ch) ? h('span', { class: 'src' }, t('binary')) : null, add ? h('span', { class: 'dadd' }, '+' + add) : null, del ? h('span', { class: 'ddel' }, '−' + del) : null));
       det.addEventListener('toggle', () => { if (det.open) { diffOpen.add(key); diffOpen.delete('!' + key); if (!det.querySelector('.dcode')) det.append(codeEl(body)); } else { diffOpen.delete(key); diffOpen.add('!' + key); } });
       if (det.open) det.append(codeEl(body));
       box.append(det); }
-    if (repo.truncated) box.append(h('p', { class: 'src' }, 'Diff trop long : la fin est coupée. Le reste est dans la copie de travail (git diff).')); }
+    if (repo.truncated) box.append(h('p', { class: 'src' }, t('Diff too long: the end is cut off. The rest is in the working copy (git diff).'))); }
   return box;
 }
 function codeEl(lines) { const pre = h('div', { class: 'dcode' }); let n = 0;
-  for (const l of lines) { if (!l && n === lines.length - 1) break; if (++n > 3000) { pre.append(h('div', { class: 'hk' }, '… fichier coupé')); break; }
+  for (const l of lines) { if (!l && n === lines.length - 1) break; if (++n > 3000) { pre.append(h('div', { class: 'hk' }, t('… file truncated'))); break; }
     pre.append(h('div', { class: l.startsWith('@@') ? 'hk' : l[0] === '+' ? 'a' : l[0] === '-' ? 'd' : '' }, l || ' ')); }
   return pre; }
-// Suivi d'un lancement : UN seul flux par lancement, partagé par tous les endroits qui l'affichent, et fermé dès que plus
-// rien ne l'affiche. Avant, chaque rafraîchissement ouvrait un flux de plus sans fermer l'ancien : le navigateur saturait
-// (6 connexions par site), les clics restaient en file d'attente puis partaient tous ensemble (8 lancements d'un coup).
+// Following a run: ONE single stream per run, shared by every place that displays it, and closed as soon as nothing
+// displays it any more. Before, each refresh opened one more stream without closing the old one: the browser saturated
+// (6 connections per site), clicks stayed queued and then all went off together (8 runs at once).
 const hubs = new Map(); // runId -> { es, events, subs:Set<{box, fn, stop}>, done }
 function watchRun(runId, box, fn, stop) {
   let hub = hubs.get(runId);
@@ -1337,26 +1338,27 @@ function sweepStreams() {
     if (!hub.subs.size && !hub.done) { hub.es.close(); hubs.delete(id); } }
   if (hubs.size > 80) for (const [id, hub] of hubs) { if (hubs.size <= 60) break; if (hub.done && !hub.subs.size) hubs.delete(id); }
 }
-// État de l'envoi d'un message validé : en cours, envoyé (avec le lien), ou raté (copie et nouvel essai).
-function sendState(t, meta, ta) {
-  const sr = meta.sendRun && (t.runs || []).find((x) => x.id === meta.sendRun);
-  if (!sr || sr.running) return h('span', { class: 'src' }, 'Envoi en cours…');
-  if (sr.status !== 'error' && !/^\s*[ÉE]chec/i.test(sr.result || '')) { const link = (/https:\/\/\S+slack\.com\/\S+/.exec(sr.result || '') || [])[0]; return h('span', { class: 'src' }, 'Envoyé', link ? [' · ', h('a', { href: link, target: '_blank', rel: 'noopener' }, 'voir le message')] : ''); }
-  const why = /externally_shared|external/i.test(sr.result || '') ? 'canal partagé avec une autre entreprise : Slack n’autorise pas l’envoi automatique, envoie-le toi-même' : (sr.result || 'erreur Slack').replace(/^\s*[ÉE]chec\s*:?\s*/i, '').slice(0, 160);
-  return h('div', { class: 'sendfail' }, h('b', {}, 'Envoi impossible'), h('span', { class: 'src' }, why),
-    h('div', { class: 'row' }, h('button', { class: 'pill outline sm', onclick: async () => { try { await navigator.clipboard.writeText(ta.value); toast('Message copié'); } catch { ta.select(); toast('Sélectionné : copie-le'); } } }, 'Copier le message'),
-      h('button', { class: 'pill outline sm', onclick: (e) => busy(e.currentTarget, async () => { await api(`/api/runs/${meta.id}/approve`, { method: 'POST', body: { text: ta.value } }); toast('Nouvel essai d’envoi'); await load(); }) }, 'Réessayer')));
+// Sending state of an approved message: in progress, sent (with the link), or failed (copy and retry).
+// The French word in the regexes is what runs stored before the move to English start with; the server now asks for "Failed:".
+function sendState(tk, meta, ta) {
+  const sr = meta.sendRun && (tk.runs || []).find((x) => x.id === meta.sendRun);
+  if (!sr || sr.running) return h('span', { class: 'src' }, t('Sending…'));
+  if (sr.status !== 'error' && !/^\s*(?:failed|[ÉE]chec)/i.test(sr.result || '')) { const link = (/https:\/\/\S+slack\.com\/\S+/.exec(sr.result || '') || [])[0]; return h('span', { class: 'src' }, t('Sent'), link ? [' · ', h('a', { href: link, target: '_blank', rel: 'noopener' }, t('view the message'))] : ''); }
+  const why = /externally_shared|external/i.test(sr.result || '') ? t('channel shared with another company: Slack does not allow automatic sending, send it yourself') : (sr.result || t('Slack error')).replace(/^\s*(?:failed|[ÉE]chec)\s*:?\s*/i, '').slice(0, 160);
+  return h('div', { class: 'sendfail' }, h('b', {}, t('Cannot send')), h('span', { class: 'src' }, why),
+    h('div', { class: 'row' }, h('button', { class: 'pill outline sm', onclick: async () => { try { await navigator.clipboard.writeText(ta.value); toast(t('Message copied')); } catch { ta.select(); toast(t('Selected: copy it')); } } }, t('Copy the message')),
+      h('button', { class: 'pill outline sm', onclick: (e) => busy(e.currentTarget, async () => { await api(`/api/runs/${meta.id}/approve`, { method: 'POST', body: { text: ta.value } }); toast(t('Trying to send again')); await load(); }) }, t('Retry'))));
 }
-function runEl(t, runId) {
+function runEl(tk, runId) {
   const box = h('div', { class: 'run', 'data-run': runId });
-  const dot = h('span', { class: 'dot running' }), label = h('b', {}, 'Agent en cours'), time = h('span', { class: 'time' }, '');
-  const stopBtn = h('button', { class: 'linkbtn', onclick: async () => { await api(`/api/runs/${runId}/stop`, { method: 'POST' }); toast('Agent arrêté'); } }, 'Arrêter');
+  const dot = h('span', { class: 'dot running' }), label = h('b', {}, t('Agent running')), time = h('span', { class: 'time' }, '');
+  const stopBtn = h('button', { class: 'linkbtn', onclick: async () => { await api(`/api/runs/${runId}/stop`, { method: 'POST' }); toast(t('Agent stopped')); } }, t('Stop'));
   const steps = h('ul', { class: 'steps' }), result = h('div', { class: 'result', hidden: true }), extra = h('div');
-  const known = (t.runs || []).find((r) => r.id === runId);
+  const known = (tk.runs || []).find((r) => r.id === runId);
   const thread = h('div'), follow = h('div');
-  const strip = (names, cls) => (typeof mediaStrip === 'function' && mediaStrip(t, names, cls)) || ''; // jamais null : append(null) écrit « null »
+  const strip = (names, cls) => (typeof mediaStrip === 'function' && mediaStrip(tk, names, cls)) || ''; // never null: append(null) writes "null"
   for (const p of (known && known.history) || []) { if (p.ask) thread.append(h('div', { class: 'ask' }, h('span', {}, p.ask))); thread.append(strip(p.attached, 'mine'));
-    thread.append(h('div', { class: 'past' }, p.result ? md(p.result) : { error: 'Erreur, pas de réponse.', stopped: 'Arrêté avant la réponse.' }[p.status] || '—')); thread.append(strip(typeof producedBy === 'function' ? producedBy(t, p) : [])); }
+    thread.append(h('div', { class: 'past' }, p.result ? md(p.result) : { error: t('Error, no answer.'), stopped: t('Stopped before the answer.') }[p.status] || '—')); thread.append(strip(typeof producedBy === 'function' ? producedBy(tk, p) : [])); }
   if (known && known.followOf) thread.append(h('div', { class: 'ask' }, h('span', {}, known.prompt)));
   if (known && (known.attached || []).length) thread.append(strip(known.attached, 'mine'));
   box.append(h('div', { class: 'runh' }, dot, label, stopBtn, time), thread, steps, result, extra, follow);
@@ -1367,8 +1369,8 @@ function runEl(t, runId) {
   const step = (txt, cls) => { steps.append(h('li', { class: cls }, txt)); steps.scrollTop = steps.scrollHeight; };
   let finished = false;
   watchRun(runId, box, (e) => {
-    if (e.type === 'route') step(`Modèle choisi : ${MODEL_FR[e.model] || e.model}${e.reason ? ' · ' + e.reason : ''}`);
-    else if (e.type === 'system' && e.subtype === 'init') step('Agent démarré' + (e.model ? ` (${e.model})` : ''));
+    if (e.type === 'route') step(t('Model chosen: {model}', { model: MODEL_FR[e.model] || e.model }) + (e.reason ? ' · ' + e.reason : ''));
+    else if (e.type === 'system' && e.subtype === 'init') step(e.model ? t('Agent started ({model})', { model: e.model }) : t('Agent started'));
     else if (e.type === 'assistant' && e.message) for (const c of e.message.content || []) {
       if (c.type === 'tool_use') step(TOOL_FR(c.name, c.input));
       else if (c.type === 'text' && c.text.trim()) { sawText = c.text; step(c.text.trim().split('\n')[0].slice(0, 140), 'think'); } }
@@ -1376,26 +1378,26 @@ function runEl(t, runId) {
     else if (e.type === 'end') finish(e.meta); }, () => clearInterval(timer));
   function finish(meta) {
     if (finished) return; finished = true; clearInterval(timer);
-    if (meta && known && !known.running) meta = { ...meta, ...known }; // l'état à jour (validé, résumé) vient de la liste des tâches
-    if (!meta) { label.textContent = 'Lancement introuvable'; dot.className = 'dot error'; return; }
+    if (meta && known && !known.running) meta = { ...meta, ...known }; // the up-to-date state (approved, summary) comes from the task list
+    if (!meta) { label.textContent = t('Run not found'); dot.className = 'dot error'; return; }
     started = Date.parse(meta.started); ended = Date.parse(meta.ended || meta.started); upd();
     dot.className = 'dot ' + meta.status; stopBtn.remove();
     if (typeof costText === 'function' && costText(meta)) time.textContent = costText(meta) + ' · ' + time.textContent;
     if (typeof actionsEl === 'function' && !box.querySelector('.didlist')) { const a = actionsEl(meta); if (a) result.before(a); }
     const n = steps.children.length;
     if (n > 3 && !box.querySelector('.stepsmore')) { steps.hidden = true;
-      const more = h('button', { class: 'stepsmore', onclick: () => { steps.hidden = !steps.hidden; more.textContent = steps.hidden ? `Voir les ${n} étapes` : 'Masquer les étapes'; } }, `Voir les ${n} étapes`); steps.before(more); }
-    label.textContent = { done: meta.kind === 'send' ? 'Envoyé' : 'Terminé', error: 'Erreur', stopped: 'Arrêté', running: 'En cours' }[meta.status] || meta.status;
+      const more = h('button', { class: 'stepsmore', onclick: () => { steps.hidden = !steps.hidden; more.textContent = steps.hidden ? t('Show the {n} steps', { n }) : t('Hide the steps'); } }, t('Show the {n} steps', { n })); steps.before(more); }
+    label.textContent = { done: meta.kind === 'send' ? t('Sent') : t('Done'), error: t('Error'), stopped: t('Stopped'), running: t('In progress') }[meta.status] || meta.status;
     const txt = (meta.result || sawText || '').replace(/```action[\s\S]*?```/g, '').trim();
     if (txt) { result.hidden = false; result.replaceChildren(md(txt)); }
-    if (typeof producedBy === 'function' && !box.querySelector('.media.agentfiles')) { const s2 = strip(producedBy(t, meta), 'agentfiles'); if (s2) result.after(s2); }
+    if (typeof producedBy === 'function' && !box.querySelector('.media.agentfiles')) { const s2 = strip(producedBy(tk, meta), 'agentfiles'); if (s2) result.after(s2); }
     if (meta.action && meta.action.type === 'slack_message') {
       const ta = h('textarea'); ta.value = meta.action.text || '';
       extra.replaceChildren(h('div', { class: 'sendbox' },
-        h('b', {}, meta.approved ? 'Message validé' : 'Message Slack prêt à envoyer'),
-        h('div', { class: 'src' }, `Canal ${meta.action.channel_id || '?'}${meta.action.thread_ts ? ' · dans le fil' : ''}`), ta,
-        h('div', { class: 'row' }, meta.approved ? sendState(t, meta, ta) :
-          h('button', { class: 'pill primary sm', onclick: async (e) => { const b = e.currentTarget; b.disabled = true; b.classList.add('busy'); try { await api(`/api/runs/${runId}/approve`, { method: 'POST', body: { text: ta.value } }); toast('Envoi en cours'); load(); } catch (err) { b.disabled = false; b.classList.remove('busy'); toast('Échec : ' + err.message); } } }, 'Envoyer'))));
+        h('b', {}, meta.approved ? t('Message approved') : t('Slack message ready to send')),
+        h('div', { class: 'src' }, meta.action.thread_ts ? t('Channel {channel} · in the thread', { channel: meta.action.channel_id || '?' }) : t('Channel {channel}', { channel: meta.action.channel_id || '?' })), ta,
+        h('div', { class: 'row' }, meta.approved ? sendState(tk, meta, ta) :
+          h('button', { class: 'pill primary sm', onclick: async (e) => { const b = e.currentTarget; b.disabled = true; b.classList.add('busy'); try { await api(`/api/runs/${runId}/approve`, { method: 'POST', body: { text: ta.value } }); toast(t('Sending…')); load(); } catch (err) { b.disabled = false; b.classList.remove('busy'); toast(t('Failed: {error}', { error: err.message })); } } }, t('Send')))));
     }
     if (['agent', 'ask'].includes(meta.kind) && meta.status !== 'running') follow.replaceChildren(followBox(runId));
     if (meta.digest && meta.digest.summary && !box.querySelector('.digest')) result.before(digestEl(meta.digest));
@@ -1404,77 +1406,78 @@ function runEl(t, runId) {
   return box;
 }
 
-// ---------- Colonne de droite, métriques, sections ----------
+// ---------- Right column, metrics, sections ----------
 function renderEvents() {
   const box = $('#events'); box.replaceChildren(); const now = Date.now();
   const add = (title, list, isToday) => { if (!list || !list.length) return; box.append(h('div', { class: 'day' }, title)); let marked = false;
     for (const e of list) { const isNext = isToday && !marked && Date.parse(e.end) > now; if (isNext) marked = true;
       box.append(h('div', { class: 'ev' + (e.tentative ? ' tent' : '') + (isNext ? ' next' : '') }, h('time', {}, e.time || ''), h('div', {}, h('div', { class: 't' }, safeUrl(e.url) ? ext(e.url, e.title) : e.title), h('div', { class: 'c' }, e.note || ''), typeof eventActions === 'function' ? eventActions(e, isToday) : null))); } };
-  add("Aujourd'hui", data.events, true); add('Demain', data.tomorrow, false);
-  if (!box.children.length) box.append(h('div', { class: 'empty' }, 'Rien à l’agenda.'));
+  add(t('Today'), data.events, true); add(t('Tomorrow'), data.tomorrow, false);
+  if (!box.children.length) box.append(h('div', { class: 'empty' }, t('Nothing on the agenda.')));
 }
-// ---------- Brief du jour : lu une fois par jour ----------
-// « Lu » est gardé dans le navigateur avec l'heure du brief lu : un brief mis à jour dans la journée se signale sans redevenir une grande carte.
+// ---------- Brief of the day: read once a day ----------
+// "Read" is kept in the browser with the time of the brief that was read: a brief updated during the day shows up without becoming a big card again.
 const digestRead = () => { try { return JSON.parse(localStorage.getItem('briefDigestRead') || '{}'); } catch { return {}; } };
 const digestState = () => { const r = digestRead(); return !(data.sections || []).length ? 'empty' : r.date !== data.date ? 'unread' : r.at !== data.generatedAt ? 'updated' : 'read'; };
 function markDigestRead() { if (!data.date) return; try { localStorage.setItem('briefDigestRead', JSON.stringify({ date: data.date, at: data.generatedAt, prev: digestRead().date === data.date ? digestRead().at : null })); } catch {} renderDigestCard(); }
-const hhmm = (iso) => iso ? new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+const hhmm = (iso) => iso ? new Date(iso).toLocaleTimeString(BRIEF_LOCALE, { hour: '2-digit', minute: '2-digit' }) : '';
 let digestOpen = false; const digestFull = new Set();
 function renderDigestCard() {
   const st = digestState(), card = $('#digestCard'), pill = $('#digestPill'), n = (data.sections || []).length;
   card.hidden = st === 'empty'; pill.hidden = st !== 'unread' && st !== 'updated';
-  pill.textContent = st === 'updated' ? `Brief du jour mis à jour à ${hhmm(data.generatedAt)} · voir ↓` : `Brief du jour : ${n} résumé${n > 1 ? 's' : ''} à lire ↓`;
+  pill.textContent = st === 'updated' ? t('Brief of the day updated at {time} · view ↓', { time: hhmm(data.generatedAt) }) : tn(n, 'Brief of the day: {n} summary to read ↓', 'Brief of the day: {n} summaries to read ↓');
   if (st === 'empty') return;
   if (st === 'unread' || digestOpen) { card.className = 'card digestcard'; card.onclick = null;
-    card.replaceChildren(h('div', { class: 'cardh' }, h('h2', {}, st !== 'read' ? h('span', { class: 'dot' }) : null, 'Brief du jour'), h('span', { class: 'src', style: 'margin-left:auto' }, data.generatedAt ? 'écrit à ' + hhmm(data.generatedAt) : '')),
-      ...(data.sections || []).map((x, i) => h('div', { class: 'item' + (digestFull.has(i) ? ' full' : ''), title: 'Afficher tout le texte', onclick: () => { digestFull.has(i) ? digestFull.delete(i) : digestFull.add(i); renderDigestCard(); } },
+    card.replaceChildren(h('div', { class: 'cardh' }, h('h2', {}, st !== 'read' ? h('span', { class: 'dot' }) : null, t('Brief of the day')), h('span', { class: 'src', style: 'margin-left:auto' }, data.generatedAt ? t('written at {time}', { time: hhmm(data.generatedAt) }) : '')),
+      ...(data.sections || []).map((x, i) => h('div', { class: 'item' + (digestFull.has(i) ? ' full' : ''), title: t('Show the full text'), onclick: () => { digestFull.has(i) ? digestFull.delete(i) : digestFull.add(i); renderDigestCard(); } },
         h('b', {}, x.title), h('p', {}, x.text), digestFull.has(i) && x.links && x.links.length ? h('div', { class: 'links' }, x.links.map((l) => ext(l.url, l.label))) : null)),
-      h('div', { class: 'row' }, st === 'read' ? h('button', { class: 'linkbtn', onclick: () => { digestOpen = false; renderDigestCard(); } }, 'Replier')
-        : [h('button', { class: 'linkbtn', onclick: () => { (data.sections || []).forEach((_, i) => digestFull.add(i)); renderDigestCard(); } }, 'Tout déplier'), h('button', { class: 'pill outline sm', onclick: () => { digestOpen = false; markDigestRead(); } }, 'Marquer lu')]));
+      h('div', { class: 'row' }, st === 'read' ? h('button', { class: 'linkbtn', onclick: () => { digestOpen = false; renderDigestCard(); } }, t('Collapse'))
+        : [h('button', { class: 'linkbtn', onclick: () => { (data.sections || []).forEach((_, i) => digestFull.add(i)); renderDigestCard(); } }, t('Expand all')), h('button', { class: 'pill outline sm', onclick: () => { digestOpen = false; markDigestRead(); } }, t('Mark as read'))]));
   } else { card.className = 'card digestcard read'; card.onclick = () => { digestOpen = true; renderDigestCard(); };
-    card.replaceChildren(...[st === 'updated' ? h('span', { class: 'dot' }) : null, h('span', {}, h('b', {}, 'Brief du jour'), st === 'updated' ? ` · mis à jour à ${hhmm(data.generatedAt)}` : ' · lu'), h('span', { style: 'margin-left:auto' }, 'Revoir ↓')].filter(Boolean)); }
+    card.replaceChildren(...[st === 'updated' ? h('span', { class: 'dot' }) : null, h('span', {}, h('b', {}, t('Brief of the day')), ' · ' + (st === 'updated' ? t('updated at {time}', { time: hhmm(data.generatedAt) }) : t('read'))), h('span', { style: 'margin-left:auto' }, t('See again ↓'))].filter(Boolean)); }
 }
 
-// ---------- Métriques (id « android ») ----------
+// ---------- Metrics (id "android") ----------
 let revDays = 8;
 function renderAndroid() {
   const a = data.android || {}, hist = data.androidHistory || {};
-  const v = $('#verdict'); v.textContent = a.verdict || '—'; v.className = 'chip verdict ' + (/probl/i.test(a.verdict || '') ? 'bad' : /surveill/i.test(a.verdict || '') ? 'warn' : a.verdict ? 'ok' : '');
-  $('#navAndroid').hidden = !/probl/i.test(a.verdict || '');
-  $('#androidSummary').textContent = a.summary || 'Pas encore de statut aujourd’hui.';
+  // The verdict is a word written by the brief, in the person's language: English and French wordings are recognised.
+  const v = $('#verdict'); v.textContent = a.verdict || '—'; v.className = 'chip verdict ' + (/probl|issue/i.test(a.verdict || '') ? 'bad' : /surveill|watch/i.test(a.verdict || '') ? 'warn' : a.verdict ? 'ok' : '');
+  $('#navAndroid').hidden = !/probl|issue/i.test(a.verdict || '');
+  $('#androidSummary').textContent = a.summary || t('No status yet today.');
   const m = $('#metrics'); m.replaceChildren();
   for (const x of a.metrics || []) m.append(h('div', { class: 'metric' }, h('span', {}, x.label), h('b', {}, x.value), x.delta ? h('span', { class: 'd' + (x.bad ? ' bad' : '') }, x.delta) : null));
-  // revenus : la série gardée jour après jour sur le Mac, sinon les 8 jours du brief
+  // revenue: the series kept day after day on the Mac, otherwise the 8 days of the brief
   const series = (hist.revenue || []).slice(-revDays), brief = (a.chart && a.chart.days) || [];
-  const days = series.length >= brief.length ? series.map((p) => { const d = new Date(p.date + 'T12:00'); return { d: revDays > 8 ? String(d.getDate()) : ['D', 'L', 'Ma', 'Me', 'J', 'V', 'S'][d.getDay()], v: p.v, weekend: [0, 6].includes(d.getDay()), title: d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) }; }) : brief;
+  const days = series.length >= brief.length ? series.map((p) => { const d = new Date(p.date + 'T12:00'); return { d: revDays > 8 ? String(d.getDate()) : d.toLocaleDateString(BRIEF_LOCALE, { weekday: 'narrow' }), v: p.v, weekend: [0, 6].includes(d.getDay()), title: d.toLocaleDateString(BRIEF_LOCALE, { weekday: 'long', day: 'numeric', month: 'long' }) }; }) : brief;
   const bars = $('#bars'); bars.replaceChildren(); bars.className = 'bars tall' + (days.length > 14 ? ' dense' : ''); const max = Math.max(...days.map((d) => d.v), 1);
   days.forEach((d, i) => { const pct = Math.max(6, Math.round((d.v / max) * 100)); const last = i === days.length - 1;
-    bars.append(h('div', { class: 'bar', title: `${d.title || d.d} : ${Math.round(d.v)} €` }, h('em', { style: `bottom:calc(${pct}% + 26px)` }, Math.round(d.v)), h('i', { class: last ? 'hi' : d.weekend ? 'stripe' : '', style: `height:${pct}%` }), h('span', {}, d.d))); });
+    bars.append(h('div', { class: 'bar', title: `${d.title || d.d}: ${Math.round(d.v)} €` }, h('em', { style: `bottom:calc(${pct}% + 26px)` }, Math.round(d.v)), h('i', { class: last ? 'hi' : d.weekend ? 'stripe' : '', style: `height:${pct}%` }), h('span', {}, d.d))); });
   bars.hidden = !days.length;
   const have = (hist.revenue || []).length;
-  $('#androidFoot').textContent = (a.chart ? a.chart.label : '') + (revDays > 8 && have < revDays ? ` ${have} jour${have > 1 ? 's' : ''} en mémoire pour l’instant.` : '');
-  // détails optionnels écrits par le brief : android.details = [{title, text, links}]
+  $('#androidFoot').textContent = (a.chart ? a.chart.label : '') + (revDays > 8 && have < revDays ? ' ' + tn(have, '{n} day in memory for now.', '{n} days in memory for now.') : '');
+  // optional details written by the brief: android.details = [{title, text, links}]
   const det = $('#androidDetails'); det.replaceChildren(); $('#androidDetailsCard').hidden = !(a.details || []).length;
   for (const x of a.details || []) det.append(h('div', { class: 'adetail' }, h('b', {}, x.title), h('p', {}, x.text), x.links && x.links.length ? h('div', { class: 'sec' }, h('div', { class: 'links' }, x.links.map((l) => ext(l.url, l.label)))) : null));
-  // historique : une ligne par jour
+  // history: one line per day
   const rows = [...(hist.days || [])].reverse().slice(0, 30), labels = [...new Set(rows.flatMap((r) => (r.metrics || []).map((x) => x.label)))].slice(0, 7);
-  const t = $('#ahist'); t.replaceChildren(h('tr', {}, ['Jour', 'Verdict', ...labels].map((x) => h('th', {}, x))));
-  for (const r of rows) t.append(h('tr', {}, h('td', {}, new Date(r.date + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })), h('td', {}, r.verdict || ''),
+  const tk = $('#ahist'); tk.replaceChildren(h('tr', {}, [t('Day'), t('Verdict'), ...labels].map((x) => h('th', {}, x))));
+  for (const r of rows) tk.append(h('tr', {}, h('td', {}, new Date(r.date + 'T12:00').toLocaleDateString(BRIEF_LOCALE, { weekday: 'short', day: 'numeric', month: 'short' })), h('td', {}, r.verdict || ''),
     labels.map((l) => { const x = (r.metrics || []).find((y) => y.label === l); return h('td', { class: x && x.bad ? 'bad' : '', title: x && x.delta || '' }, x ? x.value : ''); })));
-  if (!rows.length) t.append(h('tr', {}, h('td', { colspan: '9', style: 'color:var(--soft)' }, 'Pas encore d’historique.')));
+  if (!rows.length) tk.append(h('tr', {}, h('td', { colspan: '9', style: 'color:var(--soft)' }, t('No history yet.'))));
 }
 function renderMeetings() {
   const box = $('#mlist'); box.replaceChildren();
   for (const m of [...(data.meetings || [])].reverse()) { const d = new Date(m.date + 'T12:00');
     box.append(h('div', { class: 'card mcard' },
-      h('div', { class: 'mdate' }, h('b', {}, d.getDate()), h('span', {}, d.toLocaleDateString('fr-FR', { month: 'short' }))),
+      h('div', { class: 'mdate' }, h('b', {}, d.getDate()), h('span', {}, d.toLocaleDateString(BRIEF_LOCALE, { month: 'short' }))),
       h('div', {}, h('h3', {}, safeUrl(m.url) ? ext(m.url, m.title) : m.title), h('p', {}, m.recap),
-        m.decisions ? h('p', {}, h('em', {}, 'Décisions : '), m.decisions) : null, m.actions ? h('p', {}, h('em', {}, 'Mes actions : '), m.actions) : null))); }
-  if (!box.children.length) box.append(h('div', { class: 'empty' }, 'Aucun meeting pour l’instant.'));
-  for (const ft of [$('#ftable2')]) { ft.replaceChildren(h('tr', {}, ['Feature', 'Suivi', 'Verdict', 'Version', 'Dernier constat'].map((x) => h('th', {}, x))));
+        m.decisions ? h('p', {}, h('em', {}, t('Decisions:') + ' '), m.decisions) : null, m.actions ? h('p', {}, h('em', {}, t('My actions:') + ' '), m.actions) : null))); }
+  if (!box.children.length) box.append(h('div', { class: 'empty' }, t('No meeting yet.')));
+  for (const ft of [$('#ftable2')]) { ft.replaceChildren(h('tr', {}, [t('Feature'), t('Tracking'), t('Verdict'), t('Version'), t('Latest finding')].map((x) => h('th', {}, x))));
   for (const f of data.features || []) ft.append(h('tr', {}, h('td', {}, safeUrl(f.graphique) ? ext(f.graphique, f.feature) : f.feature), h('td', {}, f.suivi), h('td', {}, f.verdict), h('td', {}, f.version || ''), h('td', { style: 'color:var(--soft)' }, f.constat || ''))); }
 }
-// ---------- Événements ----------
+// ---------- Events ----------
 document.querySelectorAll('[data-view]').forEach((n) => n.addEventListener('click', (e) => { e.preventDefault(); setView(n.dataset.view); }));
 document.querySelectorAll('[data-go]').forEach((n) => n.addEventListener('click', () => setView(n.dataset.go)));
 document.querySelectorAll('[data-new]').forEach((n) => n.addEventListener('click', newTask));
@@ -1482,16 +1485,16 @@ document.querySelectorAll('[data-ask]').forEach((n) => n.addEventListener('click
 $('#filters').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; filter = b.dataset.f; document.querySelectorAll('#filters .chip').forEach((c) => c.classList.toggle('on', c === b)); renderToday(); });
 $('#revSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; revDays = Number(b.dataset.n); document.querySelectorAll('#revSeg button').forEach((c) => c.classList.toggle('on', c === b)); renderAndroid(); });
 $('#scopeSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; scopeB = b.dataset.s; document.querySelectorAll('#scopeSeg button').forEach((c) => c.classList.toggle('on', c === b)); renderBoard(); });
-// La recherche affiche ses résultats en tête de page (renderSearch dans more.js) ; les listes ne sont plus filtrées.
+// The search shows its results at the top of the page (renderSearch in more.js); the lists are no longer filtered.
 $('#scrim').onclick = closeDrawer;
 document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'f') { e.preventDefault(); $('#q').focus(); } if (e.key === 'Escape') closeDrawer(); });
-$('#refreshSide').onclick = async (e) => { e.preventDefault(); await load(); const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }); toast(data && data.date && data.date !== today ? 'Rafraîchi, mais le brief du matin n’a pas tourné aujourd’hui' : 'Rafraîchi'); };
+$('#refreshSide').onclick = async (e) => { e.preventDefault(); await load(); const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }); toast(data && data.date && data.date !== today ? t('Refreshed, but the morning brief has not run today') : t('Refreshed')); };
 if (CFG.maison) $('#maisonLink').href = location.protocol === 'https:' ? 'https://' + location.hostname + '/' : 'http://' + location.hostname + ':8787/';
-// App installée : pas de bouton de rechargement du navigateur, donc on recharge au retour sur l'app.
+// Installed app: no browser reload button, so we reload when coming back to the app.
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.querySelector('textarea:focus, input:focus')) load(); });
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {});
-// Notifications : tout le code de la page est dans public/push.js (chargé en bas de page), l'envoi dans ../push.js.
-// Version unique, consolidée le 19/11 après des écritures en parallèle : ne rien ajouter ici.
+// Notifications: all the page code is in public/push.js (loaded at the bottom of the page), the sending in ../push.js.
+// Single version, consolidated on 19 Nov after parallel writes: add nothing here.
 if (typeof initMore === 'function') initMore();
 setView(location.hash.slice(1) || HOME_VIEW);
 load(); setInterval(() => { if (idle() && !document.querySelector('.run .dot.running')) load(); }, 60000);

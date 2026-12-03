@@ -1,24 +1,24 @@
 #!/usr/bin/env node
-// Chantiers du Brief. Vocabulaire : DÉPÔT = le code (repo git) ; CHANTIER = un objectif de code dans un ou plusieurs dépôts,
-// sur sa branche et dans sa copie de travail (worktree) ; TÂCHE = une action ponctuelle, parfois rattachée à un chantier.
-// Sortie : JSON.
-//   node tools/project.js repos                       dépôts git du Mac (nom, chemin, GitHub, branche par défaut)
-//   node tools/project.js list                        chantiers, avec l'état git de leurs copies
-//   node tools/project.js active                      chantiers actifs (id, nom, description, mots-clés, chemins)
-//   node tools/project.js create '{"name":…,"description":…,"keywords":["…"],"repos":["/chemin/du/dépôt",…],"newRepo":"nom","direct":false,"base":"…","branch":"feature/…"}'
-//        repos : dépôts existants (une copie de travail chacun) ; newRepo : crée ~/Documents/<nom> (git init, sans GitHub) ;
-//        direct : un seul dépôt existant, travail dans le dépôt lui-même sans copie (ex. un dashboard qui tourne en direct).
+// Projects of the Brief. Vocabulary: REPOSITORY = the code (git repo); PROJECT = a code goal across one or more repositories,
+// on its own branch and in its own working copy (worktree); TASK = a one-off action, sometimes attached to a project.
+// Output: JSON.
+//   node tools/project.js repos                       git repositories of the Mac (name, path, GitHub, default branch)
+//   node tools/project.js list                        projects, with the git state of their copies
+//   node tools/project.js active                      active projects (id, name, description, keywords, paths)
+//   node tools/project.js create '{"name":…,"description":…,"keywords":["…"],"repos":["/path/of/repository",…],"newRepo":"name","direct":false,"base":"…","branch":"feature/…"}'
+//        repos: existing repositories (one working copy each); newRepo: creates ~/Documents/<name> (git init, no GitHub);
+//        direct: a single existing repository, work in the repository itself without a copy (e.g. a dashboard running live).
 //   node tools/project.js update <id> '{"status":"active|paused|done","description":…,"keywords":[…]}'
-//   node tools/project.js match "<texte d'une tâche>" chantier probable (mots-clés, sans modèle) ou null
-//   node tools/project.js brief <id>                  consignes pour un agent qui travaille dans ce chantier
-//   node tools/project.js push <id>                   pousse ses branches ; un dépôt sans GitHub reçoit d'abord un dépôt GitHub PRIVÉ
-//   node tools/project.js link <tâche> <id|none>      rattache une tâche du Brief à un chantier (ou l'en détache)
-// Aucune suppression : un chantier fini passe en « done », ses copies restent jusqu’à ce que la personne les retire.
+//   node tools/project.js match "<text of a task>"    probable project (keywords, no model) or null
+//   node tools/project.js brief <id>                  instructions for an agent working in this project
+//   node tools/project.js push <id>                   pushes its branches; a repository without GitHub first gets a PRIVATE GitHub repository
+//   node tools/project.js link <task> <id|none>       attaches a Brief task to a project (or detaches it)
+// No deletion: a finished project goes to "done", its copies stay until the person removes them.
 'use strict';
 const P = require('../projects');
 const [cmd, a, b] = process.argv.slice(2);
 const out = (v) => process.stdout.write(JSON.stringify(v, null, 1) + '\n');
-const parse = (x) => { try { return JSON.parse(x || '{}'); } catch (e) { throw new Error('JSON invalide : ' + e.message); } };
+const parse = (x) => { try { return JSON.parse(x || '{}'); } catch (e) { throw new Error('Invalid JSON: ' + e.message); } };
 try {
   if (cmd === 'repos') out(P.repos(true));
   else if (cmd === 'list') out(P.view());
@@ -26,8 +26,8 @@ try {
   else if (cmd === 'create') out(P.create(parse(a)));
   else if (cmd === 'update') out(P.update(a, parse(b)));
   else if (cmd === 'match') out(P.match(process.argv.slice(3).join(' ')));
-  else if (cmd === 'brief') { const p = P.get(a); if (!p) throw new Error('chantier inconnu'); process.stdout.write(P.brief(p) + '\n'); }
+  else if (cmd === 'brief') { const p = P.get(a); if (!p) throw new Error('Unknown project'); process.stdout.write(P.brief(p) + '\n'); }
   else if (cmd === 'push') out(P.push(a));
   else if (cmd === 'link') out(require('../store').update(a, { project: b === 'none' ? null : b }));
-  else { console.error('Commandes : repos | list | active | create JSON | update ID JSON | match TEXTE | brief ID | push ID | link TÂCHE ID|none'); process.exit(2); }
+  else { console.error('Commands: repos | list | active | create JSON | update ID JSON | match TEXT | brief ID | push ID | link TASK ID|none'); process.exit(2); }
 } catch (e) { console.error(e.message); process.exit(1); }

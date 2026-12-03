@@ -1,12 +1,12 @@
-# Essai du Brief dans Docker : `docker compose up -d --build`, puis http://localhost:8791
-# (8791 sur ta machine pour ne pas gêner un Brief déjà installé sur 8790). Détail : docs/docker.md.
+# Trying the Brief in Docker: `docker compose up -d --build`, then http://localhost:8791
+# (8791 on your machine so as not to clash with a Brief already installed on 8790). Details: docs/docker.md.
 services:
   brief:
     build: .
     ports: ["127.0.0.1:8791:8790"]
-    volumes: ["brief-home:/home/brief"]   # ~/.brief (données, config, vues) et la connexion Claude survivent au conteneur
+    volumes: ["brief-home:/home/brief"]   # ~/.brief (data, config, views) and the Claude login outlive the container
     restart: unless-stopped
-    init: true                           # le serveur n'est pas le processus 1 : il peut être arrêté puis relancé après une mise à jour
+    init: true                           # the server is not process 1: it can be stopped and restarted after an update
     stdin_open: true
     tty: true
 volumes:

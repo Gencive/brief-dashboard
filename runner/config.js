@@ -1,10 +1,11 @@
-// Configuration d'une personne. Tout ce qui lui est propre vit dans BRIEF_HOME (~/.brief par défaut) :
-//   config.json        qui elle est, ses périmètres, ses collecteurs, ses intégrations
-//   memoire/           profil.md, ton.md, tri.md, playbooks/ : ce que le Brief apprend d'elle
-//   reflexes/*.js      ses réflexes système 1 (surveillance sans modèle), voir reflexes.js
-//   views/*.js         ses vues à elle, chargées par la page
-//   data/              tâches, lancements, signaux… (jamais dans le dépôt du code ; sauvegardé chaque nuit, voir backup.js)
-// Le code du runner (ce dossier) est commun à tous et ne contient rien de personnel.
+// One person's configuration. Everything that belongs to them lives in BRIEF_HOME (~/.brief by default):
+//   config.json        who they are, their language, scopes, collectors, integrations
+//   memory/            profile.md, tone.md, triage.md, playbooks/: what the Brief learns about them
+//   reflexes/*.js      their system-1 reflexes (monitoring without a model), see reflexes.js
+//   views/*.js         their own views, loaded by the page
+//   locales/<lang>.json  interface translations added for them (a language the core does not ship, or their own wording)
+//   data/              tasks, runs, signals… (never in the code repository; backed up every night, see backup.js)
+// The runner code (this folder) is shared by everyone and holds nothing personal.
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -12,34 +13,37 @@ const path = require('path');
 
 const HOME = path.resolve(process.env.BRIEF_HOME || path.join(os.homedir(), '.brief'));
 const DATA = path.join(HOME, 'data');
-const MEMOIRE = path.join(HOME, 'memoire');
+const MEMORY = path.join(HOME, 'memory');
 const TEMPLATE = path.join(__dirname, 'template');
 
 const DEFAULTS = {
   user: { name: '', email: '', role: '', company: '', about: '' },
+  // Language of the interface and of everything agents write for the person: 'en' (default), 'fr', 'de', 'pt' ship with
+  // the core; any other code (e.g. 'es', 'it', 'ja') is translated on the fly into ~/.brief/locales/<lang>.json (i18n.js).
+  lang: 'en',
   port: 8790,
-  // Périmètres d'une tâche : le premier est celui par défaut.
+  // Scopes of a task: the first one is the default.
   scopes: [
-    { id: 'travail', label: 'Travail', hint: 'travail : appli, équipe, release' },
-    { id: 'perso', label: 'Perso', hint: 'perso : maison, famille, achats, santé, ce tableau Brief lui-même' },
+    { id: 'work', label: 'Work', hint: 'work: product, team, releases' },
+    { id: 'personal', label: 'Personal', hint: 'personal: home, family, purchases, health, this Brief itself' },
   ],
   slackWorkspace: '',
-  // Profils Chrome connectés : [{ label, id, use }]. Vide : l'agent demande lequel utiliser.
+  // Connected Chrome profiles: [{ label, id, use }]. Empty: the agent asks which one to use.
   chrome: [],
-  // Règles en plus pour chaque agent (une par ligne).
+  // Extra rules for every agent (one per line).
   agentRules: [],
-  // Collecteurs en lecture seule : { nom: { hours: [9, 14], prompt: "…" } }. Voir jobs.js.
+  // Read-only collectors: { name: { hours: [9, 14], prompt: "…" } }. See jobs.js.
   jobs: {},
-  // Agenda dont les invitations se gèrent avec un agent limité à l'agenda (connecteur Google Calendar).
+  // Calendar whose invitations are handled by an agent limited to the calendar (Google Calendar connector).
   calendarLabel: 'Google',
-  integrations: { maison: null }, // { api: 'http://127.0.0.1:8787', todos: '/chemin/todos.json' } pour un dashboard maison
-  backup: { enabled: true, hour: 3 }, // sauvegarde de nuit de BRIEF_HOME dans un dépôt git à part (backup.js)
-  update: { enabled: true, branch: 'main', checkMinutes: 60 }, // nouveautés du dépôt principal (update.js)
-  // Menu de la personne : `menu` = entrées affichées, dans l'ordre (ids du cœur : today, board, agents, code, android,
-  // journal ; ou l'id d'une de ses vues) ; null = tout. `home` = vue ouverte à l'arrivée.
-  // Accueil : `stats` = tuiles de chiffres, dans l'ordre (cœur : board, agents, prs, android ; ou l'id d'un Brief.stat à
-  // elle) ; `today` = blocs, dans l'ordre (cœur : inbox, focus, digest, agenda ; ou l'id d'un Brief.card à elle).
-  // null = ceux du cœur qui correspondent à son menu, puis les siens.
+  integrations: { maison: null }, // { api: 'http://127.0.0.1:8787', todos: '/path/todos.json' } for a home dashboard
+  backup: { enabled: true, hour: 3 }, // nightly backup of BRIEF_HOME to a separate git repository (backup.js)
+  update: { enabled: true, branch: 'main', checkMinutes: 60 }, // news from the main repository (update.js)
+  // The person's menu: `menu` = entries shown, in order (core ids: today, board, agents, code, android, journal; or the
+  // id of one of their views); null = everything. `home` = view opened on arrival.
+  // Home: `stats` = number tiles, in order (core: board, agents, prs, android; or the id of one of their Brief.stat);
+  // `today` = blocks, in order (core: inbox, focus, digest, agenda; or the id of one of their Brief.card).
+  // null = the core ones that match their menu, then their own.
   ui: { menu: null, home: 'today', stats: null, today: null },
 };
 
@@ -50,36 +54,44 @@ function merge(a, b) {
 function load() {
   let raw = {};
   try { raw = JSON.parse(fs.readFileSync(path.join(HOME, 'config.json'), 'utf8')); }
-  catch (e) { if (e.code !== 'ENOENT') throw new Error(`config.json illisible (${path.join(HOME, 'config.json')}) : ${e.message}`); }
+  catch (e) { if (e.code !== 'ENOENT') throw new Error(`config.json unreadable (${path.join(HOME, 'config.json')}): ${e.message}`); }
   return merge(DEFAULTS, raw);
 }
 
-// Premier lancement : crée BRIEF_HOME et y copie le gabarit (mémoire vide, config d'exemple).
+// First launch: creates BRIEF_HOME and copies the template into it (empty memory, example config).
+// Installs made before the move to English kept French names: they are renamed once, in place.
+function migrate() {
+  const mv = (a, b) => { try { if (fs.existsSync(a) && !fs.existsSync(b)) fs.renameSync(a, b); } catch {} };
+  mv(path.join(HOME, 'memoire'), MEMORY);
+  for (const [a, b] of [['profil.md', 'profile.md'], ['ton.md', 'tone.md'], ['tri.md', 'triage.md']]) mv(path.join(MEMORY, a), path.join(MEMORY, b));
+  mv(path.join(DATA, 'memoire'), path.join(DATA, 'memory'));
+}
 function init() {
-  for (const d of [HOME, DATA, MEMOIRE, path.join(MEMOIRE, 'playbooks'), path.join(HOME, 'reflexes'), path.join(HOME, 'views'), path.join(HOME, 'actions')]) fs.mkdirSync(d, { recursive: true });
+  migrate();
+  for (const d of [HOME, DATA, MEMORY, path.join(MEMORY, 'playbooks'), path.join(HOME, 'reflexes'), path.join(HOME, 'views'), path.join(HOME, 'actions'), path.join(HOME, 'locales')]) fs.mkdirSync(d, { recursive: true });
   const copy = (src, dst) => { if (!fs.existsSync(dst) && fs.existsSync(src)) fs.copyFileSync(src, dst); };
-  for (const f of ['profil.md', 'ton.md', 'tri.md']) copy(path.join(TEMPLATE, 'memoire', f), path.join(MEMOIRE, f));
+  for (const f of ['profile.md', 'tone.md', 'triage.md']) copy(path.join(TEMPLATE, 'memory', f), path.join(MEMORY, f));
   copy(path.join(TEMPLATE, 'config.example.json'), path.join(HOME, 'config.json'));
 }
 init();
 const cfg = load();
 
-const name = cfg.user.name || "l'utilisateur";
-const desc = [cfg.user.role, cfg.user.company].filter(Boolean).join(' chez ');
+const name = cfg.user.name || 'the user';
+const desc = [cfg.user.role, cfg.user.company].filter(Boolean).join(' at ');
 const who = desc ? `${name} (${desc})` : name;
 const scopeIds = cfg.scopes.map((s) => s.id);
 
 function chromeRule() {
-  if (!cfg.chrome.length) return '- Chrome : si plusieurs profils sont connectés et que le bon n\'est pas évident, demande lequel utiliser.';
-  return `- Chrome : ${cfg.chrome.length} profil(s) connecté(s). Choisis toi-même avec select_browser, par identifiant, sans demander : ${cfg.chrome.map((c) => `${c.label}${c.use ? ` (${c.use})` : ''} ${c.id}`).join(' ; ')}.`;
+  if (!cfg.chrome.length) return '- Chrome: if several profiles are connected and the right one is not obvious, ask which one to use.';
+  return `- Chrome: ${cfg.chrome.length} connected profile(s). Pick one yourself with select_browser, by id, without asking: ${cfg.chrome.map((c) => `${c.label}${c.use ? ` (${c.use})` : ''} ${c.id}`).join('; ')}.`;
 }
 const extraRules = () => (cfg.agentRules || []).map((r) => `- ${r}`).join('\n');
 
 module.exports = {
-  HOME, DATA, MEMOIRE, TEMPLATE, cfg, name, who, email: cfg.user.email,
-  scopes: cfg.scopes, scopeIds, defaultScope: scopeIds[0] || 'travail',
+  HOME, DATA, MEMORY, TEMPLATE, cfg, lang: String(cfg.lang || 'en').toLowerCase(), name, who, email: cfg.user.email,
+  scopes: cfg.scopes, scopeIds, defaultScope: scopeIds[0] || 'work',
   scopeHints: () => cfg.scopes.map((s) => `"${s.id}" (${s.hint || s.label})`).join(', '),
   chromeRule, extraRules, maison: cfg.integrations && cfg.integrations.maison,
-  // Ce que la page a le droit de savoir (rien de secret).
-  public: () => ({ user: { name: cfg.user.name, role: cfg.user.role, company: cfg.user.company }, scopes: cfg.scopes, ui: cfg.ui, maison: !!(cfg.integrations && cfg.integrations.maison) }),
+  // What the page is allowed to know (nothing secret).
+  public: () => ({ lang: String(cfg.lang || 'en').toLowerCase(), user: { name: cfg.user.name, role: cfg.user.role, company: cfg.user.company }, scopes: cfg.scopes, ui: cfg.ui, maison: !!(cfg.integrations && cfg.integrations.maison) }),
 };

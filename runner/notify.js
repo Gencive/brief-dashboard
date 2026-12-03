@@ -1,5 +1,5 @@
-// Ancien nom : les notifications sont dans push.js (une seule mise en œuvre, un seul format pour data/push.json).
-// Ce fichier ne fait que renvoyer vers push.js pour qu'un appel resté sur l'ancien nom fonctionne ; il peut être supprimé
-// dès que server.js ne contient plus « require('./notify') ».
+// Old name: notifications live in push.js (a single implementation, a single format for data/push.json).
+// This file only forwards to push.js so that a call left on the old name keeps working; it can be deleted
+// as soon as server.js no longer contains "require('./notify')".
 'use strict';
 module.exports = require('./push');

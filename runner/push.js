@@ -1,17 +1,18 @@
-// Notifications de l'app Brief (Web Push, sans dépendance) : prévient le téléphone ou le navigateur quand un agent
-// demande ton attention (il pose une question, un message Slack est à valider, il a échoué).
-// Le texte est chiffré pour l'appareil avant de partir : le relais de Google ou d'Apple ne peut pas le lire.
-// data/push.json : la paire de clés du serveur et les appareils abonnés (bouton « Activer les notifications »).
+// Notifications of the Brief app (Web Push, no dependency): alerts the phone or the browser when an agent
+// needs your attention (it asks a question, a Slack message is waiting for approval, it failed).
+// The text is encrypted for the device before it leaves: the Google or Apple relay cannot read it.
+// data/push.json: the server's key pair and the subscribed devices ("Enable notifications" button).
 'use strict';
 const crypto = require('crypto');
+const { t } = require('./i18n');
 const fs = require('fs');
 const path = require('path');
 
 const FILE = path.join(require('./config').DATA, 'push.json');
 const CLIENT = path.join(__dirname, 'public', 'push.js');
-// Contact exigé par le protocole (visible du relais). Adresse neutre par défaut, à remplacer par BRIEF_PUSH_CONTACT si un relais la refuse.
+// Contact required by the protocol (visible to the relay). Neutral address by default, to be replaced by BRIEF_PUSH_CONTACT if a relay refuses it.
 const CONTACT = process.env.BRIEF_PUSH_CONTACT || 'mailto:brief@example.com';
-// Seuls les relais connus des navigateurs sont acceptés : le serveur n'écrit jamais vers une autre adresse.
+// Only the relays known to browsers are accepted: the server never writes to any other address.
 const RELAYS = /(^|\.)(googleapis\.com|push\.apple\.com|notify\.windows\.com|mozilla\.com)$/;
 const b64 = (b) => Buffer.from(b).toString('base64url');
 const unb64 = (s) => Buffer.from(String(s || ''), 'base64url');
@@ -32,7 +33,7 @@ function load() {
   return conf;
 }
 
-// En-tête qui prouve au relais que l'envoi vient bien de ce serveur (VAPID, RFC 8292).
+// Header that proves to the relay that the message really comes from this server (VAPID, RFC 8292).
 function vapid(endpoint) {
   const c = load(), pub = unb64(c.publicKey);
   const key = crypto.createPrivateKey({ format: 'jwk', key: { kty: 'EC', crv: 'P-256', d: c.privateKey, x: b64(pub.subarray(1, 33)), y: b64(pub.subarray(33, 65)) } });
@@ -42,7 +43,7 @@ function vapid(endpoint) {
   return `vapid t=${head}.${claims}.${b64(sig)}, k=${c.publicKey}`;
 }
 
-// Chiffrement du texte pour l'appareil (RFC 8291, aes128gcm, un seul bloc).
+// Encryption of the text for the device (RFC 8291, aes128gcm, a single block).
 function encrypt(sub, payload) {
   const ua = unb64(sub.keys.p256dh), auth = unb64(sub.keys.auth);
   const ecdh = crypto.createECDH('prime256v1'); const mine = ecdh.generateKeys();
@@ -63,7 +64,7 @@ async function sendOne(sub, payload) {
   return r.status;
 }
 
-// n : { title, body, tag, url }. Rend { sent, total }. Un appareil qui n'existe plus (404, 410) est retiré de la liste.
+// n: { title, body, tag, url }. Returns { sent, total }. A device that no longer exists (404, 410) is removed from the list.
 async function notify(n) {
   const c = load(), total = c.subs.length; if (!total) return { sent: 0, total: 0 };
   const payload = JSON.stringify({ title: cut(n.title, 80) || 'Brief', body: cut(n.body, 300), tag: n.tag || 'brief', url: n.url || '/#agents' });
@@ -71,27 +72,27 @@ async function notify(n) {
   await Promise.all(c.subs.map(async (s) => {
     try { const st = await sendOne(s, payload);
       if (st >= 200 && st < 300) sent++; else if (st === 404 || st === 410) dead.push(s.endpoint);
-      else console.error(`Notification refusée par ${new URL(s.endpoint).host} : ${st}`);
-    } catch (e) { console.error(`Notification non envoyée : ${e.message}`); }
+      else console.error(`Notification refused by ${new URL(s.endpoint).host}: ${st}`);
+    } catch (e) { console.error(`Notification not sent: ${e.message}`); }
   }));
   if (dead.length) { c.subs = c.subs.filter((s) => !dead.includes(s.endpoint)); save(); }
   return { sent, total };
 }
 
-// Notification pour un lancement terminé, seulement s'il demande ton attention. m : fiche du lancement, title : titre de la tâche.
+// Notification for a finished run, only if it needs your attention. m: the run's record, title: the task's title.
 function forRun(m, title) {
-  const name = cut(title || 'Agent', 70), d = m.digest || {}; let n = null;
-  if (m.status === 'error') n = { title: m.kind === 'send' ? 'Envoi Slack échoué' : 'Agent en erreur', body: name };
+  const name = cut(title || t('Agent'), 70), d = m.digest || {}; let n = null;
+  if (m.status === 'error') n = { title: m.kind === 'send' ? t('Slack send failed') : t('Agent failed'), body: name };
   else if (m.status === 'done' && m.kind === 'agent') {
-    if (m.action && !m.approved) n = { title: 'Message à valider', body: `${name}\n${cut(m.action.text, 200)}` };
-    else if (d.state === 'waiting') n = { title: 'Un agent attend ta réponse', body: `${name}\n${cut(d.question, 200)}` };
+    if (m.action && !m.approved) n = { title: t('Message to approve'), body: `${name}\n${cut(m.action.text, 200)}` };
+    else if (d.state === 'waiting') n = { title: t('An agent is waiting for your answer'), body: `${name}\n${cut(d.question, 200)}` };
   }
   return n ? notify({ ...n, tag: 'run-' + (m.root || m.id) }) : Promise.resolve(null);
 }
 
 function subscribe(s, ua) {
-  let u; try { u = new URL(s && s.endpoint); } catch { throw new Error('abonnement invalide'); }
-  if (u.protocol !== 'https:' || !RELAYS.test(u.hostname) || !s.keys || unb64(s.keys.p256dh).length !== 65 || unb64(s.keys.auth).length < 16) throw new Error('abonnement invalide');
+  let u; try { u = new URL(s && s.endpoint); } catch { throw new Error('invalid subscription'); }
+  if (u.protocol !== 'https:' || !RELAYS.test(u.hostname) || !s.keys || unb64(s.keys.p256dh).length !== 65 || unb64(s.keys.auth).length < 16) throw new Error('invalid subscription');
   const c = load(), old = c.subs.find((x) => x.endpoint === s.endpoint);
   if (old) { if (old.keys.p256dh === s.keys.p256dh && old.keys.auth === s.keys.auth) return; c.subs = c.subs.filter((x) => x !== old); }
   c.subs.push({ endpoint: s.endpoint, keys: { p256dh: String(s.keys.p256dh), auth: String(s.keys.auth) }, added: new Date().toISOString(), device: cut(ua, 160) });
@@ -99,7 +100,7 @@ function subscribe(s, ua) {
 }
 function unsubscribe(endpoint) { const c = load(), n = c.subs.length; c.subs = c.subs.filter((x) => x.endpoint !== endpoint); if (c.subs.length !== n) save(); }
 
-// Routes : /push.js (script de la page) et /api/push/*. Rend true si la demande a été servie (appelé par server.js).
+// Routes: /push.js (the page's script) and /api/push/*. Returns true if the request was served (called by server.js).
 const reply = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); };
 const readBody = (req) => new Promise((ok) => { let b = ''; req.on('data', (c) => { if (b.length < 20000) b += c; }); req.on('end', () => { try { ok(JSON.parse(b || '{}')); } catch { ok({}); } }); });
 async function http(req, res, url) {
@@ -113,8 +114,8 @@ async function http(req, res, url) {
     if (p === '/api/push/key' && req.method === 'GET') reply(res, 200, { key: load().publicKey, devices: load().subs.length });
     else if (p === '/api/push/subscribe' && req.method === 'POST') { subscribe(await readBody(req), req.headers['user-agent']); reply(res, 200, { ok: true }); }
     else if (p === '/api/push/unsubscribe' && req.method === 'POST') { unsubscribe((await readBody(req)).endpoint); reply(res, 200, { ok: true }); }
-    else if (p === '/api/push/test' && req.method === 'POST') reply(res, 200, await notify({ title: 'Brief', body: 'Les notifications fonctionnent.', tag: 'test' }));
-    else reply(res, 404, { error: 'introuvable' });
+    else if (p === '/api/push/test' && req.method === 'POST') reply(res, 200, await notify({ title: 'Brief', body: t('Notifications are working.'), tag: 'test' }));
+    else reply(res, 404, { error: t('Not found') });
   } catch (e) { reply(res, 400, { error: e.message }); }
   return true;
 }

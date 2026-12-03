@@ -1,7 +1,7 @@
-// Pull requests GitHub, sans modèle : un appel GraphQL par le `gh` du Mac (déjà connecté), gardé en mémoire 3 minutes.
-//   toReview : les PR ouvertes où on me demande une relecture (ou que j'ai déjà relues et qui ont bougé depuis)
-//   mine     : mes PR ouvertes, avec l'état des relectures et de la CI (intégration continue)
-// Seulement les PR touchées ces RECENT_DAYS derniers jours : les vieilles PR oubliées n'apparaissent pas.
+// GitHub pull requests, without a model: one GraphQL call through the Mac's `gh` (already signed in), kept in memory for 3 minutes.
+//   toReview: open PRs where my review is requested (or that I already reviewed and that have moved since)
+//   mine    : my open PRs, with the state of reviews and of CI (continuous integration)
+// Only PRs touched in the last RECENT_DAYS days: old forgotten PRs do not show up.
 'use strict';
 const { execFile } = require('child_process');
 
@@ -38,16 +38,16 @@ async function fetchAll() {
   const d = JSON.parse(await gh(['api', 'graphql', '-f', `query=${query}`])).data;
   const asked = d.asked.nodes.map((p) => shape(p, login));
   const seen = new Set(asked.map((p) => p.url));
-  // Déjà relue par moi, mais l'auteur a poussé des commits depuis : à revoir.
+  // Already reviewed by me, but the author pushed commits since: to review again.
   const again = d.reviewed.nodes.map((p) => shape(p, login)).filter((p) => !seen.has(p.url) && p.myReviewAt && p.lastCommit && p.lastCommit > p.myReviewAt).map((p) => ({ ...p, again: true }));
   const byUpdate = (a, b) => b.updated.localeCompare(a.updated);
   return { login, since, toReview: [...asked, ...again].filter((p) => !p.draft).sort(byUpdate), mine: d.mine.nodes.map((p) => shape(p, login)).sort(byUpdate) };
 }
 
-// Ne bloque jamais la page : rend ce qu'on a, et relance en fond si c'est trop vieux.
+// Never blocks the page: returns what we have, and refreshes in the background if it is too old.
 function refresh(force) {
   if (pending || (!force && Date.now() - at < TTL)) return pending;
-  pending = fetchAll().then((d) => { cache = d; at = Date.now(); lastError = null; }).catch((e) => { lastError = e.message; at = Date.now(); console.error('GitHub : ' + e.message); })
+  pending = fetchAll().then((d) => { cache = d; at = Date.now(); lastError = null; }).catch((e) => { lastError = e.message; at = Date.now(); console.error('GitHub: ' + e.message); })
     .finally(() => { pending = null; });
   return pending;
 }

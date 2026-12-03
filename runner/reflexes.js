@@ -1,22 +1,23 @@
-// Réflexes personnels (système 1) : des petits scripts sans modèle que chacun range dans BRIEF_HOME/reflexes/.
-// Chaque fichier exporte :
+// Personal reflexes (system 1): small scripts without a model that each person keeps in BRIEF_HOME/reflexes/.
+// Each file exports:
 //   module.exports = {
-//     every: 15,                         // minutes entre deux passages
-//     label: 'CI de nuit',               // nom lisible (facultatif)
+//     every: 15,                         // minutes between two runs
+//     label: 'Nightly CI',               // readable name (optional)
 //     async run(ctx) { … return { data, alert, task }; },
 //   };
-// - data  : n'importe quel objet JSON, gardé dans data/reflexes/<nom>.json et lisible par une vue (GET /api/me/<nom>).
-// - alert : { key, title, body } — une notification part seulement quand `key` change (comparaison avec le passage
-//           précédent). Même clé = rien de nouveau = silence.
-// - task  : { title, prompt, urgency } — créée en même temps qu'une nouvelle alerte. Aucun modèle n'est lancé :
-//           c'est la personne qui clique pour lancer l'agent.
-// ctx donne : ctx.prev (data du passage précédent), ctx.sh(cmd, args) (exécute une commande, renvoie stdout),
-// ctx.fetch, ctx.log(texte).
+// - data : any JSON object, kept in data/reflexes/<name>.json and readable by a view (GET /api/me/<name>).
+// - alert: { key, title, body } — a notification goes out only when `key` changes (compared with the previous run).
+//          Same key = nothing new = silence.
+// - task : { title, prompt, urgency } — created along with a new alert. No model is launched:
+//          the person clicks to launch the agent.
+// ctx gives: ctx.prev (data of the previous run), ctx.sh(cmd, args) (runs a command, returns stdout),
+// ctx.fetch, ctx.log(text).
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const { execFile } = require('child_process');
 const C = require('./config');
+const { t } = require('./i18n');
 
 const DIR = path.join(C.HOME, 'reflexes');
 const OUT = path.join(C.DATA, 'reflexes');
@@ -34,8 +35,8 @@ function list() {
   return files.map((f) => f.slice(0, -3)).filter(safe);
 }
 function load(name) {
-  const file = path.join(DIR, name + '.js'); delete require.cache[require.resolve(file)]; // relu à chaque passage : modifiable sans redémarrer
-  const m = require(file); if (!m || typeof m.run !== 'function') throw new Error('pas de fonction run');
+  const file = path.join(DIR, name + '.js'); delete require.cache[require.resolve(file)]; // reloaded at every run: can be edited without restarting
+  const m = require(file); if (!m || typeof m.run !== 'function') throw new Error('no run function');
   return m;
 }
 const sh = (cmd, args = [], opts = {}) => new Promise((ok, ko) => execFile(cmd, args, { timeout: 60000, maxBuffer: 8e6, ...opts }, (e, so, se) => (e ? ko(new Error((se || e.message).slice(0, 300))) : ok(so))));
@@ -45,18 +46,18 @@ async function runOne(name) {
   const stFile = path.join(OUT, name + '.json'), prev = readJSON(stFile, {});
   try {
     const m = load(name);
-    const r = (await m.run({ prev: prev.data, sh, fetch, log: (t) => log(name, t) })) || {};
+    const r = (await m.run({ prev: prev.data, sh, fetch, log: (text) => log(name, text) })) || {};
     const next = { label: m.label || name, at: new Date().toISOString(), ok: true, data: r.data === undefined ? prev.data : r.data, alertKey: prev.alertKey || null };
     if (r.alert && r.alert.key && r.alert.key !== prev.alertKey) {
       next.alertKey = r.alert.key; next.alert = { title: r.alert.title || m.label || name, body: r.alert.body || '', at: next.at };
-      log(name, `alerte : ${next.alert.title}`);
+      log(name, `alert: ${next.alert.title}`);
       await hooks.notify({ title: next.alert.title, body: next.alert.body, tag: 'reflexe-' + name, url: '/#today' }).catch(() => {});
-      if (r.task && r.task.title) hooks.addTask({ title: String(r.task.title).slice(0, 160), prompt: r.task.prompt || '', urgency: r.task.urgency || 2, origin: 'reflexe', note: `Créée par le réflexe « ${next.label} »` });
-    } else if (!r.alert) next.alertKey = null; // l'alerte est retombée : la prochaine sera nouvelle
+      if (r.task && r.task.title) hooks.addTask({ title: String(r.task.title).slice(0, 160), prompt: r.task.prompt || '', urgency: r.task.urgency || 2, origin: 'reflexe', note: t('Created by the reflex "{label}"', { label: next.label }) });
+    } else if (!r.alert) next.alertKey = null; // the alert has cleared: the next one will be new
     else next.alert = prev.alert;
     writeJSON(stFile, next); return next;
   } catch (e) {
-    log(name, `échec : ${e.message}`); writeJSON(stFile, { ...prev, ok: false, error: e.message, at: new Date().toISOString() }); return null;
+    log(name, `failure: ${e.message}`); writeJSON(stFile, { ...prev, ok: false, error: e.message, at: new Date().toISOString() }); return null;
   } finally { running.delete(name); }
 }
 

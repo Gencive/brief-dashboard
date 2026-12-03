@@ -1,10 +1,10 @@
-// Recherche dans les données du Brief, sans modèle Claude (système 1) : tâches et leurs notes, réponses d'agents, récaps
-// de meetings, messages « À répondre », brief du jour, chantiers, features. Deux moteurs, fusionnés par rang (RRF) :
-//   - mots-clés : BM25, accents et casse ignorés, petit radical français (« bordures » trouve « bordure ») ;
-//   - sens : vecteurs de phrases calculés sur le Mac (tools/embed, framework NaturalLanguage d'Apple), pour trouver
-//     « nouvelle version de l'API » quand on demande « API V2 ». Les vecteurs sont gardés dans data/index/vectors.json
-//     et ne sont calculés qu'une fois par texte.
-// Utilisé par server.js pour la barre « Demande » : les meilleurs extraits sont donnés à l'agent qui répond.
+// Search in the Brief's data, without a Claude model (system 1): tasks and their notes, agent answers, meeting recaps,
+// "To reply" messages, the day's brief, projects, features. Two engines, merged by rank (RRF):
+//   - keywords: BM25, accents and case ignored, small stemmer (French endings and plural "s"; "borders" finds "border");
+//   - meaning: sentence vectors computed on the Mac (tools/embed, Apple's NaturalLanguage framework), to find
+//     "new version of the API" when asked about "API V2". Vectors are kept in data/index/vectors.json
+//     and computed only once per text.
+// Used by server.js for the "Request" bar: the best excerpts are given to the agent that answers.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -17,12 +17,12 @@ const fold = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 const stem = (w) => w.length > 5 ? w.replace(/(ements|ement|ations|ation|euses|euse|eurs|eur|ees|ee|es|s|e|x)$/, '') : w.replace(/s$/, '');
 const tokens = (s) => fold(s).split(/[^a-z0-9]+/).filter((w) => w.length > 1 && !STOP.has(w)).map(stem);
 
-// ---------- vecteurs (cache) ----------
+// ---------- vectors (cache) ----------
 let cache = null;
 const loadCache = () => { if (!cache) { try { cache = JSON.parse(fs.readFileSync(CACHE, 'utf8')); } catch { cache = {}; } } return cache; };
 const saveCache = () => { try { fs.mkdirSync(path.dirname(CACHE), { recursive: true }); const tmp = CACHE + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(cache)); fs.renameSync(tmp, CACHE); } catch {} };
 const hash = (t) => crypto.createHash('sha1').update(t).digest('hex').slice(0, 16);
-function embed(texts) { // [{id, text}] -> Map(id -> vecteur)
+function embed(texts) { // [{id, text}] -> Map(id -> vector)
   return new Promise((ok) => { if (!texts.length || !fs.existsSync(BIN)) return ok(new Map());
     const p = spawn(BIN, [], { stdio: ['pipe', 'pipe', 'ignore'] }), out = new Map(); let buf = '';
     const timer = setTimeout(() => p.kill('SIGTERM'), 60000);
@@ -34,10 +34,10 @@ async function vectorsFor(docs) { const c = loadCache(), missing = [];
   for (const d of docs) { d.h = hash(d.title + '\n' + d.text); if (!c[d.h]) missing.push({ id: d.h, text: `${d.title}. ${d.text}`.slice(0, 1500) }); }
   if (missing.length) { const got = await embed(missing); for (const [k, v] of got) c[k] = v; if (got.size) saveCache(); }
   return (d) => c[d.h] || null; }
-const cos = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }; // vecteurs déjà normés
+const cos = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }; // vectors are already normalised
 
-// ---------- recherche ----------
-// docs : [{ id, kind, title, text, url, date }] ; renvoie les k meilleurs avec un extrait autour des mots trouvés.
+// ---------- search ----------
+// docs: [{ id, kind, title, text, url, date }]; returns the k best with an excerpt around the words found.
 async function search(query, docs, k = 8) {
   const q = tokens(query); if (!docs.length) return [];
   // BM25
@@ -45,12 +45,12 @@ async function search(query, docs, k = 8) {
   for (const t of toks) for (const w of new Set(t)) df.set(w, (df.get(w) || 0) + 1);
   const bm = toks.map((t) => { const tf = new Map(); for (const w of t) tf.set(w, (tf.get(w) || 0) + 1); let s = 0;
     for (const w of new Set(q)) { const f = tf.get(w); if (!f) continue; const idf = Math.log(1 + (N - df.get(w) + 0.5) / (df.get(w) + 0.5)); s += idf * (f * 2.2) / (f + 1.2 * (0.25 + 0.75 * t.length / avg)); } return s; });
-  // sens
+  // meaning
   const vec = await vectorsFor(docs), qv = (await embed([{ id: 'q', text: query }])).get('q');
   const sem = docs.map((d) => { const v = vec(d); return qv && v ? cos(qv, v) : 0; });
-  // Fusion par rang (RRF). Les vecteurs d'Apple départagent mal à eux seuls (une phrase sur les filtres du frigo peut
-  // sembler proche d'une question sur les bordures) : ils renforcent les documents trouvés par mots-clés, et ne font
-  // remonter seuls un document que si les mots-clés n'ont rien trouvé du tout.
+  // Rank fusion (RRF). Apple's vectors are poor tie-breakers on their own (a sentence about the fridge filters can
+  // look close to a question about borders): they reinforce the documents found by keywords, and only bring a document
+  // up by themselves if the keywords found nothing at all.
   const rank = (arr) => { const order = arr.map((s, i) => [s, i]).sort((a, b) => b[0] - a[0]); const r = new Array(arr.length); order.forEach(([, i], pos) => (r[i] = pos)); return r; };
   const rb = rank(bm), rs = rank(sem), anyBm = bm.some((x) => x > 0);
   const scored = docs.map((d, i) => ({ d, bm: bm[i], sem: sem[i], score: bm[i] > 0 ? 1 / (60 + rb[i]) + 0.5 / (60 + rs[i]) : !anyBm && rs[i] < 3 && sem[i] > 0.6 ? 0.5 / (60 + rs[i]) : 0 }))
@@ -61,7 +61,7 @@ function snippet(text, q) { const t = String(text || '').replace(/\s+/g, ' '), f
   for (const w of q) { const i = f.indexOf(w); if (i >= 0 && (at < 0 || i < at)) at = i; }
   const a = Math.max(0, (at < 0 ? 0 : at) - 160); return (a ? '…' : '') + t.slice(a, a + 480) + (a + 480 < t.length ? '…' : ''); }
 
-// Calcule à l'avance les vecteurs des documents (appelé au démarrage et de temps en temps), pour des questions rapides.
+// Computes the documents' vectors in advance (called at startup and from time to time), for fast questions.
 const warm = (docs) => vectorsFor(docs).then(() => true, () => false);
 
 module.exports = { search, warm, tokens };

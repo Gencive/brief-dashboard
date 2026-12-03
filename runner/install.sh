@@ -1,15 +1,15 @@
 #!/bin/zsh
-# Installe le service Brief (port 8790) sur ce Mac, au démarrage de session. À lancer une fois : ./install.sh
+# Installs the Brief service (port 8790) on this Mac, started at login. Run once: ./install.sh
 set -e
 DIR="$(cd "$(dirname "$0")" && pwd)"
-[ "$(uname)" != "Darwin" ] && { echo "install.sh installe un service macOS (launchd). Sur Linux ou dans Docker : lance \`node runner/server.js\` (voir docs/docker.md)."; exit 1; }
+[ "$(uname)" != "Darwin" ] && { echo "install.sh installs a macOS service (launchd). On Linux or in Docker: run \`node runner/server.js\` (see docs/docker.md)."; exit 1; }
 NODE="$(command -v node)"; CLAUDE="$(command -v claude)"
-[ -z "$NODE" ] && { echo "node introuvable"; exit 1; }
-[ -z "$CLAUDE" ] && { echo "claude (Claude Code) introuvable : installe-le et connecte-toi (claude puis /login)"; exit 1; }
+[ -z "$NODE" ] && { echo "node not found"; exit 1; }
+[ -z "$CLAUDE" ] && { echo "claude (Claude Code) not found: install it and sign in (run claude, then /login)"; exit 1; }
 LABEL="${BRIEF_LABEL:-local.brief}"; BH="${BRIEF_HOME:-$HOME/.brief}"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
-# Un service du même nom qui fait tourner un autre dossier (un autre Brief) n'est jamais écrasé.
-if [ -f "$PLIST" ] && ! grep -q "$DIR/server.js" "$PLIST"; then echo "Le service $LABEL existe déjà et pointe ailleurs. Relance avec un autre nom : BRIEF_LABEL=local.brief-dashboard ./install.sh"; exit 1; fi
+# A service with the same name that runs another folder (another Brief) is never overwritten.
+if [ -f "$PLIST" ] && ! grep -q "$DIR/server.js" "$PLIST"; then echo "The service $LABEL already exists and points elsewhere. Run again with another name: BRIEF_LABEL=local.brief-dashboard ./install.sh"; exit 1; fi
 mkdir -p "$BH/data"
 cat > "$PLIST" <<PL
 <?xml version="1.0" encoding="UTF-8"?>
@@ -30,15 +30,15 @@ cat > "$PLIST" <<PL
 </dict></plist>
 PL
 
-# Outil local de vecteurs de phrases pour la barre « Demande » (search.js) ; sans lui, la recherche reste par mots-clés.
-( cd "$(dirname "$0")/tools" && swiftc -O embed.swift -o embed ) || echo "embed non compilé : recherche par mots-clés seulement"
+# Local sentence-vector tool for the "Request" bar (search.js); without it, search stays keyword-only.
+( cd "$(dirname "$0")/tools" && swiftc -O embed.swift -o embed ) || echo "embed not compiled: keyword search only"
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$PLIST"
-# Adresse HTTPS dans le réseau Tailscale : nécessaire pour installer l'app sur l'écran d'accueil du téléphone.
+# HTTPS address inside the Tailscale network: needed to install the app on the phone's home screen.
 PORT="$("$NODE" -e "process.stdout.write(String(require('$DIR/config').cfg.port))" 2>/dev/null || echo 8790)"
 TS="$(command -v tailscale || echo /Applications/Tailscale.app/Contents/MacOS/Tailscale)"
-if [ ! -x "$TS" ] || [ -n "$BRIEF_NO_TAILSCALE" ]; then echo "Brief tourne : http://localhost:$PORT (sans Tailscale : pas d'accès depuis le téléphone)"; exit 0; fi
-"$TS" serve --bg --https=8443 http://127.0.0.1:$PORT >/dev/null 2>&1 || echo "Tailscale serve non configuré : l'app ne sera pas installable sur le téléphone"
+if [ ! -x "$TS" ] || [ -n "$BRIEF_NO_TAILSCALE" ]; then echo "Brief is running: http://localhost:$PORT (without Tailscale: no access from the phone)"; exit 0; fi
+"$TS" serve --bg --https=8443 http://127.0.0.1:$PORT >/dev/null 2>&1 || echo "Tailscale serve not configured: the app will not be installable on the phone"
 HTTPS_URL="https://$("$TS" status --json 2>/dev/null | /usr/bin/python3 -c 'import json,sys;print(json.load(sys.stdin)["Self"]["DNSName"].rstrip("."))' 2>/dev/null):8443"
-echo "App à installer sur le téléphone (Tailscale allumé) : $HTTPS_URL"
-echo "Brief tourne : http://localhost:$PORT  ·  via Tailscale : http://$(tailscale status --json 2>/dev/null | /usr/bin/python3 -c 'import json,sys;print(json.load(sys.stdin)["Self"]["DNSName"].rstrip("."))' 2>/dev/null || hostname):$PORT"
+echo "App to install on the phone (Tailscale on): $HTTPS_URL"
+echo "Brief is running: http://localhost:$PORT  ·  via Tailscale: http://$(tailscale status --json 2>/dev/null | /usr/bin/python3 -c 'import json,sys;print(json.load(sys.stdin)["Self"]["DNSName"].rstrip("."))' 2>/dev/null || hostname):$PORT"
