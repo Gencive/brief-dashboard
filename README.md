@@ -28,10 +28,9 @@
   <a href="docs/developers.md">For developers</a>
 </p>
 
-<p align="center">
-  <a href="docs/video/brief.mp4"><img src="docs/video/brief.webp" alt="Brief in one minute" width="860"></a><br>
-  <sub>▶ <a href="docs/video/brief.mp4">Watch in HD</a> · 73 seconds</sub>
-</p>
+https://github.com/user-attachments/assets/3aa4b370-6778-4e93-a98e-89855d71d9ab
+
+<p align="center"><sub>Brief in 73 seconds · <a href="docs/video/brief.mp4">download the video</a></sub></p>
 
 ---
 

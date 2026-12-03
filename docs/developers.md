@@ -81,4 +81,4 @@ cd runner && ./install.sh                    # launchd service started at login
 ## The video
 
 `docs/video/brief.html` is the presentation video as a web page (open it in Chrome to watch it loop).
-`docs/video/render.cjs` renders it frame by frame and encodes `brief.mp4` and `brief.webp` with ffmpeg.
+`docs/video/render.cjs` renders it frame by frame and encodes `brief.mp4` with ffmpeg. The README plays it from a GitHub attachment: after a new render, drop the mp4 into a GitHub comment box to get a new `user-attachments` link and paste it into the README.

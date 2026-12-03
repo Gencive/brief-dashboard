@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Renders brief.html frame by frame with the local Chrome, then encodes it with ffmpeg.
 //   npm i puppeteer-core   (anywhere; NODE_PATH=<that>/node_modules node render.cjs)
-//   node render.cjs [fps=30] [scale=1.5]   -> brief.mp4 (1920x1080), brief.webp (README loop)
+//   node render.cjs [fps=30] [scale=1.5]   -> brief.mp4 (1920x1080)
 // Needs ffmpeg and Google Chrome. Frames go to a temporary folder.
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path');
@@ -29,9 +29,6 @@ const OUT = __dirname, TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'brief-frames
   const ff = (...a) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...a], { stdio: 'inherit' });
   const src = ['-framerate', String(FPS), '-i', path.join(TMP, 'f%05d.png')];
   ff(...src, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-preset', 'slow', '-movflags', '+faststart', path.join(OUT, 'brief.mp4'));
-  // README loop: smaller and lighter (GitHub plays animated WebP inline, not mp4 files from the repository).
-  const small = 'fps=15,scale=960:-1:flags=lanczos';
-  ff(...src, '-vf', small, '-c:v', 'libwebp_anim', '-quality', '70', '-compression_level', '6', '-loop', '0', path.join(OUT, 'brief.webp'));
   fs.rmSync(TMP, { recursive: true, force: true });
-  for (const f of ['brief.mp4', 'brief.webp']) console.log(f, (fs.statSync(path.join(OUT, f)).size / 1e6).toFixed(1) + ' MB');
+  for (const f of ['brief.mp4']) console.log(f, (fs.statSync(path.join(OUT, f)).size / 1e6).toFixed(1) + ' MB');
 })().catch((e) => { console.error(e); process.exit(1); });
