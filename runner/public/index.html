@@ -182,6 +182,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .steps li{display:flex;gap:8px;padding:3px 0}
 .steps li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--g400);margin-top:7px;flex:none}
 .steps li.think::before{background:var(--mute)}
+.steps li.sub{padding-left:16px;color:var(--mute);font-size:.95em}
 .result{padding:14px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.6;max-height:420px;overflow:auto}
 .sendbox{border-top:1px solid var(--line);padding:14px;background:#f6fbf8}
 .sendbox textarea{width:100%;min-height:90px;border:1.5px solid #cfe6d8;border-radius:12px;padding:10px;font:13.5px/1.5 inherit;font-family:inherit;margin-top:8px}
@@ -1103,7 +1104,7 @@ function newTask() {
 const TOOL_FR = (name, input = {}) => { const n = name.replace(/^mcp__.*?__/, '');
   const m = { WebSearch: t('Web search: {query}', { query: input.query || '' }), WebFetch: t('Reading a page: {url}', { url: input.url || '' }), Read: t('Reading: {path}', { path: input.file_path || '' }), Write: t('Writing: {path}', { path: input.file_path || '' }), TodoWrite: t('Work plan updated') };
   if (m[name]) return m[name];
-  if (name === 'Agent' || name === 'Task') return t('Sub-agent ({model}): {task}', { model: input.model || t('same model'), task: input.description || '' });
+  if (name === 'Agent' || name === 'Task') return t('Sub-agent ({model}): {task}', { model: { executor: 'sonnet', collector: 'haiku' }[input.subagent_type] || input.model || t('same model'), task: input.description || '' });
   if (/slack_search/.test(n)) return input.keywords ? t('Slack search: {query}', { query: [].concat(input.keywords).join(' ') }) : t('Slack search');
   if (/slack_read/.test(n)) return t('Reading a Slack thread');
   if (/search_threads|get_thread/.test(n)) return t('Reading Gmail');
@@ -1373,8 +1374,8 @@ function runEl(tk, runId) {
     if (e.type === 'route') step(t('Model chosen: {model}', { model: MODEL_FR[e.model] || e.model }) + (e.reason ? ' · ' + e.reason : ''));
     else if (e.type === 'system' && e.subtype === 'init') step(e.model ? t('Agent started ({model})', { model: e.model }) : t('Agent started'));
     else if (e.type === 'assistant' && e.message) for (const c of e.message.content || []) {
-      if (c.type === 'tool_use') step(TOOL_FR(c.name, c.input));
-      else if (c.type === 'text' && c.text.trim()) { sawText = c.text; step(c.text.trim().split('\n')[0].slice(0, 140), 'think'); } }
+      if (c.type === 'tool_use') step((e.parent_tool_use_id ? '↳ ' : '') + TOOL_FR(c.name, c.input), e.parent_tool_use_id ? 'sub' : undefined);
+      else if (c.type === 'text' && c.text.trim() && !e.parent_tool_use_id) { sawText = c.text; step(c.text.trim().split('\n')[0].slice(0, 140), 'think'); } }
     else if (e.type === 'stderr') step('⚠ ' + e.text.slice(0, 200), 'think');
     else if (e.type === 'end') finish(e.meta); }, () => clearInterval(timer));
   function finish(meta) {

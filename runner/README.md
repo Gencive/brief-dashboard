@@ -41,6 +41,10 @@ proposes urgency and status for the task. Urgency and status are applied to the 
 
 Model choice (`pickModel` in `digest.js`): before each launch, the same small model reads the request and picks
 Haiku (simple action), Sonnet (everyday work), Opus (demanding but well-framed) or Fable (the hardest). The list is in `digest.js` (`MODEL_LABELS`); these are aliases, always the latest version of each family; the "Model chosen" step shows in the tracking.
+Sub-agents (`SUBAGENTS` in `server.js`, passed as JSON with `--agents`): every work agent can hand steps to `collector`
+(Haiku: find and summarize, read-only) or `executor` (Sonnet: builds, tests, logs, screenshots, recordings). Neither sends
+messages nor pushes code; only their report comes back. Opus and Fable agents are told to use them (`DELEGATE_RULE`).
+Their steps show in the tracking, indented under the main agent's.
 The "Model" menu of the prompt area lets you force a model. A follow-up keeps the model of its conversation;
 sending a validated Slack message always goes with Haiku. If the choice fails, it is Fable.
 
