@@ -60,14 +60,13 @@ w(path.join(D, 'tasks.json'), tasks);
 const runs = {
   'r_export': { taskId: 't-export-crash', model: 'fable', modelWhy: 'unknown cause, code across several files', started: ago(52), ended: ago(31), playbook: 'bug-fix',
     steps: [
-      ['tool', 'Agent', { model: 'haiku', description: 'Read the 6 support tickets and list the failing exports' }],
-      ['tool', 'Agent', { model: 'haiku', description: 'Search the server logs for export errors since Monday' }],
+      ['tool', 'Agent', { subagent_type: 'collector', description: 'Read the 6 support tickets and list the failing exports' }],
+      ['tool', 'Agent', { subagent_type: 'collector', description: 'Search the server logs for export errors since Monday' }],
       ['text', 'The tickets and logs agree: every failing export has an empty "closed_at" date.'],
       ['tool', 'Read', { file_path: 'src/export/csv.ts' }],
       ['tool', 'Edit', { file_path: 'src/export/csv.ts' }],
-      ['tool', 'Agent', { model: 'sonnet', description: 'Write a regression test for empty dates in exports' }],
-      ['tool', 'Bash', { command: 'npm test -- export', description: 'Run the export tests' }],
-      ['text', 'Tests pass. Screenshot of a 120k-row export saved as proof.']],
+      ['tool', 'Agent', { subagent_type: 'executor', description: 'Run the export tests and record a 120k-row export as proof' }],
+        ['text', 'Tests pass, and the recording shows the 120k-row export finishing. Checked it myself.']],
     result: 'Fixed. Exports crashed when a date column had empty values (6 tickets, all the same cause).\n\n- Fix in `src/export/csv.ts`, regression test added, all export tests pass.\n- Proof: a 120,000-row export completes in 4 s.\n- Draft PR opened: **Handle empty dates in CSV exports**. Not merged: your call.',
     digest: { summary: 'Fixed: empty dates crashed big exports. Test added, draft PR ready for your review.', state: 'done' } },
   'r_invite': { taskId: 't-invite', model: 'haiku', modelWhy: 'simple, one step', started: ago(70), ended: ago(69),

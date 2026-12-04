@@ -30,7 +30,7 @@
   <a href="docs/developers.md">For developers</a>
 </p>
 
-https://github.com/user-attachments/assets/93aa2362-a641-4de7-b73f-8d354f17f812
+https://github.com/user-attachments/assets/c2e1b202-e4e3-42b7-8c2b-8cbcedc63fe7
 
 <p align="center"><sub>Brief in 81 seconds · <a href="docs/video/brief.mp4">download the video</a></sub></p>
 
@@ -87,7 +87,7 @@ open http://localhost:8791 ([details](docs/docker.md)).
 <td width="50%"><img src="docs/media/screen-board.png" alt="Task board: to do, in progress, waiting, done"></td>
 </tr>
 <tr>
-<td><sub><b>An agent at work.</b> Fable was picked for an unknown bug; it sent Haiku sub-agents to read the tickets and logs, then fixed it and opened a draft PR.</sub></td>
+<td><sub><b>An agent at work.</b> Fable was picked for an unknown bug; it sent the Haiku collector to read the tickets and logs and the Sonnet executor to run the tests and record the proof, then opened a draft PR.</sub></td>
 <td><sub><b>Your tasks.</b> Each card comes with a ready prompt and a ▶ button: one click and an agent takes it.</sub></td>
 </tr>
 </table>
@@ -106,9 +106,15 @@ Not every task deserves the biggest model. Before each launch, a small model rea
 | Write the quarterly synthesis | **Opus** · demanding | long, sensitive, well framed |
 | Fix a crash nobody understands | **Fable** · most capable | unknown cause, several files |
 
-And the big ones don't do the legwork themselves: a heavy agent **hands the simple, self-contained parts to light
-sub-agents** (read 40 tickets, search the logs, write a test), runs them **in parallel**, checks what they bring back,
-and keeps the thinking and the decisions. You see every sub-agent in the task's steps.
+And the big ones don't do the legwork themselves. A heavy agent (Opus, Fable) has two light **sub-agents** to hand the
+mechanical steps to, each in its own context, so only their short report comes back:
+
+- **collector** (Haiku): finds and summarizes, read-only. Slack threads, mails, Jira tickets, Notion, meeting notes, files.
+- **executor** (Sonnet): runs things. Builds, installs, tests, logs, screenshots and screen recordings.
+
+Neither can send a message or push code. Independent steps run **in parallel**; the main agent keeps the reasoning, the
+delicate code and the final answer, and checks the proofs itself. You see every sub-agent, and what it does, in the
+task's steps.
 
 Want a specific model anyway? Pick it next to the prompt; Brief notes the choice and learns from it.
 
