@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{
+  --k:0.62; /* pace: <1 = faster animations inside each scene */
   --bg:#0b110e; --panel:#141c17; --panel2:#1b251f; --line:#26332b; --ink:#eef4ef; --soft:#97a89e;
   --green:#3fae6e; --green2:#2f8a56; --deep:#14532f; --amber:#f0b23c; --red:#e0604a; --blue:#4a7ae0; --violet:#a46ee0;
 }
@@ -20,12 +21,12 @@ html,body{width:1280px;height:720px;overflow:hidden;background:var(--bg);color:v
 
 /* ---------- timeline helpers: --s = scene start (s), --t = offset inside the scene (s) ---------- */
 .scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;
-  animation:sceneIn .6s cubic-bezier(.2,.8,.2,1) calc(var(--s)*1s) both, sceneOut .5s ease-in calc((var(--s) + var(--d) - .5)*1s) forwards}
-.scene.first{opacity:1;animation:sceneOut .5s ease-in calc((var(--s) + var(--d) - .5)*1s) forwards}
-.scene.last{animation:sceneIn .6s cubic-bezier(.2,.8,.2,1) calc(var(--s)*1s) both}
+  animation:sceneIn .4s cubic-bezier(.2,.8,.2,1) calc(var(--s)*1s) both, sceneOut .35s ease-in calc((var(--s) + var(--d) - .35)*1s) forwards}
+.scene.first{opacity:1;animation:sceneOut .35s ease-in calc((var(--s) + var(--d) - .35)*1s) forwards}
+.scene.last{animation:sceneIn .4s cubic-bezier(.2,.8,.2,1) calc(var(--s)*1s) both}
 @keyframes sceneIn{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
 @keyframes sceneOut{to{opacity:0;transform:scale(.98);filter:blur(4px)}}
-.a{--t:0;--dur:.7;animation-delay:calc((var(--s) + var(--t))*1s);animation-duration:calc(var(--dur)*1s);animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+.a{--t:0;--dur:.7;animation-delay:calc((var(--s) + var(--t)*var(--k))*1s);animation-duration:calc(var(--dur)*var(--k)*1s);animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 .up{animation-name:up} @keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 .down{animation-name:down} @keyframes down{from{opacity:0;transform:translateY(-26px)}to{opacity:1;transform:none}}
 .pop{animation-name:pop} @keyframes pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:none}}
@@ -195,15 +196,15 @@ h2.head{font-size:46px;font-weight:800;letter-spacing:-.025em;line-height:1.08;t
 <div id="stage">
 <div class="grain"></div>
 
-<!-- S1 · 0–4.5 s · title -->
-<section class="scene first" style="--s:0;--d:4.5">
+<!-- S1 · · title -->
+<section class="scene first" style="--s:0.0;--d:3.2">
   <div class="logo"><div class="ring a" style="--t:.3;--dur:1.6"></div><div class="ring a" style="--t:1.9;--dur:1.6"></div></div>
   <h1 class="big" style="margin-top:36px">Brief</h1>
   <p class="sub">Your day, picked up by <span class="g">Claude agents</span>.</p>
 </section>
 
-<!-- S2 · 4.5–11 s · the noise -->
-<section class="scene" style="--s:4.5;--d:6.5">
+<!-- S2 · · the noise -->
+<section class="scene" style="--s:3.2;--d:4.9">
   <div class="kicker a fade" style="--t:.1">Every morning</div>
   <h2 class="head a up" style="--t:.2">Your tools never stop talking.</h2>
   <div class="tools">
@@ -217,7 +218,7 @@ h2.head{font-size:46px;font-weight:800;letter-spacing:-.025em;line-height:1.08;t
     <div class="count a" style="--t:1.2;--dur:1.8"></div><div style="font-size:24px;color:var(--soft);font-weight:700">notifications</div>
   </div>
 </section>
-<section class="scene" style="--s:11;--d:5">
+<section class="scene" style="--s:8.1;--d:4.1">
   <div class="kicker a fade" style="--t:.1">Brief reads them for you</div>
   <h2 class="head a up" style="--t:.2">Only <span class="g">3 things</span> actually need you.</h2>
   <div class="funnel" style="margin-top:34px">
@@ -227,8 +228,8 @@ h2.head{font-size:46px;font-weight:800;letter-spacing:-.025em;line-height:1.08;t
   </div>
 </section>
 
-<!-- S3 · 16–24 s · system 1 -->
-<section class="scene" style="--s:16;--d:8">
+<!-- S3 · · system 1 -->
+<section class="scene" style="--s:12.2;--d:7.5">
   <div class="kicker a fade" style="--t:.1">How it stays cheap</div>
   <h2 class="head a up" style="--t:.2">Reflexes watch. <span class="g">Claude thinks</span> only when it matters.</h2>
   <div class="sys">
@@ -255,8 +256,8 @@ h2.head{font-size:46px;font-weight:800;letter-spacing:-.025em;line-height:1.08;t
   <p class="sub a fade" style="--t:5.3;font-size:18px">Like you: reflexes for the routine, real thinking for what's new.</p>
 </section>
 
-<!-- S4 · 24–32 s · request bar -->
-<section class="scene" style="--s:24;--d:8">
+<!-- S4 · · request bar -->
+<section class="scene" style="--s:19.7;--d:7.4">
   <div class="kicker a fade" style="--t:.1">One bar for everything</div>
   <h2 class="head a up" style="--t:.2">Just ask. Brief figures out the rest.</h2>
   <div class="card bar a up" style="--t:.5">
@@ -277,8 +278,8 @@ h2.head{font-size:46px;font-weight:800;letter-spacing:-.025em;line-height:1.08;t
   <p class="sub a fade" style="--t:6.4;font-size:18px">Questions, tasks, reminders, messages: no menus, no forms.</p>
 </section>
 
-<!-- S5 · 32–39 s · drafts in your voice -->
-<section class="scene" style="--s:32;--d:7">
+<!-- S5 · · drafts in your voice -->
+<section class="scene" style="--s:27.1;--d:6.4">
   <div class="kicker a fade" style="--t:.1">To reply</div>
   <h2 class="head a up" style="--t:.2">Replies ready, <span class="g">in your voice</span>.</h2>
   <div class="convo">
@@ -295,8 +296,8 @@ h2.head{font-size:46px;font-weight:800;letter-spacing:-.025em;line-height:1.08;t
   <p class="sub a fade" style="--t:4.9;font-size:18px">Nothing leaves without your click.</p>
 </section>
 
-<!-- S6 · 39–46 s · one click, work done -->
-<section class="scene" style="--s:39;--d:7">
+<!-- S6 · · one click, work done -->
+<section class="scene" style="--s:33.5;--d:5.7">
   <div class="kicker a fade" style="--t:.1">One click</div>
   <h2 class="head a up" style="--t:.2">An agent does the work. You approve.</h2>
   <div class="agent">
@@ -318,8 +319,8 @@ h2.head{font-size:46px;font-weight:800;letter-spacing:-.025em;line-height:1.08;t
   </div>
 </section>
 
-<!-- S6b · 46–54 s · the right agent for each task, sub-agents for the legwork -->
-<section class="scene" style="--s:46;--d:8">
+<!-- S6b · · the right agent for each task, sub-agents for the legwork -->
+<section class="scene" style="--s:39.2;--d:7.9">
   <div class="kicker a fade" style="--t:.1">Smart agents</div>
   <h2 class="head a up" style="--t:.2">The <span class="g">right agent</span> for every task.</h2>
   <div class="route">
@@ -342,8 +343,8 @@ h2.head{font-size:46px;font-weight:800;letter-spacing:-.025em;line-height:1.08;t
   <p class="sub a fade" style="--t:6;font-size:18px">Heavy work stays smart, the simple parts run on light, fast sub-agents, in parallel.</p>
 </section>
 
-<!-- S7 · 54–62 s · shaped around you -->
-<section class="scene" style="--s:54;--d:8">
+<!-- S7 · · shaped around you -->
+<section class="scene" style="--s:47.1;--d:6.6">
   <div class="kicker a fade" style="--t:.1">Yours, not a template</div>
   <h2 class="head a up" style="--t:.2">It reshapes itself <span class="g">around your job</span>.</h2>
   <div class="card dash a up" style="--t:.5">
@@ -372,8 +373,8 @@ h2.head{font-size:46px;font-weight:800;letter-spacing:-.025em;line-height:1.08;t
   <p class="sub a fade" style="--t:5.2;font-size:18px">Categories, screens and home tiles appear or disappear with what you actually do.</p>
 </section>
 
-<!-- S8 · 62–69 s · learns -->
-<section class="scene" style="--s:62;--d:7">
+<!-- S8 · · learns -->
+<section class="scene" style="--s:53.7;--d:6.7">
   <div class="kicker a fade" style="--t:.1">Gets better every day</div>
   <h2 class="head a up" style="--t:.2">It learns from <span class="g">your corrections</span>.</h2>
   <div class="learn">
@@ -394,8 +395,8 @@ h2.head{font-size:46px;font-weight:800;letter-spacing:-.025em;line-height:1.08;t
   <p class="sub a fade" style="--t:5.3;font-size:18px">Its memory grows with you, and always asks before it changes.</p>
 </section>
 
-<!-- S9 · 69–76 s · install -->
-<section class="scene" style="--s:69;--d:7">
+<!-- S9 · · install -->
+<section class="scene" style="--s:60.4;--d:6.6">
   <div class="kicker a fade" style="--t:.1">Setup</div>
   <h2 class="head a up" style="--t:.2">Installed in <span class="g">one sentence</span>.</h2>
   <div class="card ask a up" style="--t:.5">
@@ -412,8 +413,8 @@ h2.head{font-size:46px;font-weight:800;letter-spacing:-.025em;line-height:1.08;t
   <p class="sub a fade" style="--t:5.2;font-size:18px">No config files. No setup docs. Just your Claude account.</p>
 </section>
 
-<!-- S10 · 76–81 s · outro -->
-<section class="scene last" style="--s:76;--d:5">
+<!-- S10 · · outro -->
+<section class="scene last" style="--s:67.0;--d:5.6">
   <div class="logo a pop" style="--t:.1;--dur:.8"><div class="ring a" style="--t:.4;--dur:1.6"></div></div>
   <h1 class="big a up" style="--t:.6;margin-top:34px">Brief</h1>
   <p class="sub a up" style="--t:.9">Open source · runs on your Mac · your data stays yours</p>
@@ -421,8 +422,8 @@ h2.head{font-size:46px;font-weight:800;letter-spacing:-.025em;line-height:1.08;t
 </section>
 </div>
 <script>
-// Total length in seconds (S10 ends at 81 s).
-window.DURATION = 81;
+// Total length in seconds (computed from the scenes).
+window.DURATION = 72.6;
 const anims = () => document.getAnimations();
 // Deterministic seek: every CSS animation is held at the same instant of the global timeline.
 window.seek = (sec) => { for (const a of anims()) { a.pause(); a.currentTime = sec * 1000; } };

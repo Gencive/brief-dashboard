@@ -30,9 +30,9 @@
   <a href="docs/developers.md">For developers</a>
 </p>
 
-https://github.com/user-attachments/assets/c2e1b202-e4e3-42b7-8c2b-8cbcedc63fe7
+https://github.com/user-attachments/assets/0fb082b6-abc0-41ed-a6d7-6defa8eb8d6b
 
-<p align="center"><sub>Brief in 81 seconds · <a href="docs/video/brief.mp4">download the video</a></sub></p>
+<p align="center"><sub>Brief in 73 seconds · <a href="docs/video/brief.mp4">download the video</a></sub></p>
 
 ---
 
